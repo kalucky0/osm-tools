@@ -31,6 +31,9 @@ bun run build
 
 # Watch mode for development
 bun run watch
+
+# Regenerate the PNG icons in assets/icons/
+bun run icons
 ```
 
 ## Loading in Chrome
@@ -43,4 +46,6 @@ bun run watch
 
 ## Adding More Tools
 
-Tools are registered through `ToolRegistry` in [`src/content/main.ts`](src/content/main.ts). Implement `OsmToolDefinition` (`src/core/registry.ts`) with a toolbar icon, shortcut, and iD `IdMode` factory, then register it in `main.ts`.
+Tools are registered through `ToolRegistry` in [`src/content/main.ts`](src/content/main.ts). Implement `OsmToolDefinition` (`src/core/registry.ts`) with a toolbar icon, shortcut, and iD `IdMode` factory, then register it in `main.ts`. Put the tool in its own folder under `src/tools/`. Import its CSS from the tool's `index.ts`; the build bundles all imported CSS into `content/main.css`. Tests sit next to the code they cover (`*.test.ts`).
+
+The extension version comes from `package.json`. The build writes it into `dist/manifest.json`.
