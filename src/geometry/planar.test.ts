@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { buildPlanarGraph, type InputWay } from '../src/geometry/planar';
+import { buildPlanarGraph, type InputWay } from './planar';
 
 function makeWay(id: string, coords: Array<[string, number, number]>, isClosed = false): InputWay {
   return {

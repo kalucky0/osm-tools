@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { findEnclosedRegion } from '../src/geometry/enclosed-region';
-import type { InputWay } from '../src/geometry/planar';
+import { findEnclosedRegion } from './enclosed-region';
+import type { InputWay } from './planar';
 
 let autoNode = 1;
 function makeClosedBox(
