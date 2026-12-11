@@ -1,4 +1,4 @@
-import type { EnclosedRegion, ResolvedRing } from '../../geometry/fill';
+import type { EnclosedRegion, ResolvedRing } from '../../geometry/enclosed-region';
 import type {
   EntityId,
   IdAction,

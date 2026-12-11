@@ -1,4 +1,4 @@
-import type { EnclosedRegion, ResolvedRing } from '../../geometry/fill';
+import type { EnclosedRegion, ResolvedRing } from '../../geometry/enclosed-region';
 import type { IdContext } from '../../types/id';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';

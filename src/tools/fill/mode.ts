@@ -1,5 +1,5 @@
 import type { ToolContext } from '../../core/registry';
-import { FillIndex, type EnclosedRegion } from '../../geometry/fill';
+import { FillIndex, type EnclosedRegion } from '../../geometry/enclosed-region';
 import type { InputNode, InputWay } from '../../geometry/planar';
 import type { Vec2 } from '../../geometry/vec';
 import type { IdExtent, IdGraph, IdMode, IdWay } from '../../types/id';

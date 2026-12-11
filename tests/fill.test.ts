@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { findEnclosedRegion } from '../src/geometry/fill';
+import { findEnclosedRegion } from '../src/geometry/enclosed-region';
 import type { InputWay } from '../src/geometry/planar';
 
 let autoNode = 1;
