@@ -339,9 +339,13 @@ export function createSliceActions(
 
     for (let i = 0; i < pieces.length; i++) {
       const piece = pieces[i]!;
-      if (piece.untouchedOuterIndex !== null) {
+      // An outer ring that only gained a loop-cut hole still matches its original ring
+      const isUntouched =
+        piece.untouchedOuterIndex !== null &&
+        piece.holes.every((h) => h.originalInnerIndex !== null);
+      if (isUntouched) {
         untouchedPieceIndices.push(i);
-        for (const wid of target.outerRings[piece.untouchedOuterIndex]!.sourceWayIds) {
+        for (const wid of target.outerRings[piece.untouchedOuterIndex!]!.sourceWayIds) {
           keptWayIds.add(wid);
         }
       } else {
@@ -412,7 +416,7 @@ export function createSliceActions(
 
     const buildHoleMembers = (
       pieceIndex: number,
-      pieceSimpleWayIds: Array<WayId | null>,
+      pieceOuterWayIds: Array<WayId | null>,
     ): IdRelationMember[] => {
       const piece = pieces[pieceIndex]!;
       const members: IdRelationMember[] = [];
@@ -424,11 +428,11 @@ export function createSliceActions(
           }
         } else if (
           hole.matchingPieceIndex !== null &&
-          pieceSimpleWayIds[hole.matchingPieceIndex]
+          pieceOuterWayIds[hole.matchingPieceIndex]
         ) {
           members.push({
             type: 'way',
-            id: pieceSimpleWayIds[hole.matchingPieceIndex]!,
+            id: pieceOuterWayIds[hole.matchingPieceIndex]!,
             role: 'inner',
           });
         } else {
@@ -441,7 +445,9 @@ export function createSliceActions(
     };
 
     const hasUntouchedOuters = untouchedPieceIndices.length > 0;
-    const origRelHasParents = graph.parentRelations(origRel).length > 0;
+    const origRelParents = graph.parentRelations(origRel);
+    const origRelHasParents = origRelParents.length > 0;
+    const addedPieces: PieceMember[] = [];
 
     if (hasUntouchedOuters) {
       // Keep all untouched outer rings + largest sliced piece in `origRel`;
@@ -449,28 +455,38 @@ export function createSliceActions(
       const primarySlicedIdx = slicedPieceIndices[0]!;
       const standaloneIndices = slicedPieceIndices.slice(1);
 
-      const pieceSimpleWayIds: Array<WayId | null> = new Array(pieces.length).fill(null);
+      const pieceOuterWayIds: Array<WayId | null> = new Array(pieces.length).fill(null);
       const standaloneEntityIds: EntityId[] = [];
 
       // Pass 1: hole-free standalone pieces
       for (const idx of standaloneIndices) {
         if (pieces[idx]!.holes.length > 0) continue;
         const wayId = takeReusableOrCreateWay(resolvedOuterNodes[idx]!, { ...areaTags });
-        pieceSimpleWayIds[idx] = wayId;
+        pieceOuterWayIds[idx] = wayId;
         standaloneEntityIds.push(wayId);
+        addedPieces.push({ type: 'way', id: wayId });
       }
 
+      // Create every outer way before building holes, so loop-cut holes can reuse them
+      const holedStandaloneIndices = standaloneIndices.filter((idx) => pieces[idx]!.holes.length > 0);
+      for (const idx of holedStandaloneIndices) {
+        pieceOuterWayIds[idx] = takeReusableOrCreateWay(resolvedOuterNodes[idx]!, {});
+      }
+      pieceOuterWayIds[primarySlicedIdx] = takeReusableOrCreateWay(
+        resolvedOuterNodes[primarySlicedIdx]!,
+        {},
+      );
+
       // Pass 2: standalone pieces with holes
-      for (const idx of standaloneIndices) {
-        if (pieces[idx]!.holes.length === 0) continue;
-        const outerWayId = takeReusableOrCreateWay(resolvedOuterNodes[idx]!, {});
+      for (const idx of holedStandaloneIndices) {
         const members: IdRelationMember[] = [
-          { type: 'way', id: outerWayId, role: 'outer' },
-          ...buildHoleMembers(idx, pieceSimpleWayIds),
+          { type: 'way', id: pieceOuterWayIds[idx]!, role: 'outer' },
+          ...buildHoleMembers(idx, pieceOuterWayIds),
         ];
         const newRel = new iD.osmRelation({ members, tags: { ...relTags } });
         relationActions.push(iD.actionAddEntity(newRel));
         standaloneEntityIds.push(newRel.id);
+        addedPieces.push({ type: 'relation', id: newRel.id });
       }
 
       // Update `origRel` with untouched outers + primary sliced piece
@@ -480,12 +496,11 @@ export function createSliceActions(
         for (const wid of target.outerRings[origOuterIdx]!.sourceWayIds) {
           updatedMembers.push({ type: 'way', id: wid, role: 'outer' });
         }
-        updatedMembers.push(...buildHoleMembers(idx, pieceSimpleWayIds));
+        updatedMembers.push(...buildHoleMembers(idx, pieceOuterWayIds));
       }
 
-      const primaryOuterWayId = takeReusableOrCreateWay(resolvedOuterNodes[primarySlicedIdx]!, {});
-      updatedMembers.push({ type: 'way', id: primaryOuterWayId, role: 'outer' });
-      updatedMembers.push(...buildHoleMembers(primarySlicedIdx, pieceSimpleWayIds));
+      updatedMembers.push({ type: 'way', id: pieceOuterWayIds[primarySlicedIdx]!, role: 'outer' });
+      updatedMembers.push(...buildHoleMembers(primarySlicedIdx, pieceOuterWayIds));
       updatedMembers.push(...nonWayMembers);
 
       relationActions.push(
@@ -503,23 +518,30 @@ export function createSliceActions(
       }
 
       const pieceEntityIds: Array<EntityId | null> = new Array(pieces.length).fill(null);
-      const pieceSimpleWayIds: Array<WayId | null> = new Array(pieces.length).fill(null);
+      const pieceOuterWayIds: Array<WayId | null> = new Array(pieces.length).fill(null);
 
       // Pass 1: hole-free pieces (that don't keep `origRel`) -> simple closed ways
       for (let i = 0; i < pieces.length; i++) {
         if (i === relOwnerIdx || pieces[i]!.holes.length > 0) continue;
         const wayId = takeReusableOrCreateWay(resolvedOuterNodes[i]!, { ...areaTags });
         pieceEntityIds[i] = wayId;
-        pieceSimpleWayIds[i] = wayId;
+        pieceOuterWayIds[i] = wayId;
+        addedPieces.push({ type: 'way', id: wayId });
+      }
+
+      // Create every outer way before building holes, so loop-cut holes can reuse them
+      const relationIndices: number[] = [];
+      for (let i = 0; i < pieces.length; i++) {
+        if (pieceEntityIds[i] !== null) continue;
+        relationIndices.push(i);
+        pieceOuterWayIds[i] = takeReusableOrCreateWay(resolvedOuterNodes[i]!, {});
       }
 
       // Pass 2: pieces with holes (or `relOwnerIdx`) -> multipolygon relations
-      for (let i = 0; i < pieces.length; i++) {
-        if (pieceEntityIds[i] !== null) continue;
-        const outerWayId = takeReusableOrCreateWay(resolvedOuterNodes[i]!, {});
+      for (const i of relationIndices) {
         const members: IdRelationMember[] = [
-          { type: 'way', id: outerWayId, role: 'outer' },
-          ...buildHoleMembers(i, pieceSimpleWayIds),
+          { type: 'way', id: pieceOuterWayIds[i]!, role: 'outer' },
+          ...buildHoleMembers(i, pieceOuterWayIds),
         ];
 
         if (i === relOwnerIdx) {
@@ -532,6 +554,7 @@ export function createSliceActions(
           const newRel = new iD.osmRelation({ members, tags: { ...relTags } });
           relationActions.push(iD.actionAddEntity(newRel));
           pieceEntityIds[i] = newRel.id;
+          addedPieces.push({ type: 'relation', id: newRel.id });
         }
       }
 
@@ -543,6 +566,13 @@ export function createSliceActions(
       for (let i = 0; i < pieceEntityIds.length; i++) {
         if (pieceEntityIds[i]) resultEntityIds.push(pieceEntityIds[i]!);
       }
+    }
+
+    // `origRel` is only removed when it has no parents, so it always stays next to the new pieces
+    for (const parent of origRelParents) {
+      relationActions.push(
+        addPiecesToRelationAction(parent, { type: 'relation', id: origRel.id }, true, addedPieces),
+      );
     }
 
     // Remove any leftover unused untagged outer/inner ways that belonged solely to `origRel`

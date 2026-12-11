@@ -786,6 +786,105 @@ describe('createSliceActions', () => {
     expect((next.entity('w_wood') as IdWay).tags).toEqual({});
   });
 
+  test('closed-loop cut around a multipolygon hole splits off the patch as its own multipolygon', () => {
+    let g: IdGraph = new MockGraph();
+    g = addClosedWay(g, 'w_out', [
+      { id: 'o1', loc: [0, 0] },
+      { id: 'o2', loc: [0.01, 0] },
+      { id: 'o3', loc: [0.01, 0.01] },
+      { id: 'o4', loc: [0, 0.01] },
+    ]);
+    g = addClosedWay(g, 'w_hole', [
+      { id: 'h1', loc: [0.004, 0.004] },
+      { id: 'h2', loc: [0.006, 0.004] },
+      { id: 'h3', loc: [0.006, 0.006] },
+      { id: 'h4', loc: [0.004, 0.006] },
+    ]);
+    g = g.replace(
+      new MockRelation({
+        id: 'r_wood',
+        tags: { type: 'multipolygon', natural: 'wood' },
+        members: [
+          { type: 'way', id: 'w_out', role: 'outer' },
+          { type: 'way', id: 'w_hole', role: 'inner' },
+        ],
+      }),
+    );
+
+    const target = extractSliceTarget(g.entity('r_wood'), g)!;
+    const sliced = sliceArea(target, [
+      [0.002, 0.002],
+      [0.008, 0.002],
+      [0.008, 0.008],
+      [0.002, 0.008],
+      [0.002, 0.002],
+    ])!;
+
+    const res = createSliceActions(mockID, g, target, sliced);
+    const next = runActions(g, res.actions);
+    assertGraphIntegrity(next);
+
+    expect(res.resultEntityIds.length).toBe(2);
+    const frame = next.entity(res.resultEntityIds[0]!) as IdRelation;
+    const patch = next.entity(res.resultEntityIds[1]!) as IdRelation;
+    expect(frame.type).toBe('relation');
+    expect(patch.type).toBe('relation');
+    expect(frame.members.filter((m) => m.role === 'outer').length).toBe(1);
+
+    // The frame's loop hole is the patch's outer way, not a duplicate
+    const patchOuterId = patch.members.find((m) => m.role === 'outer')!.id;
+    const frameInnerIds = frame.members.filter((m) => m.role === 'inner').map((m) => m.id);
+    expect(frameInnerIds).toEqual([patchOuterId]);
+    expect(patch.members.find((m) => m.role === 'inner')!.id).toBe('w_hole');
+  });
+
+  test('adds pieces split off a multipolygon to its parent relations', () => {
+    let g: IdGraph = new MockGraph();
+    g = addClosedWay(g, 'w_out', [
+      { id: 'o1', loc: [0, 0] },
+      { id: 'o2', loc: [0.006, 0] },
+      { id: 'o3', loc: [0.006, 0.004] },
+      { id: 'o4', loc: [0, 0.004] },
+    ]);
+    g = addClosedWay(g, 'w_pond', [
+      { id: 'p1', loc: [0.004, 0.001] },
+      { id: 'p2', loc: [0.005, 0.001] },
+      { id: 'p3', loc: [0.005, 0.003] },
+      { id: 'p4', loc: [0.004, 0.003] },
+    ]);
+    g = g.replace(
+      new MockRelation({
+        id: 'r_wood',
+        tags: { type: 'multipolygon', natural: 'wood' },
+        members: [
+          { type: 'way', id: 'w_out', role: 'outer' },
+          { type: 'way', id: 'w_pond', role: 'inner' },
+        ],
+      }),
+    );
+    g = g.replace(
+      new MockRelation({
+        id: 'r_site',
+        tags: { type: 'site' },
+        members: [{ type: 'relation', id: 'r_wood', role: 'perimeter' }],
+      }),
+    );
+
+    const target = extractSliceTarget(g.entity('r_wood'), g)!;
+    const sliced = sliceArea(target, [
+      [0.002, -0.001],
+      [0.002, 0.005],
+    ])!;
+
+    const res = createSliceActions(mockID, g, target, sliced);
+    const next = runActions(g, res.actions);
+    assertGraphIntegrity(next);
+
+    const site = next.entity('r_site') as IdRelation;
+    expect(site.members.map((m) => m.id).sort()).toEqual([...res.resultEntityIds].sort());
+    expect(site.members.every((m) => m.role === 'perimeter')).toBe(true);
+  });
+
   test('slices one outer ring of a 2-outer-ring multipolygon while keeping untouched outer ring intact', () => {
     let g: IdGraph = new MockGraph();
     g = addClosedWay(g, 'w_patch1', [
