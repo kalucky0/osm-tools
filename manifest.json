@@ -1,0 +1,55 @@
+{
+  "manifest_version": 3,
+  "name": "OSM iD Tools",
+  "version": "0.1.0",
+  "description": "Additional editing tools for the OpenStreetMap iD editor, including an enclosed-area Fill tool.",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "action": {
+    "default_title": "OSM iD Tools",
+    "default_popup": "popup/popup.html",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png",
+      "48": "icons/icon-48.png",
+      "128": "icons/icon-128.png"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.openstreetmap.org/id*",
+        "https://www.openstreetmap.org/edit*",
+        "https://master.apis.dev.openstreetmap.org/id*",
+        "https://master.apis.dev.openstreetmap.org/edit*",
+        "https://ideditor.netlify.app/*",
+        "https://preview.ideditor.com/*",
+        "http://localhost/*",
+        "http://127.0.0.1/*"
+      ],
+      "js": ["content/main.js"],
+      "run_at": "document_start",
+      "all_frames": true,
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "https://www.openstreetmap.org/id*",
+        "https://www.openstreetmap.org/edit*",
+        "https://master.apis.dev.openstreetmap.org/id*",
+        "https://master.apis.dev.openstreetmap.org/edit*",
+        "https://ideditor.netlify.app/*",
+        "https://preview.ideditor.com/*",
+        "http://localhost/*",
+        "http://127.0.0.1/*"
+      ],
+      "css": ["content/styles.css"],
+      "run_at": "document_start",
+      "all_frames": true
+    }
+  ]
+}

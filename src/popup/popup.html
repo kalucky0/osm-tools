@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>OSM iD Tools</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header class="header">
+      <div class="title-row">
+        <h1>OSM iD Tools</h1>
+        <span class="version" id="version">v0.1.0</span>
+      </div>
+      <p class="subtitle">Extra mapping tools integrated directly into the OpenStreetMap iD editor.</p>
+    </header>
+
+    <section class="card">
+      <div class="tool-header">
+        <span class="tool-name">Fill Tool</span>
+        <kbd class="kbd">4</kbd>
+      </div>
+      <p class="tool-desc">
+        Click inside any region enclosed on all sides by lines or areas to create an area —
+        automatically building a multipolygon relation when interior islands are present.
+      </p>
+      <ul class="tips">
+        <li><strong>Hover</strong> to live-preview outer boundary &amp; inner holes</li>
+        <li><strong>Hold Alt</strong> to temporarily switch between shared &amp; detached vertices</li>
+        <li><strong>Click the pill</strong> in Fill mode to change your default vertex sharing mode</li>
+        <li><strong>Esc / Enter</strong> to return to Browse mode</li>
+      </ul>
+    </section>
+
+    <footer class="footer">
+      <span>Works on openstreetmap.org/edit &amp; local iD builds</span>
+    </footer>
+
+    <script src="popup.js"></script>
+  </body>
+</html>

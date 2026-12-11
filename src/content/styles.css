@@ -1,0 +1,186 @@
+/* OSM iD Tools — Native iD Toolbar, Tooltip, Fill Preview & HUD Styles */
+
+/* Match iD's .top-toolbar .toolbar-item layout without using the .toolbar-item class
+   (so iD's D3 data join on .toolbar-item never removes our extension group). */
+.top-toolbar .osm-tools-toolbar-item {
+  display: flex;
+  flex: 0 1 auto;
+  flex-flow: column wrap;
+  justify-content: center;
+  margin-left: 6px;
+}
+
+.top-toolbar .osm-tools-toolbar-item .item-content {
+  display: flex;
+  flex: 0 1 auto;
+  flex-flow: row nowrap;
+  justify-content: center;
+  height: 40px;
+  width: auto;
+  margin: 0 5px;
+}
+
+.top-toolbar .osm-tools-toolbar-item .item-label {
+  text-align: center;
+  font-size: 11px;
+  white-space: nowrap;
+  margin: 1px 2px 2px 2px;
+}
+
+.top-toolbar .osm-tools-btn .osm-tools-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+}
+
+.top-toolbar .osm-tools-btn .osm-tools-icon svg {
+  display: block;
+}
+
+/* Tooltip */
+.osm-tools-tooltip {
+  position: absolute;
+  z-index: 900;
+  pointer-events: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 260px;
+  padding: 6px 10px;
+  border-radius: 4px;
+  background: rgba(24, 28, 34, 0.94);
+  color: #f8f9fa;
+  font-size: 12px;
+  line-height: 1.35;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+}
+
+.osm-tools-tooltip-key {
+  display: inline-block;
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  font-weight: 700;
+  color: #fff;
+  flex-shrink: 0;
+}
+
+/* Fill Mode Map Cursor */
+.ideditor.mode-osm-tools-fill .surface {
+  cursor: crosshair;
+}
+
+/* Fill Preview SVG Overlay */
+.osm-tools-fill-preview {
+  pointer-events: none;
+}
+
+.osm-tools-fill-preview .osm-tools-fill-path {
+  fill: rgba(45, 164, 78, 0.30);
+  stroke: #2da44e;
+  stroke-width: 2.5px;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.osm-tools-fill-preview.detached .osm-tools-fill-path {
+  fill: rgba(245, 158, 11, 0.28);
+  stroke: #f59e0b;
+  stroke-dasharray: 6 4;
+}
+
+.osm-tools-fill-preview .osm-tools-fill-vertex.shared {
+  fill: #2da44e;
+  stroke: #ffffff;
+  stroke-width: 1.5px;
+}
+
+.osm-tools-fill-preview .osm-tools-fill-vertex.new {
+  fill: #ffffff;
+  stroke: #2da44e;
+  stroke-width: 2px;
+}
+
+.osm-tools-fill-preview.detached .osm-tools-fill-vertex.new {
+  fill: #ffffff;
+  stroke: #f59e0b;
+  stroke-width: 2px;
+}
+
+/* Floating Fill HUD Pill */
+.osm-tools-fill-hud {
+  position: absolute;
+  top: 72px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 100;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 10px 5px 6px;
+  border-radius: 999px;
+  background: var(--bg-color, #ffffff);
+  color: var(--text-color, #333333);
+  border: 1px solid var(--transparent-border-color, rgba(0, 0, 0, 0.16));
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.18);
+  font-size: 12px;
+  line-height: 1.2;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.osm-tools-fill-toggle {
+  appearance: none;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+
+.osm-tools-fill-toggle.is-shared {
+  background: rgba(45, 164, 78, 0.16);
+  color: #1a7f37;
+  border-color: rgba(45, 164, 78, 0.4);
+}
+
+.ideditor.theme-dark .osm-tools-fill-toggle.is-shared {
+  background: rgba(45, 164, 78, 0.26);
+  color: #6ee794;
+  border-color: rgba(110, 231, 148, 0.45);
+}
+
+.osm-tools-fill-toggle.is-detached {
+  background: rgba(245, 158, 11, 0.18);
+  color: #b45309;
+  border-color: rgba(245, 158, 11, 0.45);
+}
+
+.ideditor.theme-dark .osm-tools-fill-toggle.is-detached {
+  background: rgba(245, 158, 11, 0.25);
+  color: #fcd34d;
+  border-color: rgba(252, 211, 77, 0.45);
+}
+
+.osm-tools-fill-status {
+  font-weight: 600;
+}
+
+.osm-tools-fill-hint {
+  opacity: 0.7;
+  font-size: 11px;
+}
+
+@media (max-width: 720px) {
+  .osm-tools-fill-hint {
+    display: none;
+  }
+}
