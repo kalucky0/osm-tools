@@ -30,25 +30,15 @@
         "http://localhost/*",
         "http://127.0.0.1/*"
       ],
-      "js": ["content/main.js"],
+      "js": [
+        "content/main.js"
+      ],
+      "css": [
+        "content/main.css"
+      ],
       "run_at": "document_start",
       "all_frames": true,
       "world": "MAIN"
-    },
-    {
-      "matches": [
-        "https://www.openstreetmap.org/id*",
-        "https://www.openstreetmap.org/edit*",
-        "https://master.apis.dev.openstreetmap.org/id*",
-        "https://master.apis.dev.openstreetmap.org/edit*",
-        "https://ideditor.netlify.app/*",
-        "https://preview.ideditor.com/*",
-        "http://localhost/*",
-        "http://127.0.0.1/*"
-      ],
-      "css": ["content/main.css"],
-      "run_at": "document_start",
-      "all_frames": true
     }
   ]
 }
