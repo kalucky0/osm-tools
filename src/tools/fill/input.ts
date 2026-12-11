@@ -1,0 +1,55 @@
+import type { InputNode, InputWay } from '../../geometry/planar';
+import type { Vec2 } from '../../geometry/vec';
+import type { IdEntity, IdExtent, IdGraph, IdWay } from '../../types/id';
+
+export function extentContainsExtent(outer: [Vec2, Vec2], inner: IdExtent): boolean {
+  return (
+    inner[0][0] >= outer[0][0] &&
+    inner[0][1] >= outer[0][1] &&
+    inner[1][0] <= outer[1][0] &&
+    inner[1][1] <= outer[1][1]
+  );
+}
+
+export function padExtentTuple(ext: IdExtent, ratio: number): [Vec2, Vec2] {
+  const dx = Math.max(1e-5, ext[1][0] - ext[0][0]) * ratio;
+  const dy = Math.max(1e-5, ext[1][1] - ext[0][1]) * ratio;
+  return [
+    [ext[0][0] - dx, ext[0][1] - dy],
+    [ext[1][0] + dx, ext[1][1] + dy],
+  ];
+}
+
+/** Converts iD ways into the plain input the planar geometry code works on. */
+export function toInputWays(entities: readonly IdEntity[], graph: IdGraph): InputWay[] {
+  const inputWays: InputWay[] = [];
+  for (let i = 0; i < entities.length; i++) {
+    const entity = entities[i]!;
+    if (entity.type !== 'way') continue;
+    const way = entity as IdWay;
+    if (way.nodes.length < 2) continue;
+
+    let childNodes;
+    try {
+      childNodes = graph.childNodes(way);
+    } catch {
+      continue;
+    }
+
+    const nodes: InputNode[] = [];
+    for (let k = 0; k < childNodes.length; k++) {
+      const n = childNodes[k];
+      if (!n || !n.loc || n.isDegenerate()) continue;
+      nodes.push({ id: n.id, loc: n.loc });
+    }
+
+    if (nodes.length >= 2) {
+      inputWays.push({
+        id: way.id,
+        nodes,
+        isClosed: way.isClosed(),
+      });
+    }
+  }
+  return inputWays;
+}

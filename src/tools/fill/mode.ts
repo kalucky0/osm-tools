@@ -1,9 +1,9 @@
 import type { ToolContext } from '../../core/registry';
 import { FillIndex, type EnclosedRegion } from '../../geometry/enclosed-region';
-import type { InputNode, InputWay } from '../../geometry/planar';
 import type { Vec2 } from '../../geometry/vec';
-import type { IdExtent, IdGraph, IdMode, IdWay } from '../../types/id';
+import type { IdGraph, IdMode } from '../../types/id';
 import { createFillActions } from './action';
+import { extentContainsExtent, padExtentTuple, toInputWays } from './input';
 import { FillOverlay } from './overlay';
 
 export const FILL_TOOL_ID = 'osm-tools-fill';
@@ -28,24 +28,6 @@ function saveSharePreference(val: boolean): void {
   } catch {
     // Ignore storage errors (e.g. private browsing)
   }
-}
-
-function extentContainsExtent(outer: [Vec2, Vec2], inner: IdExtent): boolean {
-  return (
-    inner[0][0] >= outer[0][0] &&
-    inner[0][1] >= outer[0][1] &&
-    inner[1][0] <= outer[1][0] &&
-    inner[1][1] <= outer[1][1]
-  );
-}
-
-function padExtentTuple(ext: IdExtent, ratio: number): [Vec2, Vec2] {
-  const dx = Math.max(1e-5, ext[1][0] - ext[0][0]) * ratio;
-  const dy = Math.max(1e-5, ext[1][1] - ext[0][1]) * ratio;
-  return [
-    [ext[0][0] - dx, ext[0][1] - dy],
-    [ext[1][0] + dx, ext[1][1] + dy],
-  ];
 }
 
 export function createFillMode(toolCtx: ToolContext): IdMode {
@@ -103,37 +85,7 @@ export function createFillMode(toolCtx: ToolContext): IdMode {
     const rawEntities = context.history().intersects(queryExtent);
     const visibleEntities = context.features().filter(rawEntities, graph);
 
-    const inputWays: InputWay[] = [];
-    for (let i = 0; i < visibleEntities.length; i++) {
-      const entity = visibleEntities[i]!;
-      if (entity.type !== 'way') continue;
-      const way = entity as IdWay;
-      if (way.nodes.length < 2) continue;
-
-      let childNodes;
-      try {
-        childNodes = graph.childNodes(way);
-      } catch {
-        continue;
-      }
-
-      const nodes: InputNode[] = [];
-      for (let k = 0; k < childNodes.length; k++) {
-        const n = childNodes[k];
-        if (!n || !n.loc || n.isDegenerate()) continue;
-        nodes.push({ id: n.id, loc: n.loc });
-      }
-
-      if (nodes.length >= 2) {
-        inputWays.push({
-          id: way.id,
-          nodes,
-          isClosed: way.isClosed(),
-        });
-      }
-    }
-
-    cachedIndex = new FillIndex(inputWays);
+    cachedIndex = new FillIndex(toInputWays(visibleEntities, graph));
     cachedGraph = graph;
     cachedExtent = paddedTuple;
     return cachedIndex;
