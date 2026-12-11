@@ -12,6 +12,13 @@ Creates an area in any space enclosed on all sides by visible lines or areas:
 - **Robust planar geometry**: handles crossing lines without shared nodes, T-junctions, collinear overlaps, dead-end spurs/driveways, bridged islands, pinch vertices, and nested islands.
 - **Single-step undo**: every fill operation is an atomic iD history action (`Ctrl/Cmd+Z` undoes it cleanly) and immediately selects the new feature in iD's preset picker.
 
+### Slice Area Tool (Shortcut: `5`)
+Draw a line across any existing area or multipolygon to split it cleanly into adjacent areas sharing the cut boundary:
+- **Live color-coded split preview** shows the exact resulting polygons (with inner holes preserved), active cut boundary, and boundary intersection nodes before you finish.
+- **Full multipolygon support**: handles closed and multi-way outer/inner rings, assigns untouched holes to the side containing them, splits cleanly right through holes (wrapping both halves around ponds/clearings while keeping tagged ponds intact), and simplifies hole-free halves into clean closed ways.
+- **Topology & history preserving**: reuses the original way/relation ID, shares every cut vertex between adjacent halves, automatically inserts new boundary split nodes into neighboring ways sharing split edges, and protects parent multipolygon relations.
+- **Boundary snapping & ergonomics**: snaps to existing vertices and edges (hold `Alt` to temporarily disable), supports pre-selecting a specific area before pressing `5`, `Backspace` to undo the last cut point, double-click / click last point / `Enter` to slice, and single-step `Ctrl/Cmd+Z` undo.
+
 ## Development
 
 Requires [Bun](https://bun.sh/).

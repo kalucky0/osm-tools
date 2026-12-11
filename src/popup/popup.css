@@ -68,6 +68,10 @@ h1 {
   border: 1px solid var(--border);
 }
 
+.card + .card {
+  margin-top: 10px;
+}
+
 .tool-header {
   display: flex;
   align-items: center;
