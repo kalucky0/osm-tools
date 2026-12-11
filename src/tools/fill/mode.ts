@@ -6,6 +6,8 @@ import type { IdExtent, IdGraph, IdMode, IdWay } from '../../types/id';
 import { createFillActions } from './action';
 import { FillOverlay } from './overlay';
 
+export const FILL_TOOL_ID = 'osm-tools-fill';
+
 const PREF_SHARE_KEY = 'osm-tools:fill:shareVertices';
 const CLICK_DRAG_TOLERANCE_PX = 6;
 const EXTENT_PAD_RATIO = 0.5;
@@ -289,8 +291,8 @@ export function createFillMode(toolCtx: ToolContext): IdMode {
   }
 
   const mode: IdMode = {
-    id: 'osm-tools-fill',
-    button: 'osm-tools-fill',
+    id: FILL_TOOL_ID,
+    button: FILL_TOOL_ID,
 
     enter() {
       altPressed = false;
@@ -300,7 +302,7 @@ export function createFillMode(toolCtx: ToolContext): IdMode {
       currentRegion = null;
       invalidateCache();
 
-      context.containerNode()?.classList.add('mode-osm-tools-fill');
+      context.containerNode()?.classList.add(`mode-${FILL_TOOL_ID}`);
       context.map().minzoom(context.minEditableZoom());
       context.map().dblclickZoomEnable(false);
 
@@ -318,10 +320,10 @@ export function createFillMode(toolCtx: ToolContext): IdMode {
       window.addEventListener('keyup', onKeyUp);
       window.addEventListener('blur', onWindowBlur);
 
-      context.map().on('move.osm-tools-fill', onMapMove);
-      context.map().on('drawn.osm-tools-fill', onMapDrawn);
-      context.history().on('change.osm-tools-fill', onGraphOrFeaturesChange);
-      context.features().on('change.osm-tools-fill', onGraphOrFeaturesChange);
+      context.map().on(`move.${FILL_TOOL_ID}`, onMapMove);
+      context.map().on(`drawn.${FILL_TOOL_ID}`, onMapDrawn);
+      context.history().on(`change.${FILL_TOOL_ID}`, onGraphOrFeaturesChange);
+      context.features().on(`change.${FILL_TOOL_ID}`, onGraphOrFeaturesChange);
     },
 
     exit() {
@@ -337,12 +339,12 @@ export function createFillMode(toolCtx: ToolContext): IdMode {
       window.removeEventListener('keyup', onKeyUp);
       window.removeEventListener('blur', onWindowBlur);
 
-      context.map().on('move.osm-tools-fill', null);
-      context.map().on('drawn.osm-tools-fill', null);
-      context.history().on('change.osm-tools-fill', null);
-      context.features().on('change.osm-tools-fill', null);
+      context.map().on(`move.${FILL_TOOL_ID}`, null);
+      context.map().on(`drawn.${FILL_TOOL_ID}`, null);
+      context.history().on(`change.${FILL_TOOL_ID}`, null);
+      context.features().on(`change.${FILL_TOOL_ID}`, null);
 
-      context.containerNode()?.classList.remove('mode-osm-tools-fill');
+      context.containerNode()?.classList.remove(`mode-${FILL_TOOL_ID}`);
       context.map().minzoom(0);
       window.setTimeout(() => {
         context.map().dblclickZoomEnable(true);
