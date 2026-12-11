@@ -7,6 +7,7 @@
   "scripts": {
     "build": "bun scripts/build.ts",
     "watch": "bun scripts/build.ts --watch",
+    "icons": "bun scripts/gen-icons.ts",
     "test": "bun test",
     "typecheck": "bun check"
   },
