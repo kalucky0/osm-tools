@@ -38,6 +38,13 @@ class MockNode implements IdNode {
   move(loc: Vec2) {
     return new MockNode({ id: this.id, loc, tags: this.tags });
   }
+  update(attrs: Partial<{ loc: Vec2; tags: Tags }>) {
+    return new MockNode({
+      id: this.id,
+      loc: attrs.loc ?? this.loc,
+      tags: attrs.tags ?? this.tags,
+    });
+  }
 }
 
 class MockWay implements IdWay {
@@ -68,6 +75,13 @@ class MockWay implements IdWay {
   addNode(id: NodeId) {
     return new MockWay({ id: this.id, nodes: [...this.nodes, id], tags: this.tags });
   }
+  update(attrs: Partial<{ nodes: NodeId[]; tags: Tags }>) {
+    return new MockWay({
+      id: this.id,
+      nodes: attrs.nodes ?? this.nodes,
+      tags: attrs.tags ?? this.tags,
+    });
+  }
   geometry() {
     return this.isClosed() ? ('area' as const) : ('line' as const);
   }
@@ -88,6 +102,13 @@ class MockRelation implements IdRelation {
   }
   isMultipolygon() {
     return this.tags.type === 'multipolygon';
+  }
+  update(attrs: Partial<{ members: IdRelationMember[]; tags: Tags }>) {
+    return new MockRelation({
+      id: this.id,
+      members: attrs.members ?? this.members,
+      tags: attrs.tags ?? this.tags,
+    });
   }
   geometry() {
     return this.isMultipolygon() ? ('area' as const) : ('relation' as const);

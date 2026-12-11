@@ -20,6 +20,7 @@ export interface IdNode extends OsmEntityBase {
   readonly id: NodeId;
   readonly loc: Vec2;
   move(loc: Vec2): IdNode;
+  update(attrs: Partial<{ loc: Vec2; tags: Tags }>): IdNode;
 }
 
 export interface IdWay extends OsmEntityBase {
@@ -32,6 +33,7 @@ export interface IdWay extends OsmEntityBase {
   last(): NodeId | undefined;
   close(): IdWay;
   addNode(id: NodeId, index?: number): IdWay;
+  update(attrs: Partial<{ nodes: NodeId[]; tags: Tags }>): IdWay;
 }
 
 export interface IdRelationMember {
@@ -45,6 +47,7 @@ export interface IdRelation extends OsmEntityBase {
   readonly id: RelationId;
   readonly members: IdRelationMember[];
   isMultipolygon(): boolean;
+  update(attrs: Partial<{ members: IdRelationMember[]; tags: Tags }>): IdRelation;
 }
 
 export type IdEntity = IdNode | IdWay | IdRelation;
