@@ -561,7 +561,9 @@ export function sliceArea(
       candidateHoles.push(hole);
     }
 
-    // Keep only direct holes (exclude holes nested inside a larger hole inside `face`)
+    // Keep only direct holes (exclude holes nested inside a larger hole inside `face`).
+    // Largest first, so a parent hole is always accepted before the rings nested in it.
+    candidateHoles.sort((a, b) => Math.abs(b.area) - Math.abs(a.area));
     const directHoles: SimpleRing[] = [];
     for (let i = 0; i < candidateHoles.length; i++) {
       const hole = candidateHoles[i]!;
