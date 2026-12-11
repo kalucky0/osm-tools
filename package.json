@@ -1,0 +1,19 @@
+{
+  "name": "osm-tools",
+  "version": "0.1.0",
+  "description": "Chrome extension adding extra mapping tools (starting with a Fill tool) to the OpenStreetMap iD editor",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "build": "bun scripts/build.ts",
+    "watch": "bun scripts/build.ts --watch",
+    "test": "bun test",
+    "typecheck": "bun check"
+  },
+  "devDependencies": {
+    "@types/bun": "latest"
+  },
+  "peerDependencies": {
+    "typescript": "^7"
+  }
+}

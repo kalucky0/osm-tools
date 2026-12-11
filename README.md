@@ -1,0 +1,46 @@
+# OSM iD Tools
+
+A Chrome (Manifest V3) browser extension that adds extra editing tools directly into the [OpenStreetMap iD editor](https://github.com/openstreetmap/iD) (built against iD `v2.42.3`).
+
+## Tools Included
+
+### Fill Tool (Shortcut: `4`)
+Creates an area in any space enclosed on all sides by visible lines or areas:
+- **Live hover preview** highlights the exact enclosed region (with holes cut out) before you click.
+- **Automatic multipolygons**: if isolated areas (like buildings or ponds) sit inside the enclosed space, creates a valid `type=multipolygon` relation with `outer` and `inner` rings (reusing existing closed ways as `inner` members in shared mode).
+- **Shared or detached vertices**: shares existing boundary vertices by default; **hold `Alt`** while hovering/clicking to temporarily detach (or click the HUD toggle pill to switch your default).
+- **Robust planar geometry**: handles crossing lines without shared nodes, T-junctions, collinear overlaps, dead-end spurs/driveways, bridged islands, pinch vertices, and nested islands.
+- **Single-step undo**: every fill operation is an atomic iD history action (`Ctrl/Cmd+Z` undoes it cleanly) and immediately selects the new feature in iD's preset picker.
+
+## Development
+
+Requires [Bun](https://bun.sh/).
+
+```bash
+# Install dependencies
+bun install
+
+# Run unit tests
+bun test
+
+# Type-check
+bun run typecheck
+
+# Build Chrome extension into dist/
+bun run build
+
+# Watch mode for development
+bun run watch
+```
+
+## Loading in Chrome
+
+1. Run `bun run build`.
+2. Open `chrome://extensions/` in Chrome.
+3. Enable **Developer mode** (top right).
+4. Click **Load unpacked** and select the `dist/` folder.
+5. Open [openstreetmap.org/edit](https://www.openstreetmap.org/edit) (or a local iD instance) — the **OSM Tools** group with the **Fill** button appears in the top toolbar next to Point / Line / Area.
+
+## Adding More Tools
+
+Tools are registered through `ToolRegistry` in [`src/content/main.ts`](src/content/main.ts). Implement `OsmToolDefinition` (`src/core/registry.ts`) with a toolbar icon, shortcut, and iD `IdMode` factory, then register it in `main.ts`.
