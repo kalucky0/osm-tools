@@ -410,6 +410,40 @@ describe('createSliceActions', () => {
     expect(half2.nodes).toContain(insertedId);
   });
 
+  test('does not offer an old-style multipolygon outer way as a slice target', () => {
+    let g: IdGraph = new MockGraph();
+    g = addClosedWay(
+      g,
+      'w_outer',
+      [
+        { id: 'o1', loc: [0, 0] },
+        { id: 'o2', loc: [0.01, 0] },
+        { id: 'o3', loc: [0.01, 0.01] },
+        { id: 'o4', loc: [0, 0.01] },
+      ],
+      { landuse: 'forest' },
+    );
+    g = addClosedWay(g, 'w_hole', [
+      { id: 'h1', loc: [0.004, 0.004] },
+      { id: 'h2', loc: [0.006, 0.004] },
+      { id: 'h3', loc: [0.006, 0.006] },
+      { id: 'h4', loc: [0.004, 0.006] },
+    ]);
+    g = g.replace(
+      new MockRelation({
+        id: 'r_legacy',
+        tags: { type: 'multipolygon' },
+        members: [
+          { type: 'way', id: 'w_outer', role: 'outer' },
+          { type: 'way', id: 'w_hole', role: 'inner' },
+        ],
+      }),
+    );
+
+    expect(extractSliceTarget(g.entity('w_outer'), g)).toBeNull();
+    expect(extractSliceTarget(g.entity('r_legacy'), g)!.areaTags).toEqual({ landuse: 'forest' });
+  });
+
   test('protects a parent multipolygon when slicing one of its tagged inner ways', () => {
     let g: IdGraph = new MockGraph();
     g = addClosedWay(g, 'w_outer', [

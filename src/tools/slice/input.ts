@@ -270,6 +270,17 @@ function extractAreaTagsFromRelation(rel: IdRelation, outerWays: readonly IdWay[
 export function extractSliceTarget(entity: IdEntity, graph: IdGraph): SliceTarget | null {
   if (entity.type === 'way') {
     if (!entity.isClosed() || entity.geometry(graph) !== 'area') return null;
+    // Old-style multipolygon: the tags on this outer way belong to the relation, which
+    // must be sliced instead, or the relation would lose its tags.
+    const isLegacyOuter = graph
+      .parentRelations(entity)
+      .some(
+        (rel) =>
+          rel.isMultipolygon() &&
+          Object.keys(rel.tags).every((k) => k === 'type') &&
+          rel.members.some((m) => m.type === 'way' && m.id === entity.id && m.role !== 'inner'),
+      );
+    if (isLegacyOuter) return null;
     const inputWay = readWayAsInput(entity, graph);
     if (!inputWay || inputWay.nodes.length < 4) return null;
 
