@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { findEnclosedRegion } from '../src/geometry/fill';
 import type { InputWay } from '../src/geometry/planar';
+import type { Vec2 } from '../src/geometry/vec';
 import { createFillActions } from '../src/tools/fill/action';
 import type {
   EntityId,
@@ -13,7 +14,6 @@ import type {
   IdWay,
   NodeId,
   Tags,
-  Vec2,
 } from '../src/types/id';
 
 // Lightweight mock of iD entities & graph matching iD v2.42.3 semantics

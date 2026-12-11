@@ -1,7 +1,8 @@
 import type { ToolContext } from '../../core/registry';
 import { FillIndex, type EnclosedRegion } from '../../geometry/fill';
 import type { InputNode, InputWay } from '../../geometry/planar';
-import type { IdExtent, IdGraph, IdMode, IdWay, Vec2 } from '../../types/id';
+import type { Vec2 } from '../../geometry/vec';
+import type { IdExtent, IdGraph, IdMode, IdWay } from '../../types/id';
 import { createFillActions } from './action';
 import { FillOverlay } from './overlay';
 

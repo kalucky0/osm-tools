@@ -1,4 +1,4 @@
-import type { Vec2 } from '../types/id';
+import type { Vec2 } from './vec';
 
 export type BBox = [minX: number, minY: number, maxX: number, maxY: number];
 

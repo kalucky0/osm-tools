@@ -1,4 +1,5 @@
-export type Vec2 = [number, number];
+import type { Vec2 } from '../geometry/vec';
+
 export type EntityId = string;
 export type NodeId = string;
 export type WayId = string;

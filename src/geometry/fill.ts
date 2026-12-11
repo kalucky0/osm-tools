@@ -1,4 +1,4 @@
-import type { Vec2 } from '../types/id';
+import type { Vec2 } from './vec';
 import { buildPlanarSubdivision, type PlanarSubdivision, type SimpleRing } from './dcel';
 import { projectMercator } from './mercator';
 import { buildPlanarGraph, SNAP_EPS, type InputWay, type PlanarVertex } from './planar';

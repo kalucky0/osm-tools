@@ -1,4 +1,4 @@
-import type { Vec2 } from '../types/id';
+import type { Vec2 } from './vec';
 
 const EARTH_RADIUS = 6378137;
 const DEG2RAD = Math.PI / 180;

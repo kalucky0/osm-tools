@@ -1,4 +1,4 @@
-import type { Vec2 } from '../types/id';
+import type { Vec2 } from './vec';
 import { projectMercator, unprojectMercator } from './mercator';
 
 export interface InputNode {

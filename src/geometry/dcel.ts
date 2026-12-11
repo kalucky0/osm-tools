@@ -1,4 +1,4 @@
-import type { Vec2 } from '../types/id';
+import type { Vec2 } from './vec';
 import type { PlanarGraph, PlanarVertex } from './planar';
 import { computeBBox, ringInteriorPoint, signedArea, type BBox } from './polygon';
 
