@@ -17,7 +17,6 @@ async function copyStatic() {
   await ensureDir(join(DIST, 'icons'));
 
   await copyFile(join(ROOT, 'manifest.json'), join(DIST, 'manifest.json'));
-  await copyFile(join(ROOT, 'src/content/styles.css'), join(DIST, 'content/styles.css'));
   await copyFile(join(ROOT, 'src/popup/popup.html'), join(DIST, 'popup/popup.html'));
   await copyFile(join(ROOT, 'src/popup/popup.css'), join(DIST, 'popup/popup.css'));
 

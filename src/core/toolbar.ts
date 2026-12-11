@@ -1,5 +1,6 @@
 import type { IdContext } from '../types/id';
 import type { RegisteredTool } from './registry';
+import './toolbar.css';
 
 const GROUP_CLASS = 'osm-tools-toolbar-item';
 

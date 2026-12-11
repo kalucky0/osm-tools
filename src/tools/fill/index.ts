@@ -1,5 +1,6 @@
 import type { OsmToolDefinition } from '../../core/registry';
 import { createFillMode, FILL_TOOL_ID } from './mode';
+import './fill.css';
 
 /** Clean paint-bucket / enclosed-area fill icon (20x20, inherits currentColor) */
 const FILL_ICON_SVG = `<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

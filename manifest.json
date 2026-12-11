@@ -47,7 +47,7 @@
         "http://localhost/*",
         "http://127.0.0.1/*"
       ],
-      "css": ["content/styles.css"],
+      "css": ["content/main.css"],
       "run_at": "document_start",
       "all_frames": true
     }
