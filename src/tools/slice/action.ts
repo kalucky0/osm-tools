@@ -90,6 +90,32 @@ function updateRelationAction(
   };
 }
 
+type PieceMember = { type: 'way' | 'relation'; id: EntityId };
+
+/**
+ * Adds `added` right after every membership of `original` in `rel`, with the same role.
+ * Drops `original` itself when `keepOriginal` is false.
+ */
+function addPiecesToRelationAction(
+  rel: IdRelation,
+  original: PieceMember,
+  keepOriginal: boolean,
+  added: readonly PieceMember[],
+): IdAction {
+  const members: IdRelationMember[] = [];
+  for (const m of rel.members) {
+    if (m.type !== original.type || m.id !== original.id) {
+      members.push(m);
+      continue;
+    }
+    if (keepOriginal) members.push(m);
+    for (const p of added) {
+      members.push({ type: p.type, id: p.id, role: m.role });
+    }
+  }
+  return updateRelationAction(rel.id, { members });
+}
+
 function removeEntityAction(id: EntityId): IdAction {
   return (g) => {
     const cur = g.hasEntity(id);
@@ -193,22 +219,8 @@ export function createSliceActions(
 
     // Protect parent relations referencing `origWay`
     const parentRels = graph.parentRelations(origWay);
-    const parentMultipolygons: IdRelation[] = [];
-    const parentOtherRels: Array<{ rel: IdRelation; roles: string[] }> = [];
-
-    for (let i = 0; i < parentRels.length; i++) {
-      const rel = parentRels[i]!;
-      if (rel.isMultipolygon()) {
-        parentMultipolygons.push(rel);
-      } else {
-        const roles = rel.members
-          .filter((m) => m.type === 'way' && m.id === origWay.id)
-          .map((m) => m.role);
-        if (roles.length > 0) {
-          parentOtherRels.push({ rel, roles });
-        }
-      }
-    }
+    const parentMultipolygons = parentRels.filter((rel) => rel.isMultipolygon());
+    const parentOtherRels = parentRels.filter((rel) => !rel.isMultipolygon());
 
     // If `origWay` is a member (e.g. `inner` hole) of a parent multipolygon, keep the parent
     // multipolygon valid by creating a dedicated untagged perimeter way with the split nodes.
@@ -296,23 +308,19 @@ export function createSliceActions(
       if (pieceEntityIds[i]) resultEntityIds.push(pieceEntityIds[i]!);
     }
 
-    // Add newly created ways to any non-multipolygon parent relations (e.g. `type=site`)
-    for (let p = 0; p < parentOtherRels.length; p++) {
-      const { rel, roles } = parentOtherRels[p]!;
-      const extraMembers: IdRelationMember[] = [];
-      for (let i = 0; i < pieceEntityIds.length; i++) {
-        const eid = pieceEntityIds[i];
-        if (!eid || eid === origWay.id) continue;
-        const memberType = pieceSimpleWayIds[i] ? 'way' : 'relation';
-        for (const role of roles) {
-          extraMembers.push({ type: memberType, id: eid, role });
-        }
-      }
-      if (extraMembers.length > 0) {
-        relationActions.push(
-          updateRelationAction(rel.id, { members: [...rel.members, ...extraMembers] }),
-        );
-      }
+    // Add the new pieces to any non-multipolygon parent relations (e.g. `type=site`).
+    // If `origWay` became the untagged outer of a new multipolygon, that relation replaces it.
+    const keepsOrigWay = pieceEntityIds.includes(origWay.id);
+    const addedPieces: PieceMember[] = [];
+    for (let i = 0; i < pieceEntityIds.length; i++) {
+      const eid = pieceEntityIds[i];
+      if (!eid || eid === origWay.id) continue;
+      addedPieces.push({ type: pieceSimpleWayIds[i] ? 'way' : 'relation', id: eid });
+    }
+    for (const rel of parentOtherRels) {
+      relationActions.push(
+        addPiecesToRelationAction(rel, { type: 'way', id: origWay.id }, keepsOrigWay, addedPieces),
+      );
     }
   } else {
     // Target is a Multipolygon Relation
