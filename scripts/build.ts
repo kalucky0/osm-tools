@@ -1,69 +1,52 @@
-import { mkdir, rm, copyFile, readdir } from 'node:fs/promises';
+import { copyFile, mkdir, readdir, rm } from 'node:fs/promises';
 import { watch } from 'node:fs';
 import { join, resolve } from 'node:path';
+import pkg from '../package.json';
 
 const ROOT = resolve(import.meta.dir, '..');
 const DIST = join(ROOT, 'dist');
 const isWatch = Bun.argv.includes('--watch');
 
-async function ensureDir(dir: string) {
-  await mkdir(dir, { recursive: true });
-}
-
-async function copyStatic() {
-  await ensureDir(DIST);
-  await ensureDir(join(DIST, 'content'));
-  await ensureDir(join(DIST, 'popup'));
-  await ensureDir(join(DIST, 'icons'));
-
-  await copyFile(join(ROOT, 'manifest.json'), join(DIST, 'manifest.json'));
-  await copyFile(join(ROOT, 'src/popup/popup.html'), join(DIST, 'popup/popup.html'));
-  await copyFile(join(ROOT, 'src/popup/popup.css'), join(DIST, 'popup/popup.css'));
-
+async function copyIcons() {
   const iconsDir = join(ROOT, 'assets/icons');
-  const iconFiles = await readdir(iconsDir);
-  for (const file of iconFiles) {
+  await mkdir(join(DIST, 'icons'), { recursive: true });
+  for (const file of await readdir(iconsDir)) {
     if (file.endsWith('.png')) {
       await copyFile(join(iconsDir, file), join(DIST, 'icons', file));
     }
   }
 }
 
+async function writeManifest() {
+  const manifest = await Bun.file(join(ROOT, 'manifest.json')).json();
+  manifest.version = pkg.version;
+  await Bun.write(join(DIST, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
+}
+
 async function buildBundles() {
-  const mainResult = await Bun.build({
-    entrypoints: [join(ROOT, 'src/content/main.ts')],
-    outdir: join(DIST, 'content'),
+  const result = await Bun.build({
+    entrypoints: [join(ROOT, 'src/content/main.ts'), join(ROOT, 'src/popup/popup.html')],
+    root: join(ROOT, 'src'),
+    outdir: DIST,
+    naming: { chunk: '[dir]/[name]-[hash].[ext]', asset: '[dir]/[name]-[hash].[ext]' },
     target: 'browser',
     format: 'iife',
     minify: !isWatch,
     sourcemap: isWatch ? 'inline' : 'none',
   });
 
-  if (!mainResult.success) {
-    for (const log of mainResult.logs) console.error(log);
-    throw new Error('Failed to build content/main.ts');
-  }
-
-  const popupResult = await Bun.build({
-    entrypoints: [join(ROOT, 'src/popup/popup.ts')],
-    outdir: join(DIST, 'popup'),
-    target: 'browser',
-    format: 'iife',
-    minify: !isWatch,
-    sourcemap: isWatch ? 'inline' : 'none',
-  });
-
-  if (!popupResult.success) {
-    for (const log of popupResult.logs) console.error(log);
-    throw new Error('Failed to build popup/popup.ts');
+  if (!result.success) {
+    for (const log of result.logs) console.error(log);
+    throw new Error('Bundling failed');
   }
 }
 
 async function buildAll() {
   const started = performance.now();
   await rm(DIST, { recursive: true, force: true });
-  await copyStatic();
   await buildBundles();
+  await writeManifest();
+  await copyIcons();
   const ms = Math.round(performance.now() - started);
   console.log(`[osm-tools] Built Chrome extension to dist/ in ${ms}ms`);
 }
@@ -71,7 +54,7 @@ async function buildAll() {
 await buildAll();
 
 if (isWatch) {
-  console.log('[osm-tools] Watching src/, manifest.json, and assets/ for changes...');
+  console.log('[osm-tools] Watching src/, manifest.json, package.json, and assets/ for changes...');
   let timer: ReturnType<typeof setTimeout> | null = null;
 
   const scheduleRebuild = () => {
@@ -86,5 +69,7 @@ if (isWatch) {
   };
 
   watch(join(ROOT, 'src'), { recursive: true }, scheduleRebuild);
+  watch(join(ROOT, 'assets'), { recursive: true }, scheduleRebuild);
   watch(join(ROOT, 'manifest.json'), scheduleRebuild);
+  watch(join(ROOT, 'package.json'), scheduleRebuild);
 }

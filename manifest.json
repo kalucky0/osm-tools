@@ -1,7 +1,6 @@
 {
   "manifest_version": 3,
   "name": "OSM iD Tools",
-  "version": "0.1.0",
   "description": "Additional editing tools for the OpenStreetMap iD editor, including an enclosed-area Fill tool.",
   "icons": {
     "16": "icons/icon-16.png",
