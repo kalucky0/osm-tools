@@ -1,0 +1,211 @@
+/* Slice Area tool: cursor, preview overlay and HUD */
+
+/* Slice Mode Map Cursor */
+.ideditor.mode-osm-tools-slice .surface {
+  cursor: crosshair;
+}
+
+/* Slice Preview SVG Overlay */
+.osm-tools-slice-preview {
+  pointer-events: none;
+}
+
+/* Hovered / Locked Target Highlight (before split is ready) */
+.osm-tools-slice-preview .osm-tools-slice-target {
+  fill: rgba(14, 165, 233, 0.14);
+  stroke: #0ea5e9;
+  stroke-width: 2px;
+  stroke-dasharray: 5 4;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+/* Color-coded resulting split pieces */
+.osm-tools-slice-preview .osm-tools-slice-piece {
+  stroke-width: 2px;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.osm-tools-slice-preview .osm-tools-slice-piece.piece-0 {
+  fill: rgba(45, 164, 78, 0.30);
+  stroke: #2da44e;
+}
+
+.osm-tools-slice-preview .osm-tools-slice-piece.piece-1 {
+  fill: rgba(14, 165, 233, 0.30);
+  stroke: #0284c7;
+}
+
+.osm-tools-slice-preview .osm-tools-slice-piece.piece-2 {
+  fill: rgba(245, 158, 11, 0.30);
+  stroke: #d97706;
+}
+
+.osm-tools-slice-preview .osm-tools-slice-piece.piece-3 {
+  fill: rgba(168, 85, 247, 0.30);
+  stroke: #9333ea;
+}
+
+/* Active shared cut boundary inside the sliced area */
+.osm-tools-slice-preview .osm-tools-slice-cut-casing {
+  fill: none;
+  stroke: rgba(15, 23, 42, 0.75);
+  stroke-width: 5px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.osm-tools-slice-preview .osm-tools-slice-cut-stroke {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 2.5px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+/* User drawn cut polyline & rubber-band guide */
+.osm-tools-slice-preview .osm-tools-slice-guide {
+  fill: none;
+  stroke: #f97316;
+  stroke-width: 2px;
+  stroke-dasharray: 6 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.osm-tools-slice-preview .osm-tools-slice-rubber {
+  fill: none;
+  stroke: #f97316;
+  stroke-width: 2px;
+  stroke-dasharray: 4 4;
+  stroke-linecap: round;
+  opacity: 0.85;
+  vector-effect: non-scaling-stroke;
+}
+
+/* Markers: boundary intersections, placed cut vertices, snap rings */
+.osm-tools-slice-preview .osm-tools-slice-intersection {
+  fill: #ffffff;
+  stroke: #0f172a;
+  stroke-width: 2px;
+}
+
+.osm-tools-slice-preview .osm-tools-slice-node {
+  fill: #ffffff;
+  stroke: #f97316;
+  stroke-width: 2px;
+}
+
+.osm-tools-slice-preview .osm-tools-slice-node.finish-target {
+  fill: #2da44e;
+  stroke: #ffffff;
+  stroke-width: 2.5px;
+}
+
+.osm-tools-slice-preview .osm-tools-slice-snap {
+  fill: none;
+  stroke-width: 2.2px;
+}
+
+.osm-tools-slice-preview .osm-tools-slice-snap.vertex {
+  stroke: #2da44e;
+  fill: rgba(45, 164, 78, 0.22);
+}
+
+.osm-tools-slice-preview .osm-tools-slice-snap.edge {
+  stroke: #0ea5e9;
+  fill: rgba(14, 165, 233, 0.22);
+}
+
+/* Floating Slice HUD Pill */
+.osm-tools-slice-hud {
+  position: absolute;
+  top: 72px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 100;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 10px 5px 6px;
+  border-radius: 999px;
+  background: var(--bg-color, #ffffff);
+  color: var(--text-color, #333333);
+  border: 1px solid var(--transparent-border-color, rgba(0, 0, 0, 0.16));
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.18);
+  font-size: 12px;
+  line-height: 1.2;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.osm-tools-slice-badge {
+  appearance: none;
+  border: 1px solid rgba(14, 165, 233, 0.4);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  background: rgba(14, 165, 233, 0.14);
+  color: #0369a1;
+  cursor: default;
+  transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+
+.ideditor.theme-dark .osm-tools-slice-badge {
+  background: rgba(14, 165, 233, 0.24);
+  color: #7dd3fc;
+  border-color: rgba(125, 211, 252, 0.42);
+}
+
+.osm-tools-slice-badge.is-locked {
+  cursor: pointer;
+  background: rgba(45, 164, 78, 0.16);
+  color: #1a7f37;
+  border-color: rgba(45, 164, 78, 0.42);
+}
+
+.ideditor.theme-dark .osm-tools-slice-badge.is-locked {
+  background: rgba(45, 164, 78, 0.26);
+  color: #6ee794;
+  border-color: rgba(110, 231, 148, 0.45);
+}
+
+.osm-tools-slice-badge.is-nosnap {
+  background: rgba(245, 158, 11, 0.18);
+  color: #b45309;
+  border-color: rgba(245, 158, 11, 0.45);
+}
+
+.ideditor.theme-dark .osm-tools-slice-badge.is-nosnap {
+  background: rgba(245, 158, 11, 0.25);
+  color: #fcd34d;
+  border-color: rgba(252, 211, 77, 0.45);
+}
+
+.osm-tools-slice-status {
+  font-weight: 600;
+}
+
+.osm-tools-slice-status.is-ready {
+  color: #1a7f37;
+}
+
+.ideditor.theme-dark .osm-tools-slice-status.is-ready {
+  color: #6ee794;
+}
+
+.osm-tools-slice-hint {
+  opacity: 0.7;
+  font-size: 11px;
+}
+
+@media (max-width: 720px) {
+  .osm-tools-slice-hint {
+    display: none;
+  }
+}
