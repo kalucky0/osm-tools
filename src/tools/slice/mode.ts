@@ -469,6 +469,14 @@ export function createSliceMode(toolCtx: ToolContext): IdMode {
       return;
     }
 
+    const target = event.target;
+    if (
+      target instanceof HTMLElement &&
+      (target.isContentEditable || target.matches('input, textarea, select'))
+    ) {
+      return;
+    }
+
     if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'z') {
       if (cutPoints.length > 0) {
         event.preventDefault();
