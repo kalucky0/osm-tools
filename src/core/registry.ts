@@ -83,10 +83,6 @@ export class ToolRegistry {
     return this;
   }
 
-  getTools(): readonly RegisteredTool[] {
-    return this.tools;
-  }
-
   mount(): void {
     if (this.toolbarHandle) return;
     this.toolbarHandle = mountToolbar(this.toolCtx.context, () => this.tools);
