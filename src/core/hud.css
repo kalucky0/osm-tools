@@ -29,9 +29,9 @@
   max-width: calc(100% - 20px);
   padding: 4px 12px 4px 4px;
   border-radius: 999px;
-  background: var(--bg-color);
-  color: var(--text-color);
-  border: 1px solid var(--border-color);
+  background: var(--bg-color, #ffffff);
+  color: var(--text-color, #333333);
+  border: 1px solid var(--border-color, rgba(0, 0, 0, 0.16));
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
   font-size: 12px;
   line-height: 1.2;
@@ -47,7 +47,7 @@
 }
 
 .ideditor .osm-tools-hud .osm-tools-hud-chip {
-  --chip-color: var(--text-color);
+  --chip-color: var(--text-color, #333333);
   appearance: none;
   height: auto;
   padding: 4px 10px;
