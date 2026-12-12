@@ -1,0 +1,180 @@
+/* Merge Area tool: cursor, preview overlay and HUD */
+
+/* Merge Mode Map Cursor */
+.ideditor.mode-osm-tools-merge .surface {
+  cursor: crosshair;
+}
+
+/* Merge Preview SVG Overlay */
+.osm-tools-merge-preview {
+  pointer-events: none;
+}
+
+/* Step 1 hover & Step 2 locked primary highlight */
+.osm-tools-merge-preview .osm-tools-merge-primary {
+  stroke-width: 2.2px;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.osm-tools-merge-preview .osm-tools-merge-primary.is-hover {
+  fill: rgba(14, 165, 233, 0.16);
+  stroke: #0ea5e9;
+  stroke-dasharray: 5 4;
+}
+
+.osm-tools-merge-preview .osm-tools-merge-primary.is-locked {
+  fill: rgba(14, 165, 233, 0.18);
+  stroke: #0284c7;
+}
+
+/* Queued / hovered secondary area outline when not yet valid */
+.osm-tools-merge-preview .osm-tools-merge-other-outline {
+  fill: rgba(14, 165, 233, 0.12);
+  stroke: #0ea5e9;
+  stroke-width: 1.8px;
+  stroke-dasharray: 5 4;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.osm-tools-merge-preview .osm-tools-merge-other-outline.is-invalid {
+  fill: rgba(148, 163, 184, 0.16);
+  stroke: #94a3b8;
+}
+
+/* Unified merged area preview */
+.osm-tools-merge-preview .osm-tools-merge-result {
+  fill: rgba(45, 164, 78, 0.30);
+  stroke: #2da44e;
+  stroke-width: 2.6px;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+/* Dissolved internal seam highlight (casing + warm dashed line) */
+.osm-tools-merge-preview .osm-tools-merge-seam-casing {
+  fill: none;
+  stroke: rgba(15, 23, 42, 0.62);
+  stroke-width: 4.5px;
+  stroke-dasharray: 6 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.osm-tools-merge-preview .osm-tools-merge-seam-stroke {
+  fill: none;
+  stroke: #fbbf24;
+  stroke-width: 2.2px;
+  stroke-dasharray: 6 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+/* New boundary intersection node markers */
+.osm-tools-merge-preview .osm-tools-merge-intersection {
+  fill: #ffffff;
+  stroke: #0f172a;
+  stroke-width: 2px;
+}
+
+/* Floating Merge HUD Pill */
+.osm-tools-merge-hud {
+  position: absolute;
+  top: 72px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 100;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px 5px 8px;
+  border-radius: 999px;
+  background: var(--bg-color, #ffffff);
+  color: var(--text-color, #333333);
+  border: 1px solid var(--transparent-border-color, rgba(0, 0, 0, 0.16));
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.18);
+  font-size: 12px;
+  line-height: 1.2;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.osm-tools-merge-primary-badge {
+  appearance: none;
+  border: 1px solid rgba(14, 165, 233, 0.42);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  background: rgba(14, 165, 233, 0.14);
+  color: #0369a1;
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+
+.ideditor.theme-dark .osm-tools-merge-primary-badge {
+  background: rgba(14, 165, 233, 0.24);
+  color: #7dd3fc;
+  border-color: rgba(125, 211, 252, 0.42);
+}
+
+.osm-tools-merge-action-btn {
+  appearance: none;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+
+.osm-tools-merge-action-btn.is-swap {
+  background: rgba(100, 116, 139, 0.14);
+  color: var(--text-color, #334155);
+  border-color: rgba(100, 116, 139, 0.35);
+}
+
+.osm-tools-merge-action-btn.is-apply {
+  background: #2da44e;
+  color: #ffffff;
+  border-color: #1f883d;
+}
+
+.osm-tools-merge-action-btn.is-apply:hover {
+  background: #218838;
+}
+
+.osm-tools-merge-status {
+  font-weight: 600;
+}
+
+.osm-tools-merge-status.is-ready {
+  color: #1a7f37;
+}
+
+.ideditor.theme-dark .osm-tools-merge-status.is-ready {
+  color: #6ee794;
+}
+
+.osm-tools-merge-status.is-warning {
+  color: #b91c1c;
+}
+
+.ideditor.theme-dark .osm-tools-merge-status.is-warning {
+  color: #fca5a5;
+}
+
+.osm-tools-merge-hint {
+  opacity: 0.7;
+  font-size: 11px;
+}
+
+@media (max-width: 760px) {
+  .osm-tools-merge-hint {
+    display: none;
+  }
+}
