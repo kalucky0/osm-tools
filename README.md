@@ -19,6 +19,14 @@ Draw a line across any existing area or multipolygon to split it cleanly into ad
 - **Topology & history preserving**: reuses the original way/relation ID, shares every cut vertex between adjacent halves, automatically inserts new boundary split nodes into neighboring ways sharing split edges, and protects parent multipolygon relations.
 - **Boundary snapping & ergonomics**: snaps to existing vertices and edges (hold `Alt` to temporarily disable), supports pre-selecting a specific area before pressing `5`, `Backspace` to undo the last cut point, double-click / click last point / `Enter` to slice, and single-step `Ctrl/Cmd+Z` undo.
 
+### Subtract / Cookie-Cutter Tool (Shortcut: `6`)
+Carve one (or more) overlapping areas out of another area or multipolygon cleanly without gaps or overlaps:
+- **Live difference preview**: shows the exact remaining area (`A \ B`), the removed overlap (`A ∩ B`), the new shared border, and every boundary intersection node before you commit.
+- **Automatic multipolygons & hole punching**: carving an interior area (e.g., a pond, clearing, or building) out of a larger area automatically creates/updates a `type=multipolygon` relation — reusing existing closed cutter ways directly as `inner` members in shared mode (and even reusing `inner` islands of donut cutters as `outer` rings).
+- **Clean edge clipping & splits**: trims partially overlapping borders with zero gaps or overlaps, splits target into multiple clean areas when bisected, inserts intersection & T-junction nodes into cutter and adjacent neighboring ways, protects parent multipolygons, and simplifies multipolygons back to closed ways when all holes are removed.
+- **Shared or detached vertices**: shares boundary vertices by default; **hold `Alt`** (or click the HUD pill) to keep cutter ways untouched with fresh detached nodes along the carved border.
+- **Fast ergonomics**: 2-click flow (target → cutter), pre-select 1 area to lock target or 2+ areas to jump straight to live preview, **`Shift+click`** to queue multiple cutters in one atomic action, **`Tab`** to cycle overlapping areas under the cursor, **`S`** / **Swap** button to flip target ↔ cutter, and single-step `Ctrl/Cmd+Z` undo.
+
 ## Development
 
 Requires [Bun](https://bun.sh/).
