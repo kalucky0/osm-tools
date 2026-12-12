@@ -1,3 +1,4 @@
+import { t } from '../../core/i18n';
 import type { ToolContext } from '../../core/registry';
 import { FillIndex, type EnclosedRegion } from '../../geometry/enclosed-region';
 import type { Vec2 } from '../../geometry/vec';
@@ -172,7 +173,7 @@ export function createFillMode(toolCtx: ToolContext): IdMode {
       context
         .ui()
         .flash.iconName('#iD-icon-no')
-        .label('Area is not fully enclosed by lines or areas')();
+        .label(t('fill.notEnclosed'))();
       return;
     }
 
@@ -181,7 +182,7 @@ export function createFillMode(toolCtx: ToolContext): IdMode {
       shareVertices: effectiveShare(),
     });
 
-    const annotation = result.isMultipolygon ? 'Fill multipolygon area' : 'Fill area';
+    const annotation = t(result.isMultipolygon ? 'fill.annotation.multipolygon' : 'fill.annotation.area');
     context.perform(...result.actions, annotation);
 
     // Select the newly created feature and open iD's preset picker

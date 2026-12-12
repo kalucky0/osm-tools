@@ -1,3 +1,4 @@
+import { t } from '../../core/i18n';
 import { projectMercator } from '../../geometry/mercator';
 import { SNAP_EPS, type InputNode, type InputWay } from '../../geometry/planar';
 import { computeBBox, signedArea, type BBox } from '../../geometry/polygon';
@@ -463,5 +464,5 @@ export function describeTarget(target: SliceTarget): string {
   for (const key of PRIMARY_TAG_KEYS) {
     if (tags[key]) return `${key}=${tags[key]}`;
   }
-  return target.entityType === 'relation' ? 'multipolygon' : 'area';
+  return t(target.entityType === 'relation' ? 'common.multipolygon' : 'common.area');
 }

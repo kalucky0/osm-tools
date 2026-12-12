@@ -1,3 +1,4 @@
+import { t } from '../../core/i18n';
 import type { EnclosedRegion, ResolvedRing } from '../../geometry/enclosed-region';
 import type { IdContext } from '../../types/id';
 
@@ -190,24 +191,24 @@ export class FillOverlay {
     const share = this.lastEffectiveShare;
     const region = this.lastRegion;
 
-    this.shareBtn.textContent = share ? 'Shared vertices' : 'Detached vertices';
+    this.shareBtn.textContent = t(share ? 'fill.shared' : 'fill.detached');
     this.shareBtn.classList.toggle('is-green', share);
     this.shareBtn.classList.toggle('is-amber', !share);
     this.shareBtn.setAttribute('aria-pressed', String(share));
-    this.shareBtn.title = 'Click to toggle default vertex sharing (or hold Alt temporarily)';
+    this.shareBtn.title = t('fill.shareTitle');
 
     if (!region) {
-      this.statusEl.textContent = 'Hover an enclosed region to preview';
+      this.statusEl.textContent = t('fill.status.hover');
     } else if (region.inners.length === 0) {
-      this.statusEl.textContent = `Fill area (${region.outer.vertices.length} vertices)`;
+      this.statusEl.textContent = t('fill.status.area', { count: region.outer.vertices.length });
     } else {
-      const holesLabel = region.inners.length === 1 ? '1 hole' : `${region.inners.length} holes`;
-      this.statusEl.textContent = `Fill multipolygon (${region.outer.vertices.length} outer, ${holesLabel})`;
+      this.statusEl.textContent = t('fill.status.multipolygon', {
+        outer: region.outer.vertices.length,
+        holes: t('fill.holes', { count: region.inners.length }),
+      });
     }
 
-    this.hintEl.textContent = this.lastDefaultShare
-      ? 'Hold Alt to detach · Esc to exit'
-      : 'Hold Alt to share · Esc to exit';
+    this.hintEl.textContent = t(this.lastDefaultShare ? 'fill.hint.detach' : 'fill.hint.share');
   }
 
   destroy(): void {

@@ -1,3 +1,4 @@
+import { t } from '../../core/i18n';
 import type { OsmToolDefinition } from '../../core/registry';
 import { createMergeMode, MERGE_TOOL_ID } from './mode';
 import './merge.css';
@@ -12,8 +13,8 @@ export function createMergeTool(): OsmToolDefinition {
   return {
     id: MERGE_TOOL_ID,
     button: MERGE_TOOL_ID,
-    label: 'Merge',
-    description: 'Merge two or more adjacent or overlapping areas into a single area or multipolygon',
+    label: t('merge.label'),
+    description: t('merge.description'),
     shortcut: '7',
     iconSvg: MERGE_ICON_SVG,
     createMode: createMergeMode,

@@ -1,3 +1,4 @@
+import { t } from '../../core/i18n';
 import type { ToolContext } from '../../core/registry';
 import { mergeAreas, type MergeResult } from '../../geometry/merge-area';
 import type { Vec2 } from '../../geometry/vec';
@@ -297,7 +298,7 @@ export function createMergeMode(toolCtx: ToolContext): IdMode {
       context
         .ui()
         .flash.iconName('#iD-icon-no')
-        .label('Selected areas must share a border or overlap to merge')();
+        .label(t('merge.selectedNotTouching'))();
       return;
     }
 
@@ -309,7 +310,10 @@ export function createMergeMode(toolCtx: ToolContext): IdMode {
     }
 
     const totalCount = 1 + others.length;
-    const annotation = totalCount > 2 ? `Merge ${totalCount} areas` : 'Merge areas';
+    const annotation =
+      totalCount > 2
+        ? t('merge.annotation.many', { areas: t('common.areas', { count: totalCount }) })
+        : t('merge.annotation');
 
     context.perform(...actionResult.actions, annotation);
     lockedPrimaryId = null;
@@ -385,7 +389,7 @@ export function createMergeMode(toolCtx: ToolContext): IdMode {
         context
           .ui()
           .flash.iconName('#iD-icon-no')
-          .label('Click an area or multipolygon to merge')();
+          .label(t('merge.pickPrimary'))();
         return;
       }
       lockedPrimaryId = s.hovered.entityId;
@@ -409,7 +413,7 @@ export function createMergeMode(toolCtx: ToolContext): IdMode {
           context
             .ui()
             .flash.iconName('#iD-icon-no')
-            .label('That area does not touch or overlap the selection')();
+            .label(t('merge.notTouching'))();
           return;
         }
         queuedOtherIds = [...queuedOtherIds, s.hovered.entityId];
@@ -432,7 +436,7 @@ export function createMergeMode(toolCtx: ToolContext): IdMode {
       context
         .ui()
         .flash.iconName('#iD-icon-no')
-        .label('Click an adjacent or overlapping area to merge')();
+        .label(t('merge.pickOther'))();
       return;
     }
 
@@ -607,7 +611,7 @@ export function createMergeMode(toolCtx: ToolContext): IdMode {
           context
             .ui()
             .flash.iconName('#iD-icon-no')
-            .label('Selected multipolygon is not fully loaded')();
+            .label(t('common.notLoaded'))();
         }
       }
 

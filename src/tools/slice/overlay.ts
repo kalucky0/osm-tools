@@ -1,3 +1,4 @@
+import { t } from '../../core/i18n';
 import type { SlicePiece, SliceResult, SliceRing } from '../../geometry/slice-area';
 import type { Vec2 } from '../../geometry/vec';
 import type { IdContext } from '../../types/id';
@@ -361,51 +362,51 @@ export class SliceOverlay {
       this.lastState;
 
     if (lockedTarget) {
-      this.badgeBtn.textContent = `Target: ${describeTarget(lockedTarget)} ×`;
+      this.badgeBtn.textContent = t('common.target', { name: describeTarget(lockedTarget) });
       this.badgeBtn.className = 'osm-tools-hud-chip is-green';
-      this.badgeBtn.title = 'Click to unlock target and slice any visible area';
+      this.badgeBtn.title = t('slice.targetTitle');
     } else if (snapDisabled) {
-      this.badgeBtn.textContent = 'Snap off';
+      this.badgeBtn.textContent = t('slice.snapOff');
       this.badgeBtn.className = 'osm-tools-hud-chip is-amber is-static';
-      this.badgeBtn.title = 'Release Alt to re-enable boundary snapping';
+      this.badgeBtn.title = t('slice.snapOffTitle');
     } else {
-      this.badgeBtn.textContent = 'Slice Area';
+      this.badgeBtn.textContent = t('slice.badge');
       this.badgeBtn.className = 'osm-tools-hud-chip is-blue is-static';
-      this.badgeBtn.title = 'Draw a cut line across any area or multipolygon';
+      this.badgeBtn.title = t('slice.badgeTitle');
     }
 
     if (previewResult && activeTarget) {
-      const n = previewResult.pieces.length;
+      const areas = t('common.areas', { count: previewResult.pieces.length });
       const name = describeTarget(activeTarget);
       if (cursor?.kind === 'finish') {
-        this.statusEl.textContent = `Click to slice ${name} into ${n} areas`;
+        this.statusEl.textContent = t('slice.status.finish', { name, areas });
       } else if (cursor?.kind === 'close-loop') {
-        this.statusEl.textContent = `Click to cut out interior patch from ${name}`;
+        this.statusEl.textContent = t('slice.status.closeLoop', { name });
       } else {
-        this.statusEl.textContent = `Will slice ${name} into ${n} areas`;
+        this.statusEl.textContent = t('slice.status.preview', { name, areas });
       }
       this.statusEl.classList.add('is-ready');
     } else {
       this.statusEl.classList.remove('is-ready');
       if (cutPoints.length === 0) {
         if (activeTarget) {
-          this.statusEl.textContent = `Click to start slicing ${describeTarget(activeTarget)}`;
+          this.statusEl.textContent = t('slice.status.start', { name: describeTarget(activeTarget) });
         } else {
-          this.statusEl.textContent = 'Click to draw a cut line across an area';
+          this.statusEl.textContent = t('slice.status.idle');
         }
       } else if (activeTarget) {
-        this.statusEl.textContent = `Draw completely across ${describeTarget(activeTarget)}`;
+        this.statusEl.textContent = t('slice.status.across', { name: describeTarget(activeTarget) });
       } else {
-        this.statusEl.textContent = 'Draw across any area or multipolygon to split it';
+        this.statusEl.textContent = t('slice.status.acrossAny');
       }
     }
 
     if (cutPoints.length === 0) {
-      this.hintEl.textContent = 'Hold Alt to disable snap · Esc to exit';
+      this.hintEl.textContent = t('slice.hint.idle');
     } else if (cutPoints.length === 1) {
-      this.hintEl.textContent = 'Click next point · Esc to cancel';
+      this.hintEl.textContent = t('slice.hint.first');
     } else {
-      this.hintEl.textContent = 'Double-click or Enter to slice · Backspace undo · Esc cancel';
+      this.hintEl.textContent = t('slice.hint.drawing');
     }
   }
 

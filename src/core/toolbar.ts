@@ -1,5 +1,6 @@
 import type { IdContext, IdNamespace } from '../types/id';
 import type { RegisteredTool } from './registry';
+import { t } from './i18n';
 import './toolbar.css';
 
 const GROUP_CLASS = 'osm-tools-toolbar-item';
@@ -31,7 +32,7 @@ export function mountToolbar(
 
   const labelEl = document.createElement('div');
   labelEl.className = 'item-label';
-  labelEl.textContent = 'OSM Tools';
+  labelEl.textContent = t('toolbar.group');
 
   groupEl.appendChild(contentEl);
   groupEl.appendChild(labelEl);

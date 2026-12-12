@@ -1,3 +1,4 @@
+import { t } from '../../core/i18n';
 import type { ToolContext } from '../../core/registry';
 import { projectMercator, unprojectMercator } from '../../geometry/mercator';
 import { SNAP_EPS } from '../../geometry/planar';
@@ -365,14 +366,14 @@ export function createSliceMode(toolCtx: ToolContext): IdMode {
       context
         .ui()
         .flash.iconName('#iD-icon-no')
-        .label('Draw a line completely across an area to split it')();
+        .label(t('slice.notAcross'))();
       return;
     }
 
     const graph = context.graph();
     const actionResult = createSliceActions(iD, graph, target, sliceResult);
     const count = actionResult.resultEntityIds.length;
-    const annotation = `Slice area into ${count} areas`;
+    const annotation = t('slice.annotation', { areas: t('common.areas', { count }) });
 
     context.perform(...actionResult.actions, annotation);
     cutPoints = [];
@@ -574,7 +575,7 @@ export function createSliceMode(toolCtx: ToolContext): IdMode {
             context
               .ui()
               .flash.iconName('#iD-icon-no')
-              .label('Selected multipolygon is not fully loaded')();
+              .label(t('common.notLoaded'))();
           }
         }
       }

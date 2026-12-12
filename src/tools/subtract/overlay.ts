@@ -1,3 +1,4 @@
+import { t } from '../../core/i18n';
 import type {
   CarvedFace,
   SubtractPiece,
@@ -90,9 +91,9 @@ function targetToSvgPath(target: SliceTarget, context: IdContext): string {
 }
 
 function describeCutters(cutters: readonly SliceTarget[]): string {
-  if (cutters.length === 0) return 'cutter';
+  if (cutters.length === 0) return t('subtract.cutter');
   if (cutters.length === 1) return describeTarget(cutters[0]!);
-  return `${cutters.length} areas`;
+  return t('common.areas', { count: cutters.length });
 }
 
 /**
@@ -214,8 +215,8 @@ export class SubtractOverlay {
       const swapBtn = document.createElement('button');
       swapBtn.type = 'button';
       swapBtn.className = 'osm-tools-hud-chip';
-      swapBtn.textContent = '⇄ Swap';
-      swapBtn.title = 'Swap target and cutter (S)';
+      swapBtn.textContent = t('common.swap');
+      swapBtn.title = t('subtract.swapTitle');
       swapBtn.addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();
@@ -225,8 +226,8 @@ export class SubtractOverlay {
       const applyBtn = document.createElement('button');
       applyBtn.type = 'button';
       applyBtn.className = 'osm-tools-hud-chip is-apply';
-      applyBtn.textContent = 'Apply';
-      applyBtn.title = 'Apply subtraction (Enter)';
+      applyBtn.textContent = t('common.apply');
+      applyBtn.title = t('subtract.applyTitle');
       applyBtn.addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();
@@ -432,19 +433,19 @@ export class SubtractOverlay {
     } = this.lastState;
 
     // 1. Shared / Detached pill
-    this.shareBtn.textContent = shareVertices ? 'Shared' : 'Detached';
+    this.shareBtn.textContent = t(shareVertices ? 'subtract.shared' : 'subtract.detached');
     this.shareBtn.className = shareVertices
       ? 'osm-tools-hud-chip is-green'
       : 'osm-tools-hud-chip is-amber';
-    this.shareBtn.title = shareDefault
-      ? 'Default: share vertices & reuse cutter ways. Click to switch default to Detached (or hold Alt).'
-      : 'Default: detached vertices (cutter ways unmodified). Click to switch default to Shared (or hold Alt).';
+    this.shareBtn.title = t(
+      shareDefault ? 'subtract.shareTitle.shared' : 'subtract.shareTitle.detached',
+    );
 
     // 2. Locked Target badge
     if (target) {
       this.targetBtn.hidden = false;
-      this.targetBtn.textContent = `Target: ${describeTarget(target)} ×`;
-      this.targetBtn.title = 'Click to clear target and pick another area';
+      this.targetBtn.textContent = t('common.target', { name: describeTarget(target) });
+      this.targetBtn.title = t('subtract.targetTitle');
     } else {
       this.targetBtn.hidden = true;
     }
@@ -463,47 +464,57 @@ export class SubtractOverlay {
 
     // 5. Status text
     const cycleSuffix =
-      overlapCount > 1 ? ` (${overlapIndex + 1}/${overlapCount} · Tab)` : '';
+      overlapCount > 1
+        ? ' ' + t('common.cycle', { index: overlapIndex + 1, count: overlapCount })
+        : '';
 
     this.statusEl.classList.remove('is-ready', 'is-warning');
 
     if (!target) {
       if (hovered) {
-        this.statusEl.textContent = `Click to select ${describeTarget(hovered)} as target${cycleSuffix}`;
+        this.statusEl.textContent =
+          t('subtract.status.pickHovered', { name: describeTarget(hovered) }) + cycleSuffix;
       } else {
-        this.statusEl.textContent = 'Click an area to carve from';
+        this.statusEl.textContent = t('subtract.status.pick');
       }
-      this.hintEl.textContent = 'Hold Alt detach · Esc exit';
+      this.hintEl.textContent = t('subtract.hint.idle');
       return;
     }
 
     const targetName = describeTarget(target);
     const cutterLabel = describeCutters(previewCutters);
+    const names = { target: targetName, cutter: cutterLabel };
 
     if (previewResult?.status === 'engulfed') {
-      this.statusEl.textContent = `${cutterLabel} covers ${targetName} completely`;
+      this.statusEl.textContent = t('subtract.status.engulfed', names);
       this.statusEl.classList.add('is-warning');
     } else if (previewResult?.status === 'ok') {
       this.statusEl.classList.add('is-ready');
       if (queuedCutters.length > 0) {
-        this.statusEl.textContent = `Ready to carve ${cutterLabel} out of ${targetName}`;
+        this.statusEl.textContent = t('subtract.status.ready', names);
       } else if (previewResult.isPureHolePunch) {
-        this.statusEl.textContent = `Click to punch ${cutterLabel} as hole in ${targetName}${cycleSuffix}`;
+        this.statusEl.textContent = t('subtract.status.hole', names) + cycleSuffix;
       } else if (previewResult.pieces.length > target.outerRings.length) {
-        this.statusEl.textContent = `Click to split ${targetName} around ${cutterLabel} (${previewResult.pieces.length} areas)${cycleSuffix}`;
+        this.statusEl.textContent =
+          t('subtract.status.split', {
+            ...names,
+            areas: t('common.areas', { count: previewResult.pieces.length }),
+          }) + cycleSuffix;
       } else {
-        this.statusEl.textContent = `Click to clip ${targetName} against ${cutterLabel}${cycleSuffix}`;
+        this.statusEl.textContent = t('subtract.status.clip', names) + cycleSuffix;
       }
     } else if (hovered && hovered.entityId !== target.entityId) {
-      this.statusEl.textContent = `${describeTarget(hovered)} does not overlap ${targetName}${cycleSuffix}`;
+      this.statusEl.textContent =
+        t('subtract.status.noOverlap', { name: describeTarget(hovered), target: targetName }) +
+        cycleSuffix;
     } else {
-      this.statusEl.textContent = `Click an overlapping area to carve out of ${targetName}`;
+      this.statusEl.textContent = t('subtract.status.pickCutter', { target: targetName });
     }
 
     if (queuedCutters.length > 0) {
-      this.hintEl.textContent = 'Enter apply · Shift+click add/remove · S swap · Esc back';
+      this.hintEl.textContent = t('common.hint.queued');
     } else {
-      this.hintEl.textContent = 'Shift+click multi-cut · S swap · Esc back';
+      this.hintEl.textContent = t('subtract.hint.single');
     }
   }
 

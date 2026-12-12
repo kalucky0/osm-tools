@@ -1,3 +1,4 @@
+import { t } from '../../core/i18n';
 import type { OsmToolDefinition } from '../../core/registry';
 import { createSliceMode, SLICE_TOOL_ID } from './mode';
 import './slice.css';
@@ -13,8 +14,8 @@ export function createSliceTool(): OsmToolDefinition {
   return {
     id: SLICE_TOOL_ID,
     button: SLICE_TOOL_ID,
-    label: 'Slice',
-    description: 'Draw a line across an area or multipolygon to split it cleanly into adjacent areas',
+    label: t('slice.label'),
+    description: t('slice.description'),
     shortcut: '5',
     iconSvg: SLICE_ICON_SVG,
     createMode: createSliceMode,
