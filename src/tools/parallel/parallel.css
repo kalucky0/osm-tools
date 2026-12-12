@@ -1,0 +1,289 @@
+/* Parallel / Offset Way tool: cursor, preview overlay, floating meter badge, and HUD */
+
+.ideditor.mode-osm-tools-parallel .surface {
+  cursor: crosshair;
+}
+
+.ideditor.mode-osm-tools-parallel.is-parallel-dragging .surface {
+  cursor: grabbing;
+}
+
+/* Parallel Preview SVG Overlay */
+.osm-tools-parallel-preview {
+  pointer-events: none;
+}
+
+/* Source way highlight (casing + stroke) */
+.osm-tools-parallel-preview .osm-tools-parallel-source-casing {
+  fill: none;
+  stroke: rgba(15, 23, 42, 0.52);
+  stroke-width: 6px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.osm-tools-parallel-preview .osm-tools-parallel-source {
+  fill: none;
+  stroke-width: 3px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.osm-tools-parallel-preview .osm-tools-parallel-source.is-hover {
+  stroke: #38bdf8;
+  stroke-dasharray: 6 4;
+}
+
+.osm-tools-parallel-preview .osm-tools-parallel-source.is-active {
+  stroke: #0ea5e9;
+}
+
+.osm-tools-parallel-preview .osm-tools-parallel-source.is-collapsed {
+  stroke: #ef4444;
+  stroke-dasharray: 6 4;
+}
+
+/* Connectable extension way highlight (when Shift-hovering in locked mode) */
+.osm-tools-parallel-preview .osm-tools-parallel-extend-hover {
+  fill: none;
+  stroke: #38bdf8;
+  stroke-width: 2.6px;
+  stroke-dasharray: 5 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+/* Parallel copy preview (casing + bright emerald line) */
+.osm-tools-parallel-preview .osm-tools-parallel-offset-casing {
+  fill: none;
+  stroke: rgba(15, 23, 42, 0.62);
+  stroke-width: 6px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.osm-tools-parallel-preview .osm-tools-parallel-offset {
+  fill: none;
+  stroke: #2da44e;
+  stroke-width: 3.2px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+/* Vertex dots along the parallel preview */
+.osm-tools-parallel-preview .osm-tools-parallel-vertex {
+  fill: #ffffff;
+  stroke: #1a7f37;
+  stroke-width: 1.8px;
+}
+
+/* Perpendicular measurement ruler */
+.osm-tools-parallel-preview .osm-tools-parallel-ruler-casing {
+  fill: none;
+  stroke: rgba(15, 23, 42, 0.72);
+  stroke-width: 4px;
+  stroke-dasharray: 4 4;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.osm-tools-parallel-preview .osm-tools-parallel-ruler-stroke {
+  fill: none;
+  stroke: #f8fafc;
+  stroke-width: 1.8px;
+  stroke-dasharray: 4 4;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.osm-tools-parallel-preview .osm-tools-parallel-ruler-stroke.is-snapped {
+  stroke: #fbbf24;
+}
+
+.osm-tools-parallel-preview .osm-tools-parallel-ruler-dot {
+  stroke: #0f172a;
+  stroke-width: 1.6px;
+}
+
+.osm-tools-parallel-preview .osm-tools-parallel-ruler-dot.is-from {
+  fill: #38bdf8;
+}
+
+.osm-tools-parallel-preview .osm-tools-parallel-ruler-dot.is-to {
+  fill: #4ade80;
+}
+
+/* Floating SVG live meter readout pill */
+.osm-tools-parallel-preview .osm-tools-parallel-badge-bg {
+  fill: rgba(15, 23, 42, 0.9);
+  stroke: #2da44e;
+  stroke-width: 1.5px;
+}
+
+.osm-tools-parallel-preview .osm-tools-parallel-badge-bg.is-snapped {
+  stroke: #f59e0b;
+}
+
+.osm-tools-parallel-preview .osm-tools-parallel-badge-text {
+  fill: #ffffff;
+  font-size: 11.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* Floating Parallel HUD Pill */
+.osm-tools-parallel-hud {
+  position: absolute;
+  top: 72px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 100;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 10px 5px 8px;
+  border-radius: 999px;
+  background: var(--bg-color, #ffffff);
+  color: var(--text-color, #333333);
+  border: 1px solid var(--transparent-border-color, rgba(0, 0, 0, 0.16));
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.18);
+  font-size: 12px;
+  line-height: 1.2;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.osm-tools-parallel-way-badge {
+  appearance: none;
+  border: 1px solid rgba(14, 165, 233, 0.42);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  background: rgba(14, 165, 233, 0.14);
+  color: #0369a1;
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+
+.ideditor.theme-dark .osm-tools-parallel-way-badge {
+  background: rgba(14, 165, 233, 0.24);
+  color: #7dd3fc;
+  border-color: rgba(125, 211, 252, 0.42);
+}
+
+.osm-tools-parallel-dist-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 7px 2px 6px;
+  border-radius: 999px;
+  border: 1px solid rgba(100, 116, 139, 0.35);
+  background: rgba(100, 116, 139, 0.08);
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+
+.osm-tools-parallel-dist-wrap:focus-within,
+.osm-tools-parallel-dist-wrap.is-locked-value {
+  border-color: #2da44e;
+  background: rgba(45, 164, 78, 0.1);
+}
+
+.osm-tools-parallel-dist-wrap.is-snapped {
+  border-color: #f59e0b;
+}
+
+.osm-tools-parallel-dist-input {
+  width: 44px;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  padding: 1px 0;
+}
+
+.osm-tools-parallel-dist-unit {
+  font-size: 11px;
+  font-weight: 600;
+  opacity: 0.72;
+}
+
+.osm-tools-parallel-pill-btn {
+  appearance: none;
+  border: 1px solid rgba(100, 116, 139, 0.32);
+  border-radius: 999px;
+  padding: 4px 9px;
+  font-size: 11px;
+  font-weight: 700;
+  background: rgba(100, 116, 139, 0.11);
+  color: var(--text-color, #334155);
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+
+.osm-tools-parallel-pill-btn:hover {
+  background: rgba(100, 116, 139, 0.2);
+}
+
+.osm-tools-parallel-pill-btn.is-active {
+  background: rgba(14, 165, 233, 0.15);
+  border-color: rgba(14, 165, 233, 0.45);
+  color: #0369a1;
+}
+
+.ideditor.theme-dark .osm-tools-parallel-pill-btn.is-active {
+  background: rgba(14, 165, 233, 0.26);
+  color: #7dd3fc;
+  border-color: rgba(125, 211, 252, 0.45);
+}
+
+.osm-tools-parallel-pill-btn.is-apply {
+  background: #2da44e;
+  color: #ffffff;
+  border-color: #1f883d;
+}
+
+.osm-tools-parallel-pill-btn.is-apply:hover {
+  background: #218838;
+}
+
+.osm-tools-parallel-status {
+  font-weight: 600;
+}
+
+.osm-tools-parallel-status.is-ready {
+  color: #1a7f37;
+}
+
+.ideditor.theme-dark .osm-tools-parallel-status.is-ready {
+  color: #6ee794;
+}
+
+.osm-tools-parallel-status.is-warning {
+  color: #b91c1c;
+}
+
+.ideditor.theme-dark .osm-tools-parallel-status.is-warning {
+  color: #fca5a5;
+}
+
+.osm-tools-parallel-hint {
+  opacity: 0.7;
+  font-size: 11px;
+}
+
+@media (max-width: 860px) {
+  .osm-tools-parallel-hint {
+    display: none;
+  }
+}
