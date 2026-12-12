@@ -440,6 +440,9 @@ export function createSubtractActions(
       hasOnlyTypeTag(origRel.tags) &&
       target.outerRings.length === 1 &&
       target.outerRings[0]!.sourceWayIds.length === 1;
+    // The area tags move onto the relation, so the old tagged outer way must lose them
+    // even when it is not exclusive to origRel and so is neither reused nor deleted.
+    const legacyOuterId = isOldStyleSingleOuter ? target.outerRings[0]!.sourceWayIds[0]! : null;
 
     const isExclusiveWay = (wayId: WayId, allowLegacyOuterTags: boolean): boolean => {
       const ent = graph.hasEntity(wayId);
@@ -513,6 +516,10 @@ export function createSubtractActions(
         }
       }
 
+      if (legacyOuterId && legacyOuterId !== finalWayId && !seenPool.has(legacyOuterId)) {
+        wayActions.push(updateWayAction(legacyOuterId, { tags: {} }));
+      }
+
       cleanupActions.push(removeEntityAction(origRel.id));
       for (const wid of exclusiveOuterPool) {
         replacedOrDeletedWayIds.add(wid);
@@ -570,12 +577,9 @@ export function createSubtractActions(
         }
       }
 
-      // If old-style multipolygon kept its tagged outer way untouched, move its tags onto the relation
-      if (isOldStyleSingleOuter) {
-        const legacyOuterId = target.outerRings[0]!.sourceWayIds[0]!;
-        if (keptWayIds.has(legacyOuterId)) {
-          wayActions.push(updateWayAction(legacyOuterId, { tags: {} }));
-        }
+      // Ways in the pool get empty tags when reused, or are deleted
+      if (legacyOuterId && !reusableWayPool.includes(legacyOuterId)) {
+        wayActions.push(updateWayAction(legacyOuterId, { tags: {} }));
       }
 
       const takeReusableOrCreateWay = (nodes: NodeId[], tags: Tags): WayId => {

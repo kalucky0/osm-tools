@@ -512,6 +512,46 @@ describe('createSubtractActions', () => {
     expect((next.entity('w_forest') as IdWay).nodes).toEqual(forest.nodes);
   });
 
+  test('old-style multipolygon outer shared with another relation loses its area tags', () => {
+    const entities: IdEntity[] = [];
+    const outer = addClosedRect(entities, 'w_outer', 0, 0, 0.01, 0.01, { landuse: 'forest' });
+    const hole = addClosedRect(entities, 'w_hole', 0.003, 0.003, 0.004, 0.004, {});
+    const mp = new MockRelation({
+      id: 'r_forest',
+      tags: { type: 'multipolygon' },
+      members: [
+        { type: 'way', id: outer.id, role: 'outer' },
+        { type: 'way', id: hole.id, role: 'inner' },
+      ],
+    });
+    const site = new MockRelation({
+      id: 'r_site',
+      tags: { type: 'site' },
+      members: [{ type: 'way', id: outer.id, role: '' }],
+    });
+    const cutter = addClosedRect(entities, 'w_cut', 0.006, -0.001, 0.012, 0.011, {
+      landuse: 'farmland',
+    });
+    entities.push(mp, site);
+    const graph = new MockGraph(entities);
+
+    const target = extractSliceTarget(mp, graph)!;
+    const cutterTarget = extractSliceTarget(cutter, graph)!;
+    const subRes = subtractArea(target, [cutterTarget]);
+
+    const actRes = createSubtractActions(mockId, graph, target, [cutterTarget], subRes, {
+      shareVertices: true,
+    });
+    const next = applyActions(graph, actRes.actions);
+    assertGraphIntegrity(next);
+
+    expect((next.entity('r_forest') as IdRelation).tags).toEqual({
+      landuse: 'forest',
+      type: 'multipolygon',
+    });
+    expect((next.entity('w_outer') as IdWay).tags).toEqual({});
+  });
+
   test('swallowing a multipolygon hole simplifies it cleanly back into a simple closed way', () => {
     const entities: IdEntity[] = [];
     const outer = addClosedRect(entities, 'w_outer', 0, 0, 0.01, 0.01, {});
