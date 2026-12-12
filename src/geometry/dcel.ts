@@ -1,6 +1,12 @@
 import type { Vec2 } from './vec';
-import type { PlanarGraph, PlanarVertex } from './planar';
-import { computeBBox, ringInteriorPoint, signedArea, type BBox } from './polygon';
+import { SNAP_EPS, type PlanarGraph, type PlanarVertex } from './planar';
+import {
+  computeBBox,
+  pointInRingStrict,
+  ringInteriorPoint,
+  signedArea,
+  type BBox,
+} from './polygon';
 
 export interface HalfEdge {
   id: number;
@@ -271,4 +277,102 @@ export function buildPlanarSubdivision(graph: PlanarGraph): PlanarSubdivision {
     positiveRings,
     negativeRings,
   };
+}
+
+/**
+ * Finds a point strictly inside the open face bounded externally by `ring` and
+ * internally by any holes/edges present in `subdivision`, by casting inward left-normal
+ * rays from midpoints of `ring`'s longest half-edges and stopping halfway to the nearest edge.
+ */
+export function findSafeFaceInteriorPoint(
+  ring: SimpleRing,
+  subdivision: PlanarSubdivision,
+): Vec2 {
+  const { graph, halfEdges } = subdivision;
+  const vertices = graph.vertices;
+  const edges = graph.edges;
+
+  // Rank half-edges by length descending, test up to 8 longest edges
+  const candidates: Array<{ heIdx: number; len: number }> = [];
+  for (let i = 0; i < ring.halfEdgeIds.length; i++) {
+    const he = halfEdges[ring.halfEdgeIds[i]!]!;
+    const a = vertices[he.from]!;
+    const b = vertices[he.to]!;
+    const len = Math.hypot(b.x - a.x, b.y - a.y);
+    if (len > SNAP_EPS * 4) {
+      candidates.push({ heIdx: i, len });
+    }
+  }
+  candidates.sort((x, y) => y.len - x.len);
+  const limit = Math.min(8, candidates.length);
+
+  let bestPoint: Vec2 | null = null;
+  let bestClearance = 0;
+
+  for (let c = 0; c < limit; c++) {
+    const he = halfEdges[ring.halfEdgeIds[candidates[c]!.heIdx]!]!;
+    const a = vertices[he.from]!;
+    const b = vertices[he.to]!;
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
+    const len = Math.hypot(dx, dy);
+    if (len <= SNAP_EPS) continue;
+
+    // Midpoint & inward left unit normal (positiveRing is CCW)
+    const mx = (a.x + b.x) * 0.5;
+    const my = (a.y + b.y) * 0.5;
+    const nx = -dy / len;
+    const ny = dx / len;
+
+    let tMin = Infinity;
+    const edgeMinU = Math.min(he.from, he.to);
+    const edgeMaxV = Math.max(he.from, he.to);
+
+    for (let eIdx = 0; eIdx < edges.length; eIdx++) {
+      const e = edges[eIdx]!;
+      if (e.u === edgeMinU && e.v === edgeMaxV) continue;
+
+      const p1 = vertices[e.u]!;
+      const p2 = vertices[e.v]!;
+      const segX = p2.x - p1.x;
+      const segY = p2.y - p1.y;
+      const segLen = Math.hypot(segX, segY);
+      if (segLen <= SNAP_EPS) continue;
+
+      const qx = p1.x - mx;
+      const qy = p1.y - my;
+      const denom = nx * segY - ny * segX;
+
+      if (Math.abs(denom) <= 1e-12 * segLen) {
+        // Ray is parallel to segment — check if segment lies on the ray
+        const perp = Math.abs(qx * ny - qy * nx);
+        if (perp <= SNAP_EPS) {
+          const t1 = qx * nx + qy * ny;
+          const t2 = (p2.x - mx) * nx + (p2.y - my) * ny;
+          if (t1 > SNAP_EPS && t1 < tMin) tMin = t1;
+          if (t2 > SNAP_EPS && t2 < tMin) tMin = t2;
+        }
+        continue;
+      }
+
+      const t = (qx * segY - qy * segX) / denom;
+      if (t <= SNAP_EPS || t >= tMin) continue;
+
+      const u = (qx * ny - qy * nx) / denom;
+      const uEps = SNAP_EPS / segLen;
+      if (u >= -uEps && u <= 1 + uEps) {
+        tMin = t;
+      }
+    }
+
+    if (tMin > SNAP_EPS * 2 && tMin < Infinity && tMin > bestClearance) {
+      const q: Vec2 = [mx + 0.5 * tMin * nx, my + 0.5 * tMin * ny];
+      if (pointInRingStrict(q, ring.points, SNAP_EPS)) {
+        bestClearance = tMin;
+        bestPoint = q;
+      }
+    }
+  }
+
+  return bestPoint ?? ring.interiorPoint;
 }

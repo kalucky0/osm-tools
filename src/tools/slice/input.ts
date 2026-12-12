@@ -409,12 +409,13 @@ export function extractVisibleSliceTargets(
   return targets;
 }
 
-/** Finds the smallest visible target strictly containing `lonLat`. */
-export function findTargetAtPoint(
+/** Finds all visible targets strictly containing `lonLat`, ordered smallest-first. */
+export function findTargetsAtPoint(
   targets: readonly SliceTarget[],
   lonLat: Vec2,
-): SliceTarget | null {
+): SliceTarget[] {
   const ptXY = projectMercator(lonLat);
+  const hits: SliceTarget[] = [];
   for (let i = 0; i < targets.length; i++) {
     const t = targets[i]!;
     if (
@@ -426,10 +427,18 @@ export function findTargetAtPoint(
       continue;
     }
     if (pointInAreaMercator(ptXY, t.outerMercator, t.innerMercator, SNAP_EPS)) {
-      return t;
+      hits.push(t);
     }
   }
-  return null;
+  return hits;
+}
+
+/** Finds the smallest visible target strictly containing `lonLat`. */
+export function findTargetAtPoint(
+  targets: readonly SliceTarget[],
+  lonLat: Vec2,
+): SliceTarget | null {
+  return findTargetsAtPoint(targets, lonLat)[0] ?? null;
 }
 
 const PRIMARY_TAG_KEYS = [
