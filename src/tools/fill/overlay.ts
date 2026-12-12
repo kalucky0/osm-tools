@@ -73,7 +73,7 @@ export class FillOverlay {
     const container = this.context.containerNode();
     if (container && !this.hudEl) {
       const hud = document.createElement('div');
-      hud.className = 'osm-tools-fill-hud';
+      hud.className = 'osm-tools-hud';
       // Prevent iD's map zoom/pan handler on `.main-map` from capturing clicks on the HUD
       hud.addEventListener('pointerdown', (e) => e.stopPropagation());
       hud.addEventListener('pointerup', (e) => e.stopPropagation());
@@ -81,7 +81,7 @@ export class FillOverlay {
 
       const shareBtn = document.createElement('button');
       shareBtn.type = 'button';
-      shareBtn.className = 'osm-tools-fill-toggle';
+      shareBtn.className = 'osm-tools-hud-chip';
       shareBtn.addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();
@@ -89,10 +89,10 @@ export class FillOverlay {
       });
 
       const status = document.createElement('span');
-      status.className = 'osm-tools-fill-status';
+      status.className = 'osm-tools-hud-status';
 
       const hint = document.createElement('span');
-      hint.className = 'osm-tools-fill-hint';
+      hint.className = 'osm-tools-hud-hint';
 
       hud.appendChild(shareBtn);
       hud.appendChild(status);
@@ -191,8 +191,8 @@ export class FillOverlay {
     const region = this.lastRegion;
 
     this.shareBtn.textContent = share ? 'Shared vertices' : 'Detached vertices';
-    this.shareBtn.classList.toggle('is-shared', share);
-    this.shareBtn.classList.toggle('is-detached', !share);
+    this.shareBtn.classList.toggle('is-green', share);
+    this.shareBtn.classList.toggle('is-amber', !share);
     this.shareBtn.setAttribute('aria-pressed', String(share));
     this.shareBtn.title = 'Click to toggle default vertex sharing (or hold Alt temporarily)';
 

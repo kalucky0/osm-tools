@@ -157,14 +157,14 @@ export class SliceOverlay {
     const container = this.context.containerNode();
     if (container && !this.hudEl) {
       const hud = document.createElement('div');
-      hud.className = 'osm-tools-slice-hud';
+      hud.className = 'osm-tools-hud';
       hud.addEventListener('pointerdown', (e) => e.stopPropagation());
       hud.addEventListener('pointerup', (e) => e.stopPropagation());
       hud.addEventListener('mousedown', (e) => e.stopPropagation());
 
       const badgeBtn = document.createElement('button');
       badgeBtn.type = 'button';
-      badgeBtn.className = 'osm-tools-slice-badge';
+      badgeBtn.className = 'osm-tools-hud-chip is-blue is-static';
       badgeBtn.addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();
@@ -174,10 +174,10 @@ export class SliceOverlay {
       });
 
       const status = document.createElement('span');
-      status.className = 'osm-tools-slice-status';
+      status.className = 'osm-tools-hud-status';
 
       const hint = document.createElement('span');
-      hint.className = 'osm-tools-slice-hint';
+      hint.className = 'osm-tools-hud-hint';
 
       hud.appendChild(badgeBtn);
       hud.appendChild(status);
@@ -362,15 +362,15 @@ export class SliceOverlay {
 
     if (lockedTarget) {
       this.badgeBtn.textContent = `Target: ${describeTarget(lockedTarget)} ×`;
-      this.badgeBtn.className = 'osm-tools-slice-badge is-locked';
+      this.badgeBtn.className = 'osm-tools-hud-chip is-green';
       this.badgeBtn.title = 'Click to unlock target and slice any visible area';
     } else if (snapDisabled) {
       this.badgeBtn.textContent = 'Snap off';
-      this.badgeBtn.className = 'osm-tools-slice-badge is-nosnap';
+      this.badgeBtn.className = 'osm-tools-hud-chip is-amber is-static';
       this.badgeBtn.title = 'Release Alt to re-enable boundary snapping';
     } else {
       this.badgeBtn.textContent = 'Slice Area';
-      this.badgeBtn.className = 'osm-tools-slice-badge';
+      this.badgeBtn.className = 'osm-tools-hud-chip is-blue is-static';
       this.badgeBtn.title = 'Draw a cut line across any area or multipolygon';
     }
 

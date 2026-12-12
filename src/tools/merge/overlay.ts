@@ -162,14 +162,14 @@ export class MergeOverlay {
     const container = this.context.containerNode();
     if (container && !this.hudEl) {
       const hud = document.createElement('div');
-      hud.className = 'osm-tools-merge-hud';
+      hud.className = 'osm-tools-hud';
       hud.addEventListener('pointerdown', (e) => e.stopPropagation());
       hud.addEventListener('pointerup', (e) => e.stopPropagation());
       hud.addEventListener('mousedown', (e) => e.stopPropagation());
 
       const primaryBtn = document.createElement('button');
       primaryBtn.type = 'button';
-      primaryBtn.className = 'osm-tools-merge-primary-badge';
+      primaryBtn.className = 'osm-tools-hud-chip is-blue';
       primaryBtn.addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();
@@ -177,11 +177,11 @@ export class MergeOverlay {
       });
 
       const status = document.createElement('span');
-      status.className = 'osm-tools-merge-status';
+      status.className = 'osm-tools-hud-status';
 
       const swapBtn = document.createElement('button');
       swapBtn.type = 'button';
-      swapBtn.className = 'osm-tools-merge-action-btn is-swap';
+      swapBtn.className = 'osm-tools-hud-chip';
       swapBtn.textContent = '⇄ Swap';
       swapBtn.title = 'Swap which area keeps its tags & ID (S)';
       swapBtn.addEventListener('click', (e) => {
@@ -192,7 +192,7 @@ export class MergeOverlay {
 
       const applyBtn = document.createElement('button');
       applyBtn.type = 'button';
-      applyBtn.className = 'osm-tools-merge-action-btn is-apply';
+      applyBtn.className = 'osm-tools-hud-chip is-apply';
       applyBtn.textContent = 'Apply';
       applyBtn.title = 'Merge selected areas (Enter)';
       applyBtn.addEventListener('click', (e) => {
@@ -202,7 +202,7 @@ export class MergeOverlay {
       });
 
       const hint = document.createElement('span');
-      hint.className = 'osm-tools-merge-hint';
+      hint.className = 'osm-tools-hud-hint';
 
       hud.appendChild(primaryBtn);
       hud.appendChild(status);

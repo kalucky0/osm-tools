@@ -1,4 +1,4 @@
-/* Slice Area tool: cursor, preview overlay and HUD */
+/* Slice Area tool: cursor and preview overlay */
 
 /* Slice Mode Map Cursor */
 .ideditor.mode-osm-tools-slice .surface {
@@ -119,93 +119,4 @@
 .osm-tools-slice-preview .osm-tools-slice-snap.edge {
   stroke: #0ea5e9;
   fill: rgba(14, 165, 233, 0.22);
-}
-
-/* Floating Slice HUD Pill */
-.osm-tools-slice-hud {
-  position: absolute;
-  top: 72px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 100;
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  padding: 5px 10px 5px 6px;
-  border-radius: 999px;
-  background: var(--bg-color, #ffffff);
-  color: var(--text-color, #333333);
-  border: 1px solid var(--transparent-border-color, rgba(0, 0, 0, 0.16));
-  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.18);
-  font-size: 12px;
-  line-height: 1.2;
-  white-space: nowrap;
-  user-select: none;
-}
-
-.osm-tools-slice-badge {
-  appearance: none;
-  border: 1px solid rgba(14, 165, 233, 0.4);
-  border-radius: 999px;
-  padding: 4px 10px;
-  font-size: 11px;
-  font-weight: 700;
-  background: rgba(14, 165, 233, 0.14);
-  color: #0369a1;
-  cursor: default;
-  transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
-}
-
-.ideditor.theme-dark .osm-tools-slice-badge {
-  background: rgba(14, 165, 233, 0.24);
-  color: #7dd3fc;
-  border-color: rgba(125, 211, 252, 0.42);
-}
-
-.osm-tools-slice-badge.is-locked {
-  cursor: pointer;
-  background: rgba(45, 164, 78, 0.16);
-  color: #1a7f37;
-  border-color: rgba(45, 164, 78, 0.42);
-}
-
-.ideditor.theme-dark .osm-tools-slice-badge.is-locked {
-  background: rgba(45, 164, 78, 0.26);
-  color: #6ee794;
-  border-color: rgba(110, 231, 148, 0.45);
-}
-
-.osm-tools-slice-badge.is-nosnap {
-  background: rgba(245, 158, 11, 0.18);
-  color: #b45309;
-  border-color: rgba(245, 158, 11, 0.45);
-}
-
-.ideditor.theme-dark .osm-tools-slice-badge.is-nosnap {
-  background: rgba(245, 158, 11, 0.25);
-  color: #fcd34d;
-  border-color: rgba(252, 211, 77, 0.45);
-}
-
-.osm-tools-slice-status {
-  font-weight: 600;
-}
-
-.osm-tools-slice-status.is-ready {
-  color: #1a7f37;
-}
-
-.ideditor.theme-dark .osm-tools-slice-status.is-ready {
-  color: #6ee794;
-}
-
-.osm-tools-slice-hint {
-  opacity: 0.7;
-  font-size: 11px;
-}
-
-@media (max-width: 720px) {
-  .osm-tools-slice-hint {
-    display: none;
-  }
 }

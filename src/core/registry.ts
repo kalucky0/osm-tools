@@ -1,5 +1,6 @@
 import type { IdContext, IdMode, IdNamespace } from '../types/id';
 import { mountToolbar } from './toolbar';
+import './hud.css';
 
 export interface ToolContext {
   readonly iD: IdNamespace;

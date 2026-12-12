@@ -185,14 +185,14 @@ export class SubtractOverlay {
     const container = this.context.containerNode();
     if (container && !this.hudEl) {
       const hud = document.createElement('div');
-      hud.className = 'osm-tools-subtract-hud';
+      hud.className = 'osm-tools-hud';
       hud.addEventListener('pointerdown', (e) => e.stopPropagation());
       hud.addEventListener('pointerup', (e) => e.stopPropagation());
       hud.addEventListener('mousedown', (e) => e.stopPropagation());
 
       const shareBtn = document.createElement('button');
       shareBtn.type = 'button';
-      shareBtn.className = 'osm-tools-subtract-pill';
+      shareBtn.className = 'osm-tools-hud-chip';
       shareBtn.addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();
@@ -201,7 +201,7 @@ export class SubtractOverlay {
 
       const targetBtn = document.createElement('button');
       targetBtn.type = 'button';
-      targetBtn.className = 'osm-tools-subtract-target-badge';
+      targetBtn.className = 'osm-tools-hud-chip is-blue';
       targetBtn.addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();
@@ -209,11 +209,11 @@ export class SubtractOverlay {
       });
 
       const status = document.createElement('span');
-      status.className = 'osm-tools-subtract-status';
+      status.className = 'osm-tools-hud-status';
 
       const swapBtn = document.createElement('button');
       swapBtn.type = 'button';
-      swapBtn.className = 'osm-tools-subtract-action-btn is-swap';
+      swapBtn.className = 'osm-tools-hud-chip';
       swapBtn.textContent = '⇄ Swap';
       swapBtn.title = 'Swap target and cutter (S)';
       swapBtn.addEventListener('click', (e) => {
@@ -224,7 +224,7 @@ export class SubtractOverlay {
 
       const applyBtn = document.createElement('button');
       applyBtn.type = 'button';
-      applyBtn.className = 'osm-tools-subtract-action-btn is-apply';
+      applyBtn.className = 'osm-tools-hud-chip is-apply';
       applyBtn.textContent = 'Apply';
       applyBtn.title = 'Apply subtraction (Enter)';
       applyBtn.addEventListener('click', (e) => {
@@ -234,7 +234,7 @@ export class SubtractOverlay {
       });
 
       const hint = document.createElement('span');
-      hint.className = 'osm-tools-subtract-hint';
+      hint.className = 'osm-tools-hud-hint';
 
       hud.appendChild(shareBtn);
       hud.appendChild(targetBtn);
@@ -434,8 +434,8 @@ export class SubtractOverlay {
     // 1. Shared / Detached pill
     this.shareBtn.textContent = shareVertices ? 'Shared' : 'Detached';
     this.shareBtn.className = shareVertices
-      ? 'osm-tools-subtract-pill is-shared'
-      : 'osm-tools-subtract-pill is-detached';
+      ? 'osm-tools-hud-chip is-green'
+      : 'osm-tools-hud-chip is-amber';
     this.shareBtn.title = shareDefault
       ? 'Default: share vertices & reuse cutter ways. Click to switch default to Detached (or hold Alt).'
       : 'Default: detached vertices (cutter ways unmodified). Click to switch default to Shared (or hold Alt).';
@@ -455,7 +455,7 @@ export class SubtractOverlay {
       (queuedCutters.length === 1 ||
         (queuedCutters.length === 0 && hovered !== null && hovered.entityId !== target.entityId));
     this.swapBtn.hidden = !canSwap;
-    this.swapBtn.classList.toggle('is-prominent', previewResult?.status === 'engulfed');
+    this.swapBtn.classList.toggle('is-red', previewResult?.status === 'engulfed');
 
     // 4. Apply button (visible when cutters are queued and preview is valid)
     const canApply = queuedCutters.length > 0 && previewResult?.status === 'ok';
