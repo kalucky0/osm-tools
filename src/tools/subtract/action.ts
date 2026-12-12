@@ -306,7 +306,15 @@ export function createSubtractActions(
       pieces.some((p) => p.holes.length > 0) ||
       (shareVertices && pieces.some((p) => p.matchingCutterRing !== null));
 
-    const outerUnchanged = needsMultipolygon && canKeepOriginalOuter(0);
+    // Pieces are sorted by area, so a donut cutter's island can come before the piece that
+    // holds origWay's own boundary. origWay must stay on that piece, not on an island.
+    let primaryIdx = pieces.findIndex((p) => p.untouchedOuterIndex !== null);
+    if (primaryIdx === -1) {
+      primaryIdx = pieces.findIndex((p) => !(shareVertices && p.matchingCutterRing !== null));
+    }
+    if (primaryIdx === -1) primaryIdx = 0;
+
+    const outerUnchanged = needsMultipolygon && canKeepOriginalOuter(primaryIdx);
 
     // Protect parent multipolygons if `origWay`'s outer geometry is changing
     if (!outerUnchanged && parentMultipolygons.length > 0) {
@@ -360,15 +368,16 @@ export function createSubtractActions(
       isMultipolygon = true;
       const members: IdRelationMember[] = [];
 
-      for (let i = 0; i < pieces.length; i++) {
+      const pieceOrder = [primaryIdx, ...pieces.map((_, i) => i).filter((i) => i !== primaryIdx)];
+      for (const i of pieceOrder) {
         const piece = pieces[i]!;
-        if (i === 0) {
-          if (canKeepOriginalOuter(0)) {
+        if (i === primaryIdx) {
+          if (canKeepOriginalOuter(i)) {
             // Keep origWay's exact geometry, move tags onto the multipolygon relation
             wayActions.push(updateWayAction(origWay.id, { tags: {} }));
           } else {
             replacedOrDeletedWayIds.add(origWay.id);
-            const nodes0 = resolvedOuterNodes[0] ?? resolveRingNodeIds(piece.outer);
+            const nodes0 = resolvedOuterNodes[i] ?? resolveRingNodeIds(piece.outer);
             wayActions.push(updateWayAction(origWay.id, { nodes: nodes0, tags: {} }));
           }
           members.push({ type: 'way', id: origWay.id, role: 'outer' });

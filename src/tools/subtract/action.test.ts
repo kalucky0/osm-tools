@@ -477,6 +477,41 @@ describe('createSubtractActions', () => {
     ]);
   });
 
+  test('donut cutter with island larger than the remaining target keeps target way on its own boundary', () => {
+    const entities: IdEntity[] = [];
+    const forest = addClosedRect(entities, 'w_forest', 0, 0, 0.01, 0.01, { landuse: 'forest' });
+    const lakeOuter = addClosedRect(entities, 'w_lake_outer', 0.001, 0.001, 0.009, 0.009, {});
+    const lakeIsland = addClosedRect(entities, 'w_lake_island', 0.0015, 0.0015, 0.0085, 0.0085, {});
+    const lakeRel = new MockRelation({
+      id: 'r_lake',
+      tags: { type: 'multipolygon', natural: 'water' },
+      members: [
+        { type: 'way', id: lakeOuter.id, role: 'outer' },
+        { type: 'way', id: lakeIsland.id, role: 'inner' },
+      ],
+    });
+    entities.push(lakeRel);
+    const graph = new MockGraph(entities);
+
+    const target = extractSliceTarget(forest, graph)!;
+    const cutter = extractSliceTarget(lakeRel, graph)!;
+    const subRes = subtractArea(target, [cutter]);
+
+    const actRes = createSubtractActions(mockId, graph, target, [cutter], subRes, {
+      shareVertices: true,
+    });
+    const next = applyActions(graph, actRes.actions);
+    assertGraphIntegrity(next);
+
+    const forestRel = next.entity(actRes.resultEntityIds[0]!) as IdRelation;
+    expect(forestRel.members).toEqual([
+      { type: 'way', id: 'w_forest', role: 'outer' },
+      { type: 'way', id: 'w_lake_outer', role: 'inner' },
+      { type: 'way', id: 'w_lake_island', role: 'outer' },
+    ]);
+    expect((next.entity('w_forest') as IdWay).nodes).toEqual(forest.nodes);
+  });
+
   test('swallowing a multipolygon hole simplifies it cleanly back into a simple closed way', () => {
     const entities: IdEntity[] = [];
     const outer = addClosedRect(entities, 'w_outer', 0, 0, 0.01, 0.01, {});
