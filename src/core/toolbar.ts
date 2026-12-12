@@ -1,28 +1,8 @@
-import type { IdContext } from '../types/id';
+import type { IdContext, IdNamespace } from '../types/id';
 import type { RegisteredTool } from './registry';
 import './toolbar.css';
 
 const GROUP_CLASS = 'osm-tools-toolbar-item';
-
-function createTooltipElement(description: string, shortcut?: string): HTMLDivElement {
-  const tip = document.createElement('div');
-  tip.className = 'osm-tools-tooltip';
-  tip.setAttribute('role', 'tooltip');
-
-  const descSpan = document.createElement('span');
-  descSpan.className = 'osm-tools-tooltip-text';
-  descSpan.textContent = description;
-  tip.appendChild(descSpan);
-
-  if (shortcut) {
-    const kbd = document.createElement('kbd');
-    kbd.className = 'osm-tools-tooltip-key';
-    kbd.textContent = shortcut.toUpperCase();
-    tip.appendChild(kbd);
-  }
-
-  return tip;
-}
 
 /**
  * Mounts an "OSM Tools" button group directly into iD's `.top-toolbar` right after
@@ -30,6 +10,7 @@ function createTooltipElement(description: string, shortcut?: string): HTMLDivEl
  * D3 data join on `.toolbar-item` never removes it.
  */
 export function mountToolbar(
+  iD: IdNamespace,
   context: IdContext,
   getTools: () => readonly RegisteredTool[],
 ): { update(): void; destroy(): void } {
@@ -46,7 +27,6 @@ export function mountToolbar(
 
   const joinedEl = document.createElement('div');
   joinedEl.className = 'joined';
-  joinedEl.style.display = 'flex';
   contentEl.appendChild(joinedEl);
 
   const labelEl = document.createElement('div');
@@ -57,36 +37,6 @@ export function mountToolbar(
   groupEl.appendChild(labelEl);
 
   const buttons = new Map<string, HTMLButtonElement>();
-  let activeTooltip: HTMLDivElement | null = null;
-
-  function hideTooltip() {
-    if (activeTooltip) {
-      activeTooltip.remove();
-      activeTooltip = null;
-    }
-  }
-
-  function showTooltip(btn: HTMLButtonElement, description: string, shortcut?: string) {
-    hideTooltip();
-    const tip = createTooltipElement(description, shortcut);
-    container!.appendChild(tip);
-
-    const btnRect = btn.getBoundingClientRect();
-    const containerRect = container!.getBoundingClientRect();
-    const tipRect = tip.getBoundingClientRect();
-
-    const left = Math.max(
-      8,
-      Math.min(
-        containerRect.width - tipRect.width - 8,
-        btnRect.left - containerRect.left + btnRect.width / 2 - tipRect.width / 2,
-      ),
-    );
-    const top = btnRect.bottom - containerRect.top + 6;
-    tip.style.left = `${Math.round(left)}px`;
-    tip.style.top = `${Math.round(top)}px`;
-    activeTooltip = tip;
-  }
 
   function ensureMounted() {
     const toolbar = container!.querySelector('.top-toolbar');
@@ -131,16 +81,21 @@ export function mountToolbar(
 
         btn.addEventListener('click', (e) => {
           e.preventDefault();
-          hideTooltip();
           tool.toggle();
         });
-        btn.addEventListener('mouseenter', () => {
-          showTooltip(btn!, definition.description, definition.shortcut);
-        });
-        btn.addEventListener('mouseleave', hideTooltip);
-        btn.addEventListener('blur', hideTooltip);
 
         joinedEl.appendChild(btn);
+        context
+          .container()
+          .select(`[data-osm-tool="${definition.id}"]`)
+          .call(
+            iD
+              .uiTooltip()
+              .placement('bottom')
+              .title(() => definition.description)
+              .keys(() => (definition.shortcut ? [definition.shortcut] : null))
+              .scrollContainer(context.container().select('.top-toolbar')),
+          );
         buttons.set(definition.id, btn);
         changed = true;
       }
@@ -194,7 +149,6 @@ export function mountToolbar(
   return {
     update,
     destroy() {
-      hideTooltip();
       observer.disconnect();
       if (debounceTimer !== null) clearTimeout(debounceTimer);
       context.on('enter.osm-tools-toolbar', null);

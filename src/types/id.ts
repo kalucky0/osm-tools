@@ -148,6 +148,14 @@ export interface IdFlash {
   iconClass(cls: string): IdFlash;
 }
 
+export interface IdTooltip {
+  (selection: IdD3Selection): void;
+  placement(val: 'top' | 'bottom' | 'left' | 'right'): IdTooltip;
+  title(val: () => string): IdTooltip;
+  keys(val: () => string[] | null): IdTooltip;
+  scrollContainer(val: IdD3Selection): IdTooltip;
+}
+
 export interface IdUI {
   flash: IdFlash;
   checkOverflow(selector: string, reset?: boolean): void;
@@ -201,6 +209,8 @@ export interface IdNamespace {
     new (min?: Vec2 | [Vec2, Vec2], max?: Vec2): IdExtent;
   };
   utilKeybinding?(namespace: string): IdKeybinding;
+  uiTooltip(): IdTooltip;
+  localizer?: { languageCode(): string };
 }
 
 declare global {
