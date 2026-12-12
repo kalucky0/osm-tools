@@ -810,4 +810,32 @@ describe('createMergeActions primary way placement', () => {
     );
   });
 
+  test('keeps the primary way on its own piece when a larger untouched outer exists', () => {
+    const a = makeRectWay('wA', 0, 0, 0.002, 0.002, { landuse: 'forest' });
+    const o1n1 = new MockNode({ id: 'o1_1', loc: [0.004, 0] });
+    const o1n2 = new MockNode({ id: 'o1_2', loc: [0.004, 0.002] });
+    const wO1 = new MockWay({ id: 'wO1', nodes: ['wA_1', 'o1_1', 'o1_2', 'wA_2', 'wA_1'] });
+    const o2 = makeRectWay('wO2', 0.1, 0, 0.2, 0.1, {});
+    const r = new MockRelation({
+      id: 'rR',
+      tags: { type: 'multipolygon', landuse: 'forest' },
+      members: [
+        { type: 'way', id: 'wO1', role: 'outer' },
+        { type: 'way', id: 'wO2', role: 'outer' },
+      ],
+    });
+    const g = new MockGraph([...a.nodes, a.way, o1n1, o1n2, wO1, ...o2.nodes, o2.way, r]);
+    const tA = extractSliceTarget(a.way, g)!;
+    const tR = extractSliceTarget(r, g)!;
+
+    const res = createMergeActions(mockId, g, tA, [tR], mergeAreas(tA, [tR]));
+    const g2 = applyActions(g, res.actions);
+
+    expect((g2.entity('wO2') as IdWay).nodes).toEqual(o2.way.nodes);
+    expect(new Set((g2.entity('wA') as IdWay).nodes)).toEqual(
+      new Set(['wA_0', 'o1_1', 'o1_2', 'wA_3']),
+    );
+    const rel = g2.entity(res.resultEntityIds[0]!) as IdRelation;
+    expect(rel.members.map((m) => m.id).sort()).toEqual(['wA', 'wO2']);
+  });
 });

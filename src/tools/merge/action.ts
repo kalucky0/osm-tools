@@ -341,7 +341,13 @@ export function createMergeActions(
     const exactPrimaryIdx = pieces.findIndex(
       (p) => p.originalOuterMatch !== null && p.originalOuterMatch.areaIndex === 0 && p.originalOuterMatch.exactNodes,
     );
-    primaryWayPieceIdx = exactPrimaryIdx !== -1 ? exactPrimaryIdx : 0;
+    // Otherwise keep the primary way on the piece it is part of, not on an unrelated larger piece
+    const primaryNodeIds = new Set((graph.entity(primary.entityId) as IdWay).nodes);
+    const touchingPrimaryIdx = pieces.findIndex((p) =>
+      p.outer.vertices.some((v) => v.osmNodeId !== null && primaryNodeIds.has(v.osmNodeId)),
+    );
+    primaryWayPieceIdx =
+      exactPrimaryIdx !== -1 ? exactPrimaryIdx : touchingPrimaryIdx !== -1 ? touchingPrimaryIdx : 0;
   }
 
   const keptWayIds = new Set<WayId>();
