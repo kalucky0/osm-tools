@@ -34,6 +34,13 @@ Combine two or more adjacent or overlapping areas or multipolygons into a single
 - **Full multipolygon support**: merges simple areas and multipolygons alike, reuses untouched inner holes directly, absorbs hole-filling areas (simplifying multipolygons back into single closed ways when all holes are filled), and automatically creates a `type=multipolygon` relation when merged areas enclose a new courtyard hole.
 - **Smart tag handling & fast ergonomics**: preserves the primary area's ID and tags (merging non-conflicting secondary tags for compatible features without mixing incompatible feature types), supports pre-selecting 1 or 2+ areas before pressing `7`, **`Shift+click`** to chain-merge 3+ areas in one atomic action, **`Tab`** to cycle overlapping areas, **`S`** / **Swap** button to choose which area's tags & ID survive, and single-step `Ctrl/Cmd+Z` undo.
 
+### Parallel / Offset Way Tool (Shortcut: `8`)
+Pick any existing road, river, rail line, or closed way and drag out a parallel copy with a live ground-meter readout — inspired by JOSM Parallel Mode:
+- **1-gesture drag or click-and-place**: drag directly off any hovered way to create a parallel copy on release (while dragging empty space still pans the map), or click (or pre-select before pressing `8`) to lock the way, preview live, and click/`Enter` to place.
+- **True ground-meter accuracy & live readout**: latitude-compensated Web Mercator offset (`cos(lat)`) displays a perpendicular measurement guide and floating meter pill (`3.5 m · L` / `4.0 m · Out`) right beside the way, plus an inline HUD meter input (**`D`** to type an exact distance, **`F`** to flip side, **hold `Shift`** to snap to clean metric increments).
+- **Clean miter & round geometry**: preserves exact 1:1 vertices in **Miter** mode with miter-limit bevel protection against extreme spikes, optional **Round** (`R`) circular arcs on outer corners, iterative inner-segment collapse elimination and self-intersection loop pruning (no bowties!), and full support for expanding/shrinking closed ways with collapse detection.
+- **Workflow ergonomics**: defaults to empty tags so iD's preset picker pops up immediately for sidewalks, cycleways, and fences — **hold `Alt`** or press **`T`** (or click the HUD pill) to copy source tags for dual carriageways and parallel rail tracks; **`Shift+click`** connected open segments (or pre-select a chain) to offset multiple split road segments as one smooth continuous way; **`Tab`** to cycle overlapping ways; single-step `Ctrl/Cmd+Z` undo.
+
 ## Development
 
 Requires [Bun](https://bun.sh/).
