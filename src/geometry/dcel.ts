@@ -280,6 +280,114 @@ export function buildPlanarSubdivision(graph: PlanarGraph): PlanarSubdivision {
 }
 
 /**
+ * Traces a clean set of simple CCW positive rings and CW negative rings from a subset
+ * of directed boundary half-edges in `subdivision` (where the interior region lies strictly
+ * to the LEFT of every half-edge in `survivingHalfEdgeIds` and no twin pairs remain).
+ *
+ * Handles pinch vertices (outer-outer, hole-hole, and outer-hole) by always taking the
+ * tightest CW turn around each vertex (keeping the interior strictly on the left) and
+ * decomposing figure-8 trails into valid simple cycles.
+ */
+export function traceHalfEdgeBoundaryRings(
+  subdivision: PlanarSubdivision,
+  survivingHalfEdgeIds: ReadonlySet<number>,
+): { positiveRings: SimpleRing[]; negativeRings: SimpleRing[] } {
+  const { graph, halfEdges } = subdivision;
+  const { vertices } = graph;
+
+  if (survivingHalfEdgeIds.size < 3) {
+    return { positiveRings: [], negativeRings: [] };
+  }
+
+  // Collect angularly-ordered rays around each active vertex (both surviving outgoing edges
+  // and twins of surviving incoming edges so we can step CW from curHe.twin).
+  const adj = new Map<number, number[]>();
+  const pushRay = (v: number, heId: number) => {
+    let list = adj.get(v);
+    if (!list) {
+      list = [];
+      adj.set(v, list);
+    }
+    list.push(heId);
+  };
+
+  for (const heId of survivingHalfEdgeIds) {
+    const he = halfEdges[heId]!;
+    pushRay(he.from, heId);
+    pushRay(he.to, he.twin);
+  }
+
+  const rayIndex = new Map<number, number>();
+  for (const list of adj.values()) {
+    list.sort((a, b) => halfEdges[a]!.angle - halfEdges[b]!.angle);
+    for (let i = 0; i < list.length; i++) {
+      rayIndex.set(list[i]!, i);
+    }
+  }
+
+  // Compute deterministic next half-edge for each surviving half-edge:
+  // immediate next surviving outgoing ray stepping CW from curHe.twin.
+  const nextHe = new Map<number, number>();
+  for (const heId of survivingHalfEdgeIds) {
+    const he = halfEdges[heId]!;
+    const rays = adj.get(he.to);
+    const startIdx = rayIndex.get(he.twin);
+    if (!rays || startIdx === undefined) continue;
+
+    for (let step = 1; step <= rays.length; step++) {
+      const cand = rays[(startIdx - step + rays.length) % rays.length]!;
+      if (survivingHalfEdgeIds.has(cand)) {
+        nextHe.set(heId, cand);
+        break;
+      }
+    }
+  }
+
+  const visited = new Set<number>();
+  const positiveRings: SimpleRing[] = [];
+  const negativeRings: SimpleRing[] = [];
+  const seenPositive = new Set<string>();
+  const seenNegative = new Set<string>();
+
+  for (const startId of survivingHalfEdgeIds) {
+    if (visited.has(startId)) continue;
+
+    const trail: number[] = [];
+    let cur: number | undefined = startId;
+    while (cur !== undefined && !visited.has(cur)) {
+      visited.add(cur);
+      trail.push(cur);
+      cur = nextHe.get(cur);
+    }
+
+    if (trail.length < 3) continue;
+
+    const simpleCycles = decomposeTrailIntoSimpleCycles(trail, halfEdges);
+    for (let c = 0; c < simpleCycles.length; c++) {
+      const ring = buildSimpleRing(simpleCycles[c]!, halfEdges, vertices);
+      if (!ring) continue;
+
+      if (ring.area > 0) {
+        if (!seenPositive.has(ring.signature)) {
+          seenPositive.add(ring.signature);
+          positiveRings.push(ring);
+        }
+      } else {
+        if (!seenNegative.has(ring.signature)) {
+          seenNegative.add(ring.signature);
+          negativeRings.push(ring);
+        }
+      }
+    }
+  }
+
+  positiveRings.sort((a, b) => a.area - b.area);
+  negativeRings.sort((a, b) => Math.abs(b.area) - Math.abs(a.area));
+
+  return { positiveRings, negativeRings };
+}
+
+/**
  * Finds a point strictly inside the open face bounded externally by `ring` and
  * internally by any holes/edges present in `subdivision`, by casting inward left-normal
  * rays from midpoints of `ring`'s longest half-edges and stopping halfway to the nearest edge.
