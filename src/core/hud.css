@@ -17,9 +17,9 @@
   }
 }
 
-.osm-tools-hud {
+.ideditor .osm-tools-hud {
   position: absolute;
-  top: 72px;
+  top: 80px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 100;
@@ -39,12 +39,14 @@
   user-select: none;
 }
 
-/* iD's `button { display: inline-block }` would otherwise override the hidden attribute */
-.osm-tools-hud [hidden] {
+/* iD's built CSS styles `.ideditor button` and `.ideditor button:focus`, so HUD rules
+   are scoped under `.ideditor .osm-tools-hud` to win. Its `display: inline-block`
+   would otherwise also override the hidden attribute. */
+.ideditor .osm-tools-hud [hidden] {
   display: none;
 }
 
-.osm-tools-hud-chip {
+.ideditor .osm-tools-hud .osm-tools-hud-chip {
   --chip-color: var(--text-color);
   appearance: none;
   height: auto;
@@ -60,67 +62,67 @@
   transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
 }
 
-.osm-tools-hud-chip:hover,
-.osm-tools-hud-chip:focus-visible {
+.ideditor .osm-tools-hud .osm-tools-hud-chip:hover,
+.ideditor .osm-tools-hud .osm-tools-hud-chip:focus-visible {
   background: color-mix(in srgb, var(--chip-color) 24%, transparent);
 }
 
-.osm-tools-hud-chip.is-static {
+.ideditor .osm-tools-hud .osm-tools-hud-chip.is-static {
   cursor: default;
 }
 
-.osm-tools-hud-chip.is-static:hover {
+.ideditor .osm-tools-hud .osm-tools-hud-chip.is-static:hover {
   background: color-mix(in srgb, var(--chip-color) 14%, transparent);
 }
 
-.osm-tools-hud-chip.is-blue {
+.ideditor .osm-tools-hud .osm-tools-hud-chip.is-blue {
   --chip-color: var(--osm-tools-blue);
 }
 
-.osm-tools-hud-chip.is-green {
+.ideditor .osm-tools-hud .osm-tools-hud-chip.is-green {
   --chip-color: var(--osm-tools-green);
 }
 
-.osm-tools-hud-chip.is-amber {
+.ideditor .osm-tools-hud .osm-tools-hud-chip.is-amber {
   --chip-color: var(--osm-tools-amber);
 }
 
-.osm-tools-hud-chip.is-red {
+.ideditor .osm-tools-hud .osm-tools-hud-chip.is-red {
   --chip-color: var(--osm-tools-red);
 }
 
-.osm-tools-hud-chip.is-apply {
+.ideditor .osm-tools-hud .osm-tools-hud-chip.is-apply {
   background: #2da44e;
   border-color: #1f883d;
   color: #ffffff;
 }
 
-.osm-tools-hud-chip.is-apply:hover,
-.osm-tools-hud-chip.is-apply:focus-visible {
+.ideditor .osm-tools-hud .osm-tools-hud-chip.is-apply:hover,
+.ideditor .osm-tools-hud .osm-tools-hud-chip.is-apply:focus-visible {
   background: #218838;
 }
 
-.osm-tools-hud-status {
+.ideditor .osm-tools-hud .osm-tools-hud-status {
   font-weight: 600;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.osm-tools-hud-status.is-ready {
+.ideditor .osm-tools-hud .osm-tools-hud-status.is-ready {
   color: var(--osm-tools-green);
 }
 
-.osm-tools-hud-status.is-warning {
+.ideditor .osm-tools-hud .osm-tools-hud-status.is-warning {
   color: var(--osm-tools-red);
 }
 
-.osm-tools-hud-hint {
+.ideditor .osm-tools-hud .osm-tools-hud-hint {
   opacity: 0.7;
   font-size: 11px;
 }
 
 @media (max-width: 760px) {
-  .osm-tools-hud-hint {
+  .ideditor .osm-tools-hud .osm-tools-hud-hint {
     display: none;
   }
 }
