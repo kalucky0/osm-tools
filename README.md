@@ -27,6 +27,13 @@ Carve one (or more) overlapping areas out of another area or multipolygon cleanl
 - **Shared or detached vertices**: shares boundary vertices by default; **hold `Alt`** (or click the HUD pill) to keep cutter ways untouched with fresh detached nodes along the carved border.
 - **Fast ergonomics**: 2-click flow (target → cutter), pre-select 1 area to lock target or 2+ areas to jump straight to live preview, **`Shift+click`** to queue multiple cutters in one atomic action, **`Tab`** to cycle overlapping areas under the cursor, **`S`** / **Swap** button to flip target ↔ cutter, and single-step `Ctrl/Cmd+Z` undo.
 
+### Merge Area Tool (Shortcut: `7`)
+Combine two or more adjacent or overlapping areas or multipolygons into a single clean area — the opposite of Slice:
+- **Live union preview**: shows the exact merged footprint (with surviving or newly enclosed holes), dashed dissolved internal seams, and any new boundary intersection nodes before you commit.
+- **Clean seam dissolution & topology preservation**: dissolves shared borders and interior overlaps, automatically removes redundant untagged/unshared collinear seam-endpoint nodes (restoring the exact original polygon when merging sliced halves back together), preserves shared/tagged vertices, inserts new intersection nodes into neighboring ways, and protects external parent multipolygons and non-multipolygon relations.
+- **Full multipolygon support**: merges simple areas and multipolygons alike, reuses untouched inner holes directly, absorbs hole-filling areas (simplifying multipolygons back into single closed ways when all holes are filled), and automatically creates a `type=multipolygon` relation when merged areas enclose a new courtyard hole.
+- **Smart tag handling & fast ergonomics**: preserves the primary area's ID and tags (merging non-conflicting secondary tags for compatible features without mixing incompatible feature types), supports pre-selecting 1 or 2+ areas before pressing `7`, **`Shift+click`** to chain-merge 3+ areas in one atomic action, **`Tab`** to cycle overlapping areas, **`S`** / **Swap** button to choose which area's tags & ID survive, and single-step `Ctrl/Cmd+Z` undo.
+
 ## Development
 
 Requires [Bun](https://bun.sh/).
