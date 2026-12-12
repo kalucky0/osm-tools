@@ -784,3 +784,30 @@ describe('createMergeActions', () => {
     expect(remainingEntities).toHaveLength(5); // 4 original corner nodes + 1 original way
   });
 });
+
+describe('createMergeActions primary way placement', () => {
+  test('does not add a duplicate shell way when absorbing an area inside the primary', () => {
+    const a = makeRectWay('wA', 0, 0, 0.01, 0.01, { landuse: 'grass' });
+    const b = makeRectWay('wB', 0.003, 0, 0.006, 0.004, { landuse: 'grass' });
+    const ext = new MockRelation({
+      id: 'rExt',
+      tags: { type: 'multipolygon', landuse: 'forest' },
+      members: [{ type: 'way', id: 'wA', role: 'inner' }],
+    });
+    const g = new MockGraph([...a.nodes, a.way, ...b.nodes, b.way, ext]);
+    const tA = extractSliceTarget(a.way, g)!;
+    const tB = extractSliceTarget(b.way, g)!;
+
+    const res = createMergeActions(mockId, g, tA, [tB], mergeAreas(tA, [tB]));
+    const g2 = applyActions(g, res.actions);
+
+    expect((g2.entity('rExt') as IdRelation).members).toEqual([
+      { type: 'way', id: 'wA', role: 'inner' },
+    ]);
+    expect(g2.hasEntity('wB')).toBeUndefined();
+    expect(new Set((g2.entity('wA') as IdWay).nodes)).toEqual(
+      new Set(['wA_0', 'wA_1', 'wA_2', 'wA_3']),
+    );
+  });
+
+});

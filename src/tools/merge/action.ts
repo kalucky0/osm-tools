@@ -91,6 +91,23 @@ function applyBoundarySplitsToNodes(
   return changed ? out : null;
 }
 
+/** True when two closed node lists describe the same ring, ignoring start node and direction */
+function isSameClosedRing(a: readonly NodeId[], b: readonly NodeId[]): boolean {
+  const ra = a.slice(0, -1);
+  const rb = b.slice(0, -1);
+  const n = ra.length;
+  if (n !== rb.length || n === 0) return false;
+  const start = rb.indexOf(ra[0]!);
+  if (start === -1) return false;
+  let forward = true;
+  let backward = true;
+  for (let k = 0; k < n; k++) {
+    if (ra[k] !== rb[(start + k) % n]) forward = false;
+    if (ra[k] !== rb[(start - k + n) % n]) backward = false;
+  }
+  return forward || backward;
+}
+
 function updateWayAction(wayId: WayId, attrs: Partial<{ nodes: NodeId[]; tags: Tags }>): IdAction {
   return (g) => {
     const cur = g.hasEntity(wayId);
@@ -567,8 +584,17 @@ export function createMergeActions(
       keptOuterMatchByPiece[primaryWayPieceIdx]!.areaIndex === 0 &&
       keptOuterMatchByPiece[primaryWayPieceIdx]!.exactNodes;
 
+    // A ring can fail the exact match only because of omitted collinear seam nodes; its
+    // rewritten node list is then identical and needs no separate perimeter way.
+    const primaryNodesChange =
+      !outerUnchanged &&
+      !isSameClosedRing(
+        resolvedOuterNodes[primaryWayPieceIdx] ?? resolveRingNodeIds(pieces[primaryWayPieceIdx]!.outer),
+        origWay.nodes,
+      );
+
     // Protect external parent multipolygons if `origWay`'s geometry is changing
-    if (!outerUnchanged && extParentMPs.length > 0) {
+    if (primaryNodesChange && extParentMPs.length > 0) {
       const perimeterNodes =
         applyBoundarySplitsToNodes(origWay.nodes, splitMap) ?? [...origWay.nodes];
       const perimeterWay = new iD.osmWay({ nodes: perimeterNodes, tags: {} });
