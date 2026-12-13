@@ -67,10 +67,6 @@ function coordsToOpenOrClosedSvgPath(
   return isClosed ? d + 'Z' : d;
 }
 
-function shortSideLabel(side: OffsetSide): string {
-  return t(`parallel.sideShort.${side}`);
-}
-
 function sideLabel(side: OffsetSide): string {
   return t(`parallel.side.${side}`);
 }
@@ -104,7 +100,6 @@ export class ParallelOverlay {
   private verticesGroup: SVGGElement | null = null;
   private rulerGroup: SVGGElement | null = null;
   private badgeGroup: SVGGElement | null = null;
-  private badgeRect: SVGRectElement | null = null;
   private badgeText: SVGTextElement | null = null;
 
   private hudEl: HTMLDivElement | null = null;
@@ -177,13 +172,6 @@ export class ParallelOverlay {
       badgeGroup.setAttribute('class', 'osm-tools-parallel-badge');
       badgeGroup.style.display = 'none';
 
-      const badgeRect = document.createElementNS(SVG_NS, 'rect');
-      badgeRect.setAttribute('class', 'osm-tools-parallel-badge-bg');
-      badgeRect.setAttribute('rx', '10');
-      badgeRect.setAttribute('ry', '10');
-      badgeRect.setAttribute('height', '22');
-      badgeGroup.appendChild(badgeRect);
-
       const badgeText = document.createElementNS(SVG_NS, 'text');
       badgeText.setAttribute('class', 'osm-tools-parallel-badge-text');
       badgeText.setAttribute('text-anchor', 'middle');
@@ -202,7 +190,6 @@ export class ParallelOverlay {
       this.verticesGroup = verticesGroup;
       this.rulerGroup = rulerGroup;
       this.badgeGroup = badgeGroup;
-      this.badgeRect = badgeRect;
       this.badgeText = badgeText;
     }
 
@@ -377,7 +364,6 @@ export class ParallelOverlay {
       !this.verticesGroup ||
       !this.rulerGroup ||
       !this.badgeGroup ||
-      !this.badgeRect ||
       !this.badgeText
     ) {
       return;
@@ -514,19 +500,7 @@ export class ParallelOverlay {
         by = midY + perpY * 22;
       }
 
-      const label = `${formatMeters(offsetResult.distanceMeters)} · ${shortSideLabel(offsetResult.side)}`;
-      this.badgeText.textContent = label;
-      const estWidth = Math.max(58, label.length * 7.2 + 16);
-
-      this.badgeRect.setAttribute('x', (bx - estWidth * 0.5).toFixed(1));
-      this.badgeRect.setAttribute('y', (by - 11).toFixed(1));
-      this.badgeRect.setAttribute('width', estWidth.toFixed(1));
-      this.badgeRect.setAttribute(
-        'class',
-        snapped
-          ? 'osm-tools-parallel-badge-bg is-snapped'
-          : 'osm-tools-parallel-badge-bg',
-      );
+      this.badgeText.textContent = formatMeters(offsetResult.distanceMeters);
       this.badgeText.setAttribute('x', bx.toFixed(1));
       this.badgeText.setAttribute('y', by.toFixed(1));
       this.badgeGroup.style.display = '';
@@ -684,7 +658,6 @@ export class ParallelOverlay {
     this.verticesGroup = null;
     this.rulerGroup = null;
     this.badgeGroup = null;
-    this.badgeRect = null;
     this.badgeText = null;
 
     this.hudEl?.remove();
