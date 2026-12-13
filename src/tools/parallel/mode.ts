@@ -123,6 +123,7 @@ export function createParallelMode(toolCtx: ToolContext): IdMode {
   let lockedWayIds: WayId[] = [];
   let typedDistanceMeters: number | null = null;
   let preferredSideSign: 1 | -1 = 1;
+  let lastCursorSideSign: 1 | -1 | null = null;
 
   let rawMousePx: Vec2 | null = null;
   let lastHitSignature = '';
@@ -263,9 +264,13 @@ export function createParallelMode(toolCtx: ToolContext): IdMode {
     let snapped = false;
 
     if (useTypedDistance && typedDistanceMeters !== null) {
-      // Allow moving cursor to opposite side of the way to pick the side when distance is typed
+      // Moving the cursor across the way picks the side; only a crossing does, so F (flip) sticks
       if (proj && proj.distanceMeters > 0.25 && !overlay.isDistanceInputFocused()) {
-        preferredSideSign = proj.signedDistanceMeters >= 0 ? 1 : -1;
+        const cursorSide = proj.signedDistanceMeters >= 0 ? 1 : -1;
+        if (cursorSide !== lastCursorSideSign) {
+          lastCursorSideSign = cursorSide;
+          preferredSideSign = cursorSide;
+        }
       }
       signedMeters = preferredSideSign * typedDistanceMeters;
     } else if (proj) {
@@ -277,6 +282,7 @@ export function createParallelMode(toolCtx: ToolContext): IdMode {
           signedMeters = proj.signedDistanceMeters;
         }
         preferredSideSign = signedMeters >= 0 ? 1 : -1;
+        lastCursorSideSign = preferredSideSign;
       } else {
         signedMeters = 0;
       }
@@ -951,6 +957,7 @@ export function createParallelMode(toolCtx: ToolContext): IdMode {
       lockedWayIds = [];
       typedDistanceMeters = null;
       preferredSideSign = 1;
+      lastCursorSideSign = null;
       invalidateCache();
 
       // Pre-selection support: lock onto a pre-selected way (or connected chain of ways)
