@@ -137,16 +137,16 @@
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
-/* Meter input inside the shared HUD pill */
+/* Meter input inside the shared HUD bar */
 .ideditor .osm-tools-hud .osm-tools-parallel-dist-wrap {
   display: inline-flex;
+  flex: 0 0 auto;
   align-items: center;
   gap: 2px;
-  padding: 2px 7px 2px 6px;
-  border-radius: 999px;
-  border: 1px solid rgba(100, 116, 139, 0.35);
-  background: rgba(100, 116, 139, 0.08);
-  transition: border-color 120ms ease, background-color 120ms ease;
+  height: 40px;
+  padding: 0 10px;
+  border-right: 1px solid rgba(0, 0, 0, 0.5);
+  background: var(--bg-color-2, #f6f6f6);
 }
 
 .ideditor .osm-tools-hud .osm-tools-parallel-dist-wrap[hidden] {
@@ -155,12 +155,11 @@
 
 .ideditor .osm-tools-hud .osm-tools-parallel-dist-wrap:focus-within,
 .ideditor .osm-tools-hud .osm-tools-parallel-dist-wrap.is-locked-value {
-  border-color: #2da44e;
-  background: rgba(45, 164, 78, 0.1);
+  box-shadow: inset 0 -2px 0 var(--link-color, #7092ff);
 }
 
 .ideditor .osm-tools-hud .osm-tools-parallel-dist-wrap.is-snapped {
-  border-color: #f59e0b;
+  box-shadow: inset 0 -2px 0 var(--warning-icon-color, #f90);
 }
 
 .ideditor .osm-tools-hud .osm-tools-parallel-dist-input {
@@ -169,7 +168,7 @@
   border: none;
   outline: none;
   background: transparent;
-  color: inherit;
+  color: var(--text-color, #333333);
   font-size: 12px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
@@ -180,5 +179,5 @@
 .ideditor .osm-tools-hud .osm-tools-parallel-dist-unit {
   font-size: 11px;
   font-weight: 600;
-  opacity: 0.72;
+  color: var(--muted-text-color, #aaa);
 }

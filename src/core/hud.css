@@ -1,21 +1,6 @@
-/* Floating HUD pill shared by all tools */
-
-/* iD's dark theme is a prefers-color-scheme media query on .ideditor, not a class */
-.ideditor {
-  --osm-tools-blue: #0369a1;
-  --osm-tools-green: #1a7f37;
-  --osm-tools-amber: #b45309;
-  --osm-tools-red: #b91c1c;
-}
-
-@media (prefers-color-scheme: dark) {
-  .ideditor {
-    --osm-tools-blue: #7dd3fc;
-    --osm-tools-green: #6ee794;
-    --osm-tools-amber: #fcd34d;
-    --osm-tools-red: #fca5a5;
-  }
-}
+/* Floating HUD bar shared by all tools, styled like a joined group of iD's toolbar buttons.
+   Colors come from iD's theme variables on .ideditor, so light, dark and the manual theme
+   setting all follow iD. */
 
 .ideditor .osm-tools-hud {
   position: absolute;
@@ -25,14 +10,13 @@
   z-index: 100;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  height: 40px;
   max-width: calc(100% - 20px);
-  padding: 4px 12px 4px 4px;
-  border-radius: 999px;
+  overflow: hidden;
+  border-radius: 4px;
   background: var(--bg-color, #ffffff);
   color: var(--text-color, #333333);
-  border: 1px solid var(--border-color, rgba(0, 0, 0, 0.16));
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
   font-size: 12px;
   line-height: 1.2;
   white-space: nowrap;
@@ -49,22 +33,23 @@
 .ideditor .osm-tools-hud .osm-tools-hud-chip {
   --chip-color: var(--text-color, #333333);
   appearance: none;
-  height: auto;
-  padding: 4px 10px;
-  border: 1px solid color-mix(in srgb, var(--chip-color) 40%, transparent);
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--chip-color) 14%, transparent);
+  flex: 0 0 auto;
+  height: 40px;
+  padding: 0 10px;
+  border: 0;
+  border-right: 1px solid rgba(0, 0, 0, 0.5);
+  border-radius: 0;
+  background: transparent;
   color: var(--chip-color);
-  font-size: 11px;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: bold;
   line-height: 1.2;
   cursor: pointer;
-  transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
 }
 
 .ideditor .osm-tools-hud .osm-tools-hud-chip:hover,
 .ideditor .osm-tools-hud .osm-tools-hud-chip:focus-visible {
-  background: color-mix(in srgb, var(--chip-color) 24%, transparent);
+  background: var(--bg-color-3, #ececec);
 }
 
 .ideditor .osm-tools-hud .osm-tools-hud-chip.is-static {
@@ -72,52 +57,53 @@
 }
 
 .ideditor .osm-tools-hud .osm-tools-hud-chip.is-static:hover {
-  background: color-mix(in srgb, var(--chip-color) 14%, transparent);
+  background: transparent;
 }
 
 .ideditor .osm-tools-hud .osm-tools-hud-chip.is-blue {
-  --chip-color: var(--osm-tools-blue);
+  --chip-color: var(--link-color, #7092ff);
 }
 
 .ideditor .osm-tools-hud .osm-tools-hud-chip.is-green {
-  --chip-color: var(--osm-tools-green);
+  --chip-color: var(--valid-text-color, #0b0);
 }
 
 .ideditor .osm-tools-hud .osm-tools-hud-chip.is-amber {
-  --chip-color: var(--osm-tools-amber);
+  --chip-color: var(--warning-text-color, #b15500);
 }
 
 .ideditor .osm-tools-hud .osm-tools-hud-chip.is-red {
-  --chip-color: var(--osm-tools-red);
+  --chip-color: var(--error-text-color, #a00);
 }
 
 .ideditor .osm-tools-hud .osm-tools-hud-chip.is-apply {
-  background: #2da44e;
-  border-color: #1f883d;
+  background: var(--link-color, #7092ff);
   color: #ffffff;
 }
 
 .ideditor .osm-tools-hud .osm-tools-hud-chip.is-apply:hover,
 .ideditor .osm-tools-hud .osm-tools-hud-chip.is-apply:focus-visible {
-  background: #218838;
+  background: var(--link-focus-color, #597be7);
 }
 
 .ideditor .osm-tools-hud .osm-tools-hud-status {
-  font-weight: 600;
+  padding: 0 10px;
+  font-weight: bold;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .ideditor .osm-tools-hud .osm-tools-hud-status.is-ready {
-  color: var(--osm-tools-green);
+  color: var(--valid-text-color, #0b0);
 }
 
 .ideditor .osm-tools-hud .osm-tools-hud-status.is-warning {
-  color: var(--osm-tools-red);
+  color: var(--error-text-color, #a00);
 }
 
 .ideditor .osm-tools-hud .osm-tools-hud-hint {
-  opacity: 0.7;
+  padding-right: 10px;
+  color: var(--muted-text-color, #aaa);
   font-size: 11px;
 }
 
