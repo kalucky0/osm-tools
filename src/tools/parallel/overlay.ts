@@ -650,7 +650,10 @@ export class ParallelOverlay {
           side: sideLabel(offsetResult.side),
           snapped: snapped ? t('parallel.snapped') : '',
         });
-      } else if (isCollapsed) {
+        this.hintEl.textContent = t('parallel.hint.lockedReady');
+        return;
+      }
+      if (isCollapsed) {
         this.statusEl.classList.add('is-warning');
         this.statusEl.textContent = t('parallel.collapsed');
       } else {
