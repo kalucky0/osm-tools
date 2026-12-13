@@ -2,13 +2,13 @@
 
 A browser extension that adds five area and line tools to the [OpenStreetMap iD editor](https://www.openstreetmap.org/edit).
 
-| Tool                    | Key | What it does                                                  |
-| ----------------------- | --- | ------------------------------------------------------------- |
-| [Fill](#fill-4)         | `4` | Click inside a closed space to turn it into an area.          |
-| [Slice](#slice-5)       | `5` | Draw a line across an area to cut it in two.                  |
-| [Subtract](#subtract-6) | `6` | Cut one area out of another, like a cookie cutter.            |
-| [Merge](#merge-7)       | `7` | Join two or more areas into one.                              |
-| [Parallel](#parallel-8) | `8` | Make a copy of a road, river or other line at a set distance. |
+| Tool     | Key | What it does                                                  |
+| -------- | --- | ------------------------------------------------------------- |
+| Fill     | `4` | Click inside a closed space to turn it into an area.          |
+| Slice    | `5` | Draw a line across an area to cut it in two.                  |
+| Subtract | `6` | Cut one area out of another, like a cookie cutter.            |
+| Merge    | `7` | Join two or more areas into one.                              |
+| Parallel | `8` | Make a copy of a road, river or other line at a set distance. |
 
 The tools show up as an **OSM Tools** group in iD's top toolbar, next to Point / Line / Area.
 
