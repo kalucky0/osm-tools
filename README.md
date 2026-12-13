@@ -59,6 +59,10 @@ bun test
 # Type-check
 bun run typecheck
 
+# Lint and format check (Biome); lint:fix applies fixes
+bun run lint
+bun run lint:fix
+
 # Build Chrome extension into dist/
 bun run build
 

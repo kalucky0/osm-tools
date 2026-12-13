@@ -9,9 +9,12 @@
     "watch": "bun scripts/build.ts --watch",
     "icons": "bun scripts/gen-icons.ts",
     "test": "bun test",
-    "typecheck": "bun check"
+    "typecheck": "bun check",
+    "lint": "biome check",
+    "lint:fix": "biome check --write"
   },
   "devDependencies": {
+    "@biomejs/biome": "2.6.11",
     "@types/bun": "latest"
   },
   "peerDependencies": {
