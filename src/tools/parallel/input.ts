@@ -205,6 +205,8 @@ export function chainParallelWays(ways: readonly ParallelWayCandidate[]): Parall
   while (attached < remaining.length) {
     const headId = chainNodes[0]!.id;
     const tailId = chainNodes[chainNodes.length - 1]!.id;
+    // A chain that already closed into a loop cannot take more ways without revisiting a node
+    if (headId === tailId) return null;
     let progress = false;
 
     for (let i = 0; i < remaining.length; i++) {
