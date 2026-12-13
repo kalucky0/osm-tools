@@ -134,8 +134,7 @@ describe('subtractArea', () => {
 
     // Target's bottom edge (a0-a1) must report b0 and b1 as boundary splits (with their existing OSM node IDs!)
     const bottomSplit = res.boundarySplits.find(
-      (s) =>
-        (s.nodeA === 'a0' && s.nodeB === 'a1') || (s.nodeA === 'a1' && s.nodeB === 'a0'),
+      (s) => (s.nodeA === 'a0' && s.nodeB === 'a1') || (s.nodeA === 'a1' && s.nodeB === 'a0'),
     );
     expect(bottomSplit).toBeDefined();
     expect(bottomSplit!.onTarget).toBe(true);
@@ -262,8 +261,7 @@ describe('subtractArea', () => {
     expect(res.carvedFaces[0]!.holes.length).toBe(1);
 
     const expectedTotal =
-      areaOfRect(0, 0, 0.01, 0.01) -
-      (areaOfRect(0.002, 0.002, 0.008, 0.008) - areaOfRect(0.004, 0.004, 0.006, 0.006));
+      areaOfRect(0, 0, 0.01, 0.01) - (areaOfRect(0.002, 0.002, 0.008, 0.008) - areaOfRect(0.004, 0.004, 0.006, 0.006));
     expect(res.pieces[0]!.netArea + res.pieces[1]!.netArea).toBeCloseTo(expectedTotal, 1);
   });
 
@@ -291,10 +289,7 @@ describe('subtractArea', () => {
 
   test('preserves untouched outer ring of a multi-outer-ring multipolygon target', () => {
     const target: SliceAreaInput = {
-      outerRings: [
-        makeRing('w_o1', rectCoords(0, 0, 0.01, 0.01)),
-        makeRing('w_o2', rectCoords(0.02, 0, 0.03, 0.01)),
-      ],
+      outerRings: [makeRing('w_o1', rectCoords(0, 0, 0.01, 0.01)), makeRing('w_o2', rectCoords(0.02, 0, 0.03, 0.01))],
       innerRings: [],
     };
     const cutter = makeSimpleArea('w_cut', rectCoords(0.005, -0.001, 0.012, 0.011));
@@ -315,8 +310,7 @@ describe('subtractArea', () => {
     const res = subtractArea(target, [cutter]);
     expect(res.status).toBe('ok');
     expect(res.pieces.length).toBe(1);
-    const expected =
-      areaOfRect(10.7, 59.9, 10.72, 59.91) - areaOfRect(10.71, 59.902, 10.72, 59.908);
+    const expected = areaOfRect(10.7, 59.9, 10.72, 59.91) - areaOfRect(10.71, 59.902, 10.72, 59.908);
     expect(res.pieces[0]!.netArea).toBeCloseTo(expected, 1);
   });
 });

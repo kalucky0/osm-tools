@@ -28,22 +28,22 @@
 }
 
 .osm-tools-slice-preview .osm-tools-slice-piece.piece-0 {
-  fill: rgba(45, 164, 78, 0.30);
+  fill: rgba(45, 164, 78, 0.3);
   stroke: #2da44e;
 }
 
 .osm-tools-slice-preview .osm-tools-slice-piece.piece-1 {
-  fill: rgba(14, 165, 233, 0.30);
+  fill: rgba(14, 165, 233, 0.3);
   stroke: #0284c7;
 }
 
 .osm-tools-slice-preview .osm-tools-slice-piece.piece-2 {
-  fill: rgba(245, 158, 11, 0.30);
+  fill: rgba(245, 158, 11, 0.3);
   stroke: #d97706;
 }
 
 .osm-tools-slice-preview .osm-tools-slice-piece.piece-3 {
-  fill: rgba(168, 85, 247, 0.30);
+  fill: rgba(168, 85, 247, 0.3);
   stroke: #9333ea;
 }
 

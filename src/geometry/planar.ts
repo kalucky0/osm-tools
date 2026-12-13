@@ -1,5 +1,5 @@
-import type { Vec2 } from './vec';
 import { projectMercator, unprojectMercator } from './mercator';
+import type { Vec2 } from './vec';
 
 export interface InputNode {
   id: string;
@@ -68,13 +68,7 @@ export function buildPlanarGraph(ways: readonly InputWay[]): PlanarGraph {
   const vertices: PlanarVertex[] = [];
   const vertexGrid = new Map<string, number[]>();
 
-  function getOrCreateVertex(
-    x: number,
-    y: number,
-    lonLat?: Vec2,
-    osmNodeId?: string,
-    wayId?: string,
-  ): number {
+  function getOrCreateVertex(x: number, y: number, lonLat?: Vec2, osmNodeId?: string, wayId?: string): number {
     const cx = Math.floor(x / VERTEX_GRID_CELL);
     const cy = Math.floor(y / VERTEX_GRID_CELL);
     const epsSq = SNAP_EPS * SNAP_EPS;

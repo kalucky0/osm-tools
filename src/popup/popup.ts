@@ -1,6 +1,4 @@
-declare const chrome:
-  | { runtime?: { getManifest?: () => { version?: string } } }
-  | undefined;
+declare const chrome: { runtime?: { getManifest?: () => { version?: string } } } | undefined;
 
 const versionEl = document.getElementById('version');
 if (versionEl && typeof chrome !== 'undefined' && chrome.runtime?.getManifest) {

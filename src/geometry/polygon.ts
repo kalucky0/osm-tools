@@ -35,20 +35,12 @@ export function computeBBox(points: readonly Vec2[]): BBox {
 }
 
 export function bboxContainsPoint(bbox: BBox, pt: Vec2, eps = 0): boolean {
-  return (
-    pt[0] >= bbox[0] - eps &&
-    pt[0] <= bbox[2] + eps &&
-    pt[1] >= bbox[1] - eps &&
-    pt[1] <= bbox[3] + eps
-  );
+  return pt[0] >= bbox[0] - eps && pt[0] <= bbox[2] + eps && pt[1] >= bbox[1] - eps && pt[1] <= bbox[3] + eps;
 }
 
 export function bboxContainsBBox(outer: BBox, inner: BBox, eps = 0): boolean {
   return (
-    inner[0] >= outer[0] - eps &&
-    inner[1] >= outer[1] - eps &&
-    inner[2] <= outer[2] + eps &&
-    inner[3] <= outer[3] + eps
+    inner[0] >= outer[0] - eps && inner[1] >= outer[1] - eps && inner[2] <= outer[2] + eps && inner[3] <= outer[3] + eps
   );
 }
 
@@ -90,7 +82,7 @@ export function pointInRingStrict(pt: Vec2, ring: readonly Vec2[], boundaryEps =
 
     const yi = a[1];
     const yj = b[1];
-    if ((yi > py) !== (yj > py)) {
+    if (yi > py !== yj > py) {
       const xIntersect = a[0] + ((py - yi) * (b[0] - a[0])) / (yj - yi);
       if (px < xIntersect) {
         inside = !inside;
@@ -138,7 +130,7 @@ export function ringInteriorPoint(ring: readonly Vec2[]): Vec2 {
   }
 
   // Skip collinear neighbors if any
-  let prevIdx = (minIdx - 1 + n) % n;
+  const prevIdx = (minIdx - 1 + n) % n;
   let nextIdx = (minIdx + 1) % n;
   const curr = pts[minIdx]!;
 

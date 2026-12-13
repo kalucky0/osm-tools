@@ -1,21 +1,10 @@
 import { t } from '../../core/i18n';
 import { projectMercator } from '../../geometry/mercator';
-import { SNAP_EPS, type InputNode, type InputWay } from '../../geometry/planar';
-import { computeBBox, signedArea, type BBox } from '../../geometry/polygon';
-import {
-  pointInAreaMercator,
-  type SliceAreaInput,
-  type SliceRingInput,
-} from '../../geometry/slice-area';
+import { type InputNode, type InputWay, SNAP_EPS } from '../../geometry/planar';
+import { type BBox, computeBBox, signedArea } from '../../geometry/polygon';
+import { pointInAreaMercator, type SliceAreaInput, type SliceRingInput } from '../../geometry/slice-area';
 import type { Vec2 } from '../../geometry/vec';
-import type {
-  EntityId,
-  IdEntity,
-  IdGraph,
-  IdRelation,
-  IdWay,
-  Tags,
-} from '../../types/id';
+import type { EntityId, IdEntity, IdGraph, IdRelation, IdWay, Tags } from '../../types/id';
 
 export interface SliceTarget extends SliceAreaInput {
   readonly entityId: EntityId;
@@ -116,8 +105,7 @@ export function assembleMultipolygonRings(ways: readonly InputWay[]): SliceRingI
 
       // Try extending at the tail first (prefer exact node ID match before epsilon fallback)
       for (let pass = 0; pass < 2 && !extended; pass++) {
-        const matchFn =
-          pass === 0 ? (a: InputNode, b: InputNode) => a.id === b.id : nodesMatch;
+        const matchFn = pass === 0 ? (a: InputNode, b: InputNode) => a.id === b.id : nodesMatch;
 
         for (let j = 0; j < openWays.length; j++) {
           if (used[j]) continue;
@@ -161,10 +149,7 @@ export function assembleMultipolygonRings(ways: readonly InputWay[]): SliceRingI
       }
 
       if (!extended) {
-        if (
-          chainNodes.length >= 4 &&
-          nodesMatch(chainNodes[0]!, chainNodes[chainNodes.length - 1]!)
-        ) {
+        if (chainNodes.length >= 4 && nodesMatch(chainNodes[0]!, chainNodes[chainNodes.length - 1]!)) {
           closed = true;
         } else {
           // Open chain cannot be closed — incomplete multipolygon
@@ -291,14 +276,7 @@ export function extractSliceTarget(entity: IdEntity, graph: IdGraph): SliceTarge
       sourceWays: [inputWay],
     };
 
-    return finalizeTarget(
-      entity.id,
-      'way',
-      { ...entity.tags },
-      { ...entity.tags },
-      [outerRing],
-      [],
-    );
+    return finalizeTarget(entity.id, 'way', { ...entity.tags }, { ...entity.tags }, [outerRing], []);
   }
 
   if (entity.type === 'relation') {
@@ -335,19 +313,11 @@ export function extractSliceTarget(entity: IdEntity, graph: IdGraph): SliceTarge
     const outerRings = assembleMultipolygonRings(outerInputWays);
     if (!outerRings || outerRings.length === 0) return null;
 
-    const innerRings =
-      innerInputWays.length > 0 ? assembleMultipolygonRings(innerInputWays) : [];
+    const innerRings = innerInputWays.length > 0 ? assembleMultipolygonRings(innerInputWays) : [];
     if (innerRings === null) return null;
 
     const areaTags = extractAreaTagsFromRelation(entity, outerIdWays);
-    return finalizeTarget(
-      entity.id,
-      'relation',
-      { ...entity.tags },
-      areaTags,
-      outerRings,
-      innerRings,
-    );
+    return finalizeTarget(entity.id, 'relation', { ...entity.tags }, areaTags, outerRings, innerRings);
   }
 
   return null;
@@ -411,10 +381,7 @@ export function extractVisibleSliceTargets(
 }
 
 /** Finds all visible targets strictly containing `lonLat`, ordered smallest-first. */
-export function findTargetsAtPoint(
-  targets: readonly SliceTarget[],
-  lonLat: Vec2,
-): SliceTarget[] {
+export function findTargetsAtPoint(targets: readonly SliceTarget[], lonLat: Vec2): SliceTarget[] {
   const ptXY = projectMercator(lonLat);
   const hits: SliceTarget[] = [];
   for (let i = 0; i < targets.length; i++) {
@@ -435,10 +402,7 @@ export function findTargetsAtPoint(
 }
 
 /** Finds the smallest visible target strictly containing `lonLat`. */
-export function findTargetAtPoint(
-  targets: readonly SliceTarget[],
-  lonLat: Vec2,
-): SliceTarget | null {
+export function findTargetAtPoint(targets: readonly SliceTarget[], lonLat: Vec2): SliceTarget | null {
   return findTargetsAtPoint(targets, lonLat)[0] ?? null;
 }
 

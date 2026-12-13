@@ -1,25 +1,8 @@
-import {
-  buildPlanarSubdivision,
-  findSafeFaceInteriorPoint,
-  type PlanarSubdivision,
-  type SimpleRing,
-} from './dcel';
+import { buildPlanarSubdivision, findSafeFaceInteriorPoint, type PlanarSubdivision, type SimpleRing } from './dcel';
 import type { ResolvedRingVertex } from './enclosed-region';
 import { projectMercator } from './mercator';
-import {
-  buildPlanarGraph,
-  SNAP_EPS,
-  type InputNode,
-  type InputWay,
-  type PlanarVertex,
-} from './planar';
-import {
-  bboxContainsBBox,
-  computeBBox,
-  pointInRingStrict,
-  signedArea,
-  type BBox,
-} from './polygon';
+import { buildPlanarGraph, type InputNode, type InputWay, type PlanarVertex, SNAP_EPS } from './planar';
+import { type BBox, bboxContainsBBox, computeBBox, pointInRingStrict, signedArea } from './polygon';
 import type { Vec2 } from './vec';
 
 export const CUT_WAY_ID = '__osm_tools_slice_cut__';
@@ -94,12 +77,7 @@ function isRealOsmNodeId(id: string): boolean {
 }
 
 function bboxesOverlap(a: BBox, b: BBox, eps = 0): boolean {
-  return !(
-    a[2] + eps < b[0] ||
-    b[2] + eps < a[0] ||
-    a[3] + eps < b[1] ||
-    b[3] + eps < a[1]
-  );
+  return !(a[2] + eps < b[0] || b[2] + eps < a[0] || a[3] + eps < b[1] || b[3] + eps < a[1]);
 }
 
 /**
@@ -128,11 +106,7 @@ export function pointInAreaMercator(
   return depth > 0;
 }
 
-function pickRealOsmNodeId(
-  v: PlanarVertex,
-  inWayIds: Set<string>,
-  outWayIds: Set<string>,
-): string | null {
+function pickRealOsmNodeId(v: PlanarVertex, inWayIds: Set<string>, outWayIds: Set<string>): string | null {
   let firstReal: string | null = null;
   let partialMatch: string | null = null;
 
@@ -367,10 +341,7 @@ function computeBoundarySplits(
  *
  * Returns `null` if the cut line does not cleanly split the area into more pieces than before.
  */
-export function sliceArea(
-  input: SliceAreaInput,
-  cutLineLonLat: readonly Vec2[],
-): SliceResult | null {
+export function sliceArea(input: SliceAreaInput, cutLineLonLat: readonly Vec2[]): SliceResult | null {
   if (input.outerRings.length === 0) return null;
 
   const cutPts = dedupeCutPoints(cutLineLonLat);

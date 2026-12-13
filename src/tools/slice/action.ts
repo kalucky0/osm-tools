@@ -1,9 +1,4 @@
-import type {
-  BoundarySplit,
-  SlicePiece,
-  SliceResult,
-  SliceRing,
-} from '../../geometry/slice-area';
+import type { BoundarySplit, SlicePiece, SliceResult, SliceRing } from '../../geometry/slice-area';
 import type {
   EntityId,
   IdAction,
@@ -40,10 +35,7 @@ function undirectedSegKey(a: NodeId, b: NodeId): string {
  * `splitMap`. Works for both closed and open ways, preserving closure and ordering.
  * Returns `null` if no segment of `nodes` was affected.
  */
-function applyBoundarySplitsToNodes(
-  nodes: readonly NodeId[],
-  splitMap: SplitSegmentMap,
-): NodeId[] | null {
+function applyBoundarySplitsToNodes(nodes: readonly NodeId[], splitMap: SplitSegmentMap): NodeId[] | null {
   if (nodes.length < 2 || splitMap.size === 0) return null;
 
   let changed = false;
@@ -79,10 +71,7 @@ function updateWayAction(wayId: WayId, attrs: Partial<{ nodes: NodeId[]; tags: T
   };
 }
 
-function updateRelationAction(
-  relId: EntityId,
-  attrs: Partial<{ members: IdRelationMember[]; tags: Tags }>,
-): IdAction {
+function updateRelationAction(relId: EntityId, attrs: Partial<{ members: IdRelationMember[]; tags: Tags }>): IdAction {
   return (g) => {
     const cur = g.hasEntity(relId);
     if (!cur || cur.type !== 'relation') return g;
@@ -185,9 +174,7 @@ export function createSliceActions(
   // Pre-resolve every ring's node IDs so all new nodes exist in `createdByPlanarVertex`
   const pieces = sliceResult.pieces;
   const resolvedOuterNodes: NodeId[][] = pieces.map((p) => resolveRingNodeIds(p.outer));
-  const resolvedHoleNodes: NodeId[][][] = pieces.map((p) =>
-    p.holes.map((h) => resolveRingNodeIds(h.ring)),
-  );
+  const resolvedHoleNodes: NodeId[][][] = pieces.map((p) => p.holes.map((h) => resolveRingNodeIds(h.ring)));
 
   // Build lookup map of resolved boundary splits for updating sibling/tagged ways
   const splitMap: SplitSegmentMap = new Map();
@@ -225,8 +212,7 @@ export function createSliceActions(
     // If `origWay` is a member (e.g. `inner` hole) of a parent multipolygon, keep the parent
     // multipolygon valid by creating a dedicated untagged perimeter way with the split nodes.
     if (parentMultipolygons.length > 0) {
-      const perimeterNodes =
-        applyBoundarySplitsToNodes(origWay.nodes, splitMap) ?? [...origWay.nodes];
+      const perimeterNodes = applyBoundarySplitsToNodes(origWay.nodes, splitMap) ?? [...origWay.nodes];
       const perimeterWay = new iD.osmWay({ nodes: perimeterNodes, tags: {} });
       wayActions.push(iD.actionAddEntity(perimeterWay));
 
@@ -272,9 +258,7 @@ export function createSliceActions(
       let outerWayId: WayId;
       if (i === origWayOwnerIdx) {
         // Move tags from origWay onto the new multipolygon relation
-        wayActions.push(
-          updateWayAction(origWay.id, { nodes: resolvedOuterNodes[i]!, tags: {} }),
-        );
+        wayActions.push(updateWayAction(origWay.id, { nodes: resolvedOuterNodes[i]!, tags: {} }));
         outerWayId = origWay.id;
       } else {
         const outerWay = new iD.osmWay({ nodes: resolvedOuterNodes[i]!, tags: {} });
@@ -285,8 +269,7 @@ export function createSliceActions(
       const members: IdRelationMember[] = [{ type: 'way', id: outerWayId, role: 'outer' }];
       for (let h = 0; h < piece.holes.length; h++) {
         const hole = piece.holes[h]!;
-        const matchedWayId =
-          hole.matchingPieceIndex !== null ? pieceSimpleWayIds[hole.matchingPieceIndex] : null;
+        const matchedWayId = hole.matchingPieceIndex !== null ? pieceSimpleWayIds[hole.matchingPieceIndex] : null;
         if (matchedWayId) {
           members.push({ type: 'way', id: matchedWayId, role: 'inner' });
         } else {
@@ -318,9 +301,7 @@ export function createSliceActions(
       addedPieces.push({ type: pieceSimpleWayIds[i] ? 'way' : 'relation', id: eid });
     }
     for (const rel of parentOtherRels) {
-      relationActions.push(
-        addPiecesToRelationAction(rel, { type: 'way', id: origWay.id }, keepsOrigWay, addedPieces),
-      );
+      relationActions.push(addPiecesToRelationAction(rel, { type: 'way', id: origWay.id }, keepsOrigWay, addedPieces));
     }
   } else {
     // Target is a Multipolygon Relation
@@ -340,9 +321,7 @@ export function createSliceActions(
     for (let i = 0; i < pieces.length; i++) {
       const piece = pieces[i]!;
       // An outer ring that only gained a loop-cut hole still matches its original ring
-      const isUntouched =
-        piece.untouchedOuterIndex !== null &&
-        piece.holes.every((h) => h.originalInnerIndex !== null);
+      const isUntouched = piece.untouchedOuterIndex !== null && piece.holes.every((h) => h.originalInnerIndex !== null);
       if (isUntouched) {
         untouchedPieceIndices.push(i);
         for (const wid of target.outerRings[piece.untouchedOuterIndex!]!.sourceWayIds) {
@@ -364,9 +343,7 @@ export function createSliceActions(
 
     // Collect reusable/deletable untagged ways that belonged exclusively to `origRel`
     const isOldStyleSingleOuter =
-      hasOnlyTypeTag(origRel.tags) &&
-      target.outerRings.length === 1 &&
-      target.outerRings[0]!.sourceWayIds.length === 1;
+      hasOnlyTypeTag(origRel.tags) && target.outerRings.length === 1 && target.outerRings[0]!.sourceWayIds.length === 1;
 
     const isExclusiveDisposableWay = (wayId: WayId, allowLegacyOuterTags: boolean): boolean => {
       if (keptWayIds.has(wayId)) return false;
@@ -414,10 +391,7 @@ export function createSliceActions(
       return newWay.id;
     };
 
-    const buildHoleMembers = (
-      pieceIndex: number,
-      pieceOuterWayIds: Array<WayId | null>,
-    ): IdRelationMember[] => {
+    const buildHoleMembers = (pieceIndex: number, pieceOuterWayIds: Array<WayId | null>): IdRelationMember[] => {
       const piece = pieces[pieceIndex]!;
       const members: IdRelationMember[] = [];
       for (let h = 0; h < piece.holes.length; h++) {
@@ -426,10 +400,7 @@ export function createSliceActions(
           for (const wid of target.innerRings[hole.originalInnerIndex]!.sourceWayIds) {
             members.push({ type: 'way', id: wid, role: 'inner' });
           }
-        } else if (
-          hole.matchingPieceIndex !== null &&
-          pieceOuterWayIds[hole.matchingPieceIndex]
-        ) {
+        } else if (hole.matchingPieceIndex !== null && pieceOuterWayIds[hole.matchingPieceIndex]) {
           members.push({
             type: 'way',
             id: pieceOuterWayIds[hole.matchingPieceIndex]!,
@@ -472,10 +443,7 @@ export function createSliceActions(
       for (const idx of holedStandaloneIndices) {
         pieceOuterWayIds[idx] = takeReusableOrCreateWay(resolvedOuterNodes[idx]!, {});
       }
-      pieceOuterWayIds[primarySlicedIdx] = takeReusableOrCreateWay(
-        resolvedOuterNodes[primarySlicedIdx]!,
-        {},
-      );
+      pieceOuterWayIds[primarySlicedIdx] = takeReusableOrCreateWay(resolvedOuterNodes[primarySlicedIdx]!, {});
 
       // Pass 2: standalone pieces with holes
       for (const idx of holedStandaloneIndices) {
@@ -503,9 +471,7 @@ export function createSliceActions(
       updatedMembers.push(...buildHoleMembers(primarySlicedIdx, pieceOuterWayIds));
       updatedMembers.push(...nonWayMembers);
 
-      relationActions.push(
-        updateRelationAction(origRel.id, { members: updatedMembers, tags: relTags }),
-      );
+      relationActions.push(updateRelationAction(origRel.id, { members: updatedMembers, tags: relTags }));
 
       resultEntityIds.push(origRel.id, ...standaloneEntityIds);
     } else {
@@ -546,9 +512,7 @@ export function createSliceActions(
 
         if (i === relOwnerIdx) {
           members.push(...nonWayMembers);
-          relationActions.push(
-            updateRelationAction(origRel.id, { members, tags: relTags }),
-          );
+          relationActions.push(updateRelationAction(origRel.id, { members, tags: relTags }));
           pieceEntityIds[i] = origRel.id;
         } else {
           const newRel = new iD.osmRelation({ members, tags: { ...relTags } });
@@ -570,9 +534,7 @@ export function createSliceActions(
 
     // `origRel` is only removed when it has no parents, so it always stays next to the new pieces
     for (const parent of origRelParents) {
-      relationActions.push(
-        addPiecesToRelationAction(parent, { type: 'relation', id: origRel.id }, true, addedPieces),
-      );
+      relationActions.push(addPiecesToRelationAction(parent, { type: 'relation', id: origRel.id }, true, addedPieces));
     }
 
     // Remove any leftover unused untagged outer/inner ways that belonged solely to `origRel`

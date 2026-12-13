@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { mergeAreas } from './merge-area';
 import { projectMercator } from './mercator';
+import { mergeAreas } from './merge-area';
 import type { InputNode } from './planar';
 import { signedArea } from './polygon';
 import type { SliceAreaInput, SliceRingInput } from './slice-area';
@@ -46,16 +46,8 @@ function mercatorArea(coords: Vec2[]): number {
 
 describe('mergeAreas', () => {
   test('merges two adjacent rectangles sharing an edge (inverse of slice) and marks collinear seam endpoints', () => {
-    const left = makeSimpleArea(
-      'wA',
-      rectCoords(0, 0, 0.005, 0.01),
-      ['n0', 'nBot', 'nTop', 'n3'],
-    );
-    const right = makeSimpleArea(
-      'wB',
-      rectCoords(0.005, 0, 0.01, 0.01),
-      ['nBot', 'n1', 'n2', 'nTop'],
-    );
+    const left = makeSimpleArea('wA', rectCoords(0, 0, 0.005, 0.01), ['n0', 'nBot', 'nTop', 'n3']);
+    const right = makeSimpleArea('wB', rectCoords(0.005, 0, 0.01, 0.01), ['nBot', 'n1', 'n2', 'nTop']);
 
     const res = mergeAreas(left, [right]);
     expect(res.status).toBe('ok');
@@ -97,11 +89,7 @@ describe('mergeAreas', () => {
   test('merges staggered adjacent rectangles (T-junction) into a clean 6-corner L-shape', () => {
     // Left is [0..0.005] x [0..0.01], Right is [0.005..0.01] x [0..0.005]
     const left = makeSimpleArea('wA', rectCoords(0, 0, 0.005, 0.01), ['a0', 'a1', 'a2', 'a3']);
-    const right = makeSimpleArea(
-      'wB',
-      rectCoords(0.005, 0, 0.01, 0.005),
-      ['a1', 'b1', 'b2', 'b3'],
-    );
+    const right = makeSimpleArea('wB', rectCoords(0.005, 0, 0.01, 0.005), ['a1', 'b1', 'b2', 'b3']);
 
     const res = mergeAreas(left, [right]);
     expect(res.status).toBe('ok');
@@ -110,9 +98,7 @@ describe('mergeAreas', () => {
 
     const verts = res.pieces[0]!.outer.vertices;
     // a1 at (0.005, 0) is collinear along bottom [0..0.01]; b3 at (0.005, 0.005) is a real reflex corner!
-    const collinearIds = verts
-      .filter((v) => v.isCollinearSeamEndpoint)
-      .map((v) => v.osmNodeId);
+    const collinearIds = verts.filter((v) => v.isCollinearSeamEndpoint).map((v) => v.osmNodeId);
     expect(collinearIds).toEqual(['a1']);
 
     const corners = verts.filter((v) => !v.isCollinearSeamEndpoint);
@@ -229,19 +215,13 @@ describe('mergeAreas', () => {
     expect(res.pieces).toHaveLength(1);
     expect(res.pieces[0]!.holes).toHaveLength(2);
 
-    const holeSources = res.pieces[0]!.holes
-      .map((h) => h.originalInnerMatch?.areaIndex)
-      .sort();
+    const holeSources = res.pieces[0]!.holes.map((h) => h.originalInnerMatch?.areaIndex).sort();
     expect(holeSources).toEqual([0, 1]);
   });
 
   test('merges 3 chained adjacent areas and marks all consecutive collinear seam endpoints', () => {
     const a = makeSimpleArea('wA', rectCoords(0, 0, 0.004, 0.01), ['n0', 's1b', 's1t', 'n3']);
-    const b = makeSimpleArea(
-      'wB',
-      rectCoords(0.004, 0, 0.008, 0.01),
-      ['s1b', 's2b', 's2t', 's1t'],
-    );
+    const b = makeSimpleArea('wB', rectCoords(0.004, 0, 0.008, 0.01), ['s1b', 's2b', 's2t', 's1t']);
     const c = makeSimpleArea('wC', rectCoords(0.008, 0, 0.012, 0.01), ['s2b', 'n1', 'n2', 's2t']);
 
     const res = mergeAreas(a, [b, c]);
@@ -249,14 +229,12 @@ describe('mergeAreas', () => {
     expect(res.pieces).toHaveLength(1);
     expect(res.dissolvedSegments).toHaveLength(2);
 
-    const collinearIds = res.pieces[0]!.outer.vertices
-      .filter((v) => v.isCollinearSeamEndpoint)
+    const collinearIds = res.pieces[0]!.outer.vertices.filter((v) => v.isCollinearSeamEndpoint)
       .map((v) => v.osmNodeId)
       .sort();
     expect(collinearIds).toEqual(['s1b', 's1t', 's2b', 's2t']);
 
-    const corners = res.pieces[0]!.outer.vertices
-      .filter((v) => !v.isCollinearSeamEndpoint)
+    const corners = res.pieces[0]!.outer.vertices.filter((v) => !v.isCollinearSeamEndpoint)
       .map((v) => v.osmNodeId)
       .sort();
     expect(corners).toEqual(['n0', 'n1', 'n2', 'n3']);

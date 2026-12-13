@@ -246,10 +246,7 @@ export class SliceOverlay {
         const path = document.createElementNS(SVG_NS, 'path');
         path.setAttribute('d', pieceToSvgPath(piece, this.context));
         path.setAttribute('fill-rule', 'evenodd');
-        path.setAttribute(
-          'class',
-          `osm-tools-slice-piece piece-${i % PIECE_COLOR_COUNT}`,
-        );
+        path.setAttribute('class', `osm-tools-slice-piece piece-${i % PIECE_COLOR_COUNT}`);
         piecesFrag.appendChild(path);
       }
     }
@@ -293,10 +290,7 @@ export class SliceOverlay {
     if (cutPoints.length >= 1 && cursor) {
       const [ax, ay] = this.context.projection(cutPoints[cutPoints.length - 1]!);
       const [bx, by] = this.context.projection(cursor.lonLat);
-      this.rubberPath.setAttribute(
-        'd',
-        `M${ax.toFixed(1)},${ay.toFixed(1)}L${bx.toFixed(1)},${by.toFixed(1)}`,
-      );
+      this.rubberPath.setAttribute('d', `M${ax.toFixed(1)},${ay.toFixed(1)}L${bx.toFixed(1)},${by.toFixed(1)}`);
     } else {
       this.rubberPath.setAttribute('d', '');
     }
@@ -334,9 +328,7 @@ export class SliceOverlay {
       dot.setAttribute('r', isFinishHover || isCloseHover ? '6' : '4');
       dot.setAttribute(
         'class',
-        isFinishHover || isCloseHover
-          ? 'osm-tools-slice-node finish-target'
-          : 'osm-tools-slice-node',
+        isFinishHover || isCloseHover ? 'osm-tools-slice-node finish-target' : 'osm-tools-slice-node',
       );
       markersFrag.appendChild(dot);
     }
@@ -358,8 +350,7 @@ export class SliceOverlay {
   private renderHud(): void {
     if (!this.badgeBtn || !this.statusEl || !this.hintEl) return;
 
-    const { lockedTarget, activeTarget, previewResult, cutPoints, cursor, snapDisabled } =
-      this.lastState;
+    const { lockedTarget, activeTarget, previewResult, cutPoints, cursor, snapDisabled } = this.lastState;
 
     if (lockedTarget) {
       this.badgeBtn.textContent = t('common.target', { name: describeTarget(lockedTarget) });

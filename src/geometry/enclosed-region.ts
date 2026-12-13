@@ -1,8 +1,8 @@
-import type { Vec2 } from './vec';
 import { buildPlanarSubdivision, type PlanarSubdivision, type SimpleRing } from './dcel';
 import { projectMercator } from './mercator';
-import { buildPlanarGraph, SNAP_EPS, type InputWay, type PlanarVertex } from './planar';
+import { buildPlanarGraph, type InputWay, type PlanarVertex, SNAP_EPS } from './planar';
 import { bboxContainsBBox, bboxContainsPoint, pointInRingStrict } from './polygon';
+import type { Vec2 } from './vec';
 
 export interface ResolvedRingVertex {
   /** Exact [lon, lat] coordinate */
@@ -159,11 +159,7 @@ export class FillIndex {
     };
   }
 
-  private pickBestOsmNodeId(
-    v: PlanarVertex,
-    inWayIds: Set<string>,
-    outWayIds: Set<string>,
-  ): string | null {
+  private pickBestOsmNodeId(v: PlanarVertex, inWayIds: Set<string>, outWayIds: Set<string>): string | null {
     if (v.osmNodeIds.length === 0) return null;
     if (v.osmNodeIds.length === 1) return v.osmNodeIds[0]!;
 
@@ -191,9 +187,6 @@ export class FillIndex {
   }
 }
 
-export function findEnclosedRegion(
-  ways: readonly InputWay[],
-  queryLonLat: Vec2,
-): EnclosedRegion | null {
+export function findEnclosedRegion(ways: readonly InputWay[], queryLonLat: Vec2): EnclosedRegion | null {
   return new FillIndex(ways).findEnclosedRegion(queryLonLat);
 }

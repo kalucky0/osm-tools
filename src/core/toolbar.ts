@@ -1,6 +1,6 @@
 import type { IdContext, IdNamespace } from '../types/id';
-import type { RegisteredTool } from './registry';
 import { t } from './i18n';
+import type { RegisteredTool } from './registry';
 import './toolbar.css';
 
 const GROUP_CLASS = 'osm-tools-toolbar-item';
@@ -103,9 +103,7 @@ export function mountToolbar(
 
       const enabled = tool.isEnabled();
       const currMode = context.mode();
-      const isActive = Boolean(
-        currMode && (currMode.id === definition.id || currMode.button === definition.button),
-      );
+      const isActive = Boolean(currMode && (currMode.id === definition.id || currMode.button === definition.button));
 
       btn.classList.toggle('disabled', !enabled);
       btn.setAttribute('aria-disabled', String(!enabled));

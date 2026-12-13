@@ -67,10 +67,7 @@ class MockWay implements IdWay {
     return this.nodes.length >= 2 && this.nodes[0] === this.nodes[this.nodes.length - 1];
   }
   isArea() {
-    return (
-      this.isClosed() &&
-      (this.tags.area === 'yes' || Boolean(this.tags.landuse) || Boolean(this.tags.building))
-    );
+    return this.isClosed() && (this.tags.area === 'yes' || Boolean(this.tags.landuse) || Boolean(this.tags.building));
   }
   first() {
     return this.nodes[0];
@@ -116,9 +113,7 @@ class MockGraph implements IdGraph {
     return way.nodes.map((nid) => this.entity(nid) as IdNode);
   }
   parentWays(entity: IdEntity): IdWay[] {
-    return Object.values(this.entities).filter(
-      (e): e is IdWay => e?.type === 'way' && e.nodes.includes(entity.id),
-    );
+    return Object.values(this.entities).filter((e): e is IdWay => e?.type === 'way' && e.nodes.includes(entity.id));
   }
   parentRelations(): IdRelation[] {
     return [];
@@ -138,7 +133,10 @@ class MockGraph implements IdGraph {
 const mockId = {
   osmNode: MockNode,
   osmWay: MockWay,
-  actionAddEntity: (entity: IdEntity): IdAction => (graph: IdGraph) => graph.replace(entity),
+  actionAddEntity:
+    (entity: IdEntity): IdAction =>
+    (graph: IdGraph) =>
+      graph.replace(entity),
 };
 
 function applyActions(graph: IdGraph, actions: IdAction[]): IdGraph {
@@ -163,8 +161,7 @@ function createMockProjection(): IdProjection {
     const m = projectMercator(loc);
     return [(m[0] - o[0]) * scale, -(m[1] - o[1]) * scale];
   }) as IdProjection;
-  fn.invert = (px: Vec2): Vec2 =>
-    unprojectMercator([o[0] + px[0] / scale, o[1] - px[1] / scale]);
+  fn.invert = (px: Vec2): Vec2 => unprojectMercator([o[0] + px[0] / scale, o[1] - px[1] / scale]);
   fn.scale = () => 1;
   fn.translate = () => [0, 0];
   return fn;
@@ -205,9 +202,7 @@ describe('parallel input: extraction, chaining, hit-testing & descriptions', () 
     const w2 = new MockWay({ id: 'w2', nodes: ['n3', 'n4'], tags: { highway: 'primary' } });
 
     const graph = new MockGraph([n1, n2, n3, n4, w1, w2]);
-    expect(
-      chainParallelWays([extractParallelWay(w1, graph)!, extractParallelWay(w2, graph)!]),
-    ).toBeNull();
+    expect(chainParallelWays([extractParallelWay(w1, graph)!, extractParallelWay(w2, graph)!])).toBeNull();
   });
 
   test('findWaysAtScreenPoint prefers linear road over an overlapping landuse area border', () => {

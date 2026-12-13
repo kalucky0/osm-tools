@@ -112,11 +112,7 @@ export class FillOverlay {
     this.render(null, defaultShare, defaultShare);
   }
 
-  render(
-    region: EnclosedRegion | null,
-    effectiveShare: boolean,
-    defaultShare: boolean,
-  ): void {
+  render(region: EnclosedRegion | null, effectiveShare: boolean, defaultShare: boolean): void {
     this.lastRegion = region;
     this.lastEffectiveShare = effectiveShare;
     this.lastDefaultShare = defaultShare;
@@ -173,10 +169,7 @@ export class FillOverlay {
           circle.setAttribute('cx', px.toFixed(1));
           circle.setAttribute('cy', py.toFixed(1));
           circle.setAttribute('r', isShared ? '3.5' : '3');
-          circle.setAttribute(
-            'class',
-            isShared ? 'osm-tools-fill-vertex shared' : 'osm-tools-fill-vertex new',
-          );
+          circle.setAttribute('class', isShared ? 'osm-tools-fill-vertex shared' : 'osm-tools-fill-vertex new');
           frag.appendChild(circle);
         }
       }

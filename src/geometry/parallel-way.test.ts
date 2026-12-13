@@ -33,10 +33,7 @@ const ORIGIN_SYDNEY: Vec2 = [151.2093, -33.8688];
 
 describe('offsetWay', () => {
   test('offsets a straight 2-node road left and right by exact ground meters', () => {
-    const road: Vec2[] = [
-      localMetersToLonLat(ORIGIN_EQUATOR, 0, 0),
-      localMetersToLonLat(ORIGIN_EQUATOR, 100, 0),
-    ];
+    const road: Vec2[] = [localMetersToLonLat(ORIGIN_EQUATOR, 0, 0), localMetersToLonLat(ORIGIN_EQUATOR, 100, 0)];
 
     const leftRes = offsetWay(road, { distanceMeters: 4, isClosed: false });
     expect(leftRes.status).toBe('ok');
@@ -184,14 +181,8 @@ describe('offsetWay', () => {
     expect(expanded.coords.length).toBe(4);
     expect(signedArea(expanded.mercatorCoords)).toBeGreaterThan(0);
     const expPts = expanded.coords.map((c) => lonLatToLocalMeters(ORIGIN_EQUATOR, c));
-    expect(Math.max(...expPts.map((p) => p[0])) - Math.min(...expPts.map((p) => p[0]))).toBeCloseTo(
-      26,
-      1,
-    );
-    expect(Math.max(...expPts.map((p) => p[1])) - Math.min(...expPts.map((p) => p[1]))).toBeCloseTo(
-      46,
-      1,
-    );
+    expect(Math.max(...expPts.map((p) => p[0])) - Math.min(...expPts.map((p) => p[0]))).toBeCloseTo(26, 1);
+    expect(Math.max(...expPts.map((p) => p[1])) - Math.min(...expPts.map((p) => p[1]))).toBeCloseTo(46, 1);
 
     // Inward (left of CCW -> positive distance) by 4m => 12m x 32m
     const shrunk = offsetWay(rect, { distanceMeters: 4, isClosed: true });
@@ -199,14 +190,8 @@ describe('offsetWay', () => {
     expect(shrunk.side).toBe('inward');
     expect(shrunk.coords.length).toBe(4);
     const shrPts = shrunk.coords.map((c) => lonLatToLocalMeters(ORIGIN_EQUATOR, c));
-    expect(Math.max(...shrPts.map((p) => p[0])) - Math.min(...shrPts.map((p) => p[0]))).toBeCloseTo(
-      12,
-      1,
-    );
-    expect(Math.max(...shrPts.map((p) => p[1])) - Math.min(...shrPts.map((p) => p[1]))).toBeCloseTo(
-      32,
-      1,
-    );
+    expect(Math.max(...shrPts.map((p) => p[0])) - Math.min(...shrPts.map((p) => p[0]))).toBeCloseTo(12, 1);
+    expect(Math.max(...shrPts.map((p) => p[1])) - Math.min(...shrPts.map((p) => p[1]))).toBeCloseTo(32, 1);
 
     // Inward by 11m (> half of 20m width) => collapsed!
     const collapsed = offsetWay(rect, { distanceMeters: 11, isClosed: true });
@@ -251,10 +236,7 @@ describe('offsetWay', () => {
   });
 
   test('returns zero status for near-zero distance', () => {
-    const road: Vec2[] = [
-      localMetersToLonLat(ORIGIN_EQUATOR, 0, 0),
-      localMetersToLonLat(ORIGIN_EQUATOR, 50, 0),
-    ];
+    const road: Vec2[] = [localMetersToLonLat(ORIGIN_EQUATOR, 0, 0), localMetersToLonLat(ORIGIN_EQUATOR, 50, 0)];
     const res = offsetWay(road, { distanceMeters: 0, isClosed: false });
     expect(res.status).toBe('zero');
   });

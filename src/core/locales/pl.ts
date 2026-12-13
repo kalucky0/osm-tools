@@ -46,8 +46,7 @@ export const pl: Messages = {
   'fill.hint.share': 'Przytrzymaj Alt, aby współdzielić · Esc, aby wyjść',
 
   'slice.label': 'Przetnij',
-  'slice.description':
-    'Narysuj linię przez obszar lub multipoligon, aby podzielić go na sąsiadujące obszary',
+  'slice.description': 'Narysuj linię przez obszar lub multipoligon, aby podzielić go na sąsiadujące obszary',
   'slice.notAcross': 'Poprowadź linię na wylot przez obszar, aby go podzielić',
   'slice.annotation': 'Przecięto obszar na {areas}',
   'slice.targetTitle': 'Kliknij, aby odblokować cel i przecinać dowolny widoczny obszar',
@@ -67,8 +66,7 @@ export const pl: Messages = {
   'slice.hint.drawing': 'Dwuklik lub Enter przecina · Backspace cofa · Esc anuluje',
 
   'subtract.label': 'Odejmij',
-  'subtract.description':
-    'Wytnij jeden obszar z drugiego lub przytnij nakładające się obszary bez luk i nakładek',
+  'subtract.description': 'Wytnij jeden obszar z drugiego lub przytnij nakładające się obszary bez luk i nakładek',
   'subtract.selectedNoOverlap': 'Zaznaczone obszary nie nakładają się',
   'subtract.engulfedFlash': 'Wycinany obszar zakrywa cały cel — naciśnij S, aby zamienić',
   'subtract.annotation': 'Odjęto obszar',
@@ -157,7 +155,8 @@ export const pl: Messages = {
   'parallel.round': 'Zaokrąglone',
   'parallel.miter': 'Ostre',
   'parallel.roundTitle': 'Zaokrąglone narożniki zewnętrzne. Kliknij (lub naciśnij R), aby uzyskać ostre narożniki.',
-  'parallel.miterTitle': 'Ostre narożniki (te same wierzchołki). Kliknij (lub naciśnij R), aby zaokrąglić narożniki zewnętrzne.',
+  'parallel.miterTitle':
+    'Ostre narożniki (te same wierzchołki). Kliknij (lub naciśnij R), aby zaokrąglić narożniki zewnętrzne.',
   'parallel.snapped': ' [przyciągnięte]',
   'parallel.status.dragReady': '{distance} {side}{snapped} — puść, aby utworzyć',
   'parallel.status.lockedReady': '{distance} {side}{snapped}',

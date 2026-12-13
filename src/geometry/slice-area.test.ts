@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import { projectMercator } from './mercator';
 import type { InputNode, InputWay } from './planar';
 import { signedArea } from './polygon';
-import { sliceArea, type SliceAreaInput, type SliceRingInput } from './slice-area';
+import { type SliceAreaInput, type SliceRingInput, sliceArea } from './slice-area';
 import type { Vec2 } from './vec';
 
 function makeClosedRing(wayId: string, coords: Vec2[], nodePrefix = 'n'): SliceRingInput {
@@ -340,10 +340,7 @@ describe('sliceArea', () => {
       [0.005, 0.002],
     ];
     const input: SliceAreaInput = {
-      outerRings: [
-        makeClosedRing('w_out1', outer1, 'a'),
-        makeClosedRing('w_out2', outer2, 'b'),
-      ],
+      outerRings: [makeClosedRing('w_out1', outer1, 'a'), makeClosedRing('w_out2', outer2, 'b')],
       innerRings: [],
     };
 
@@ -414,6 +411,8 @@ describe('sliceArea', () => {
 
     expect(result).not.toBeNull();
     expect(result!.pieces.length).toBe(2);
-    expect(Math.abs(result!.pieces[0]!.netArea - result!.pieces[1]!.netArea) / result!.pieces[0]!.netArea).toBeLessThan(1e-4);
+    expect(Math.abs(result!.pieces[0]!.netArea - result!.pieces[1]!.netArea) / result!.pieces[0]!.netArea).toBeLessThan(
+      1e-4,
+    );
   });
 });

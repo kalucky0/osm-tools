@@ -151,11 +151,7 @@ class MockGraph implements IdGraph {
   parentRelations(entity: IdEntity): IdRelation[] {
     const out: IdRelation[] = [];
     for (const e of Object.values(this.entities)) {
-      if (
-        e &&
-        e.type === 'relation' &&
-        e.members.some((m) => m.type === entity.type && m.id === entity.id)
-      ) {
+      if (e && e.type === 'relation' && e.members.some((m) => m.type === entity.type && m.id === entity.id)) {
         out.push(e);
       }
     }
@@ -239,14 +235,7 @@ describe('mergeAreaTags', () => {
       landuse: 'meadow',
       name: 'South Meadow',
     });
-    const g = new MockGraph([
-      ...forest.nodes,
-      forest.way,
-      ...pond.nodes,
-      pond.way,
-      ...meadow.nodes,
-      meadow.way,
-    ]);
+    const g = new MockGraph([...forest.nodes, forest.way, ...pond.nodes, pond.way, ...meadow.nodes, meadow.way]);
     const tF = extractSliceTarget(forest.way, g)!;
     const tP = extractSliceTarget(pond.way, g)!;
     const tM = extractSliceTarget(meadow.way, g)!;
@@ -801,13 +790,9 @@ describe('createMergeActions primary way placement', () => {
     const res = createMergeActions(mockId, g, tA, [tB], mergeAreas(tA, [tB]));
     const g2 = applyActions(g, res.actions);
 
-    expect((g2.entity('rExt') as IdRelation).members).toEqual([
-      { type: 'way', id: 'wA', role: 'inner' },
-    ]);
+    expect((g2.entity('rExt') as IdRelation).members).toEqual([{ type: 'way', id: 'wA', role: 'inner' }]);
     expect(g2.hasEntity('wB')).toBeUndefined();
-    expect(new Set((g2.entity('wA') as IdWay).nodes)).toEqual(
-      new Set(['wA_0', 'wA_1', 'wA_2', 'wA_3']),
-    );
+    expect(new Set((g2.entity('wA') as IdWay).nodes)).toEqual(new Set(['wA_0', 'wA_1', 'wA_2', 'wA_3']));
   });
 
   test('keeps the primary way on its own piece when a larger untouched outer exists', () => {
@@ -832,9 +817,7 @@ describe('createMergeActions primary way placement', () => {
     const g2 = applyActions(g, res.actions);
 
     expect((g2.entity('wO2') as IdWay).nodes).toEqual(o2.way.nodes);
-    expect(new Set((g2.entity('wA') as IdWay).nodes)).toEqual(
-      new Set(['wA_0', 'o1_1', 'o1_2', 'wA_3']),
-    );
+    expect(new Set((g2.entity('wA') as IdWay).nodes)).toEqual(new Set(['wA_0', 'o1_1', 'o1_2', 'wA_3']));
     const rel = g2.entity(res.resultEntityIds[0]!) as IdRelation;
     expect(rel.members.map((m) => m.id).sort()).toEqual(['wA', 'wO2']);
   });

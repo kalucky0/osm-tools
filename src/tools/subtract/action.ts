@@ -1,8 +1,4 @@
-import type {
-  SubtractBoundarySplit,
-  SubtractResult,
-  SubtractRing,
-} from '../../geometry/subtract-area';
+import type { SubtractBoundarySplit, SubtractResult, SubtractRing } from '../../geometry/subtract-area';
 import type {
   EntityId,
   IdAction,
@@ -47,10 +43,7 @@ function undirectedSegKey(a: NodeId, b: NodeId): string {
   return a < b ? `${a}:${b}` : `${b}:${a}`;
 }
 
-function applyBoundarySplitsToNodes(
-  nodes: readonly NodeId[],
-  splitMap: SplitSegmentMap,
-): NodeId[] | null {
+function applyBoundarySplitsToNodes(nodes: readonly NodeId[], splitMap: SplitSegmentMap): NodeId[] | null {
   if (nodes.length < 2 || splitMap.size === 0) return null;
 
   let changed = false;
@@ -61,8 +54,7 @@ function applyBoundarySplitsToNodes(
     const b = nodes[i + 1]!;
     const entry = splitMap.get(undirectedSegKey(a, b));
     if (entry && entry.nodeIds.length > 0) {
-      const toInsert =
-        a === entry.forwardNodeA ? entry.nodeIds : [...entry.nodeIds].reverse();
+      const toInsert = a === entry.forwardNodeA ? entry.nodeIds : [...entry.nodeIds].reverse();
       for (let k = 0; k < toInsert.length; k++) {
         const nid = toInsert[k]!;
         if (nid !== a && nid !== b && nid !== out[out.length - 1]) {
@@ -85,10 +77,7 @@ function updateWayAction(wayId: WayId, attrs: Partial<{ nodes: NodeId[]; tags: T
   };
 }
 
-function updateRelationAction(
-  relId: EntityId,
-  attrs: Partial<{ members: IdRelationMember[]; tags: Tags }>,
-): IdAction {
+function updateRelationAction(relId: EntityId, attrs: Partial<{ members: IdRelationMember[]; tags: Tags }>): IdAction {
   return (g) => {
     const cur = g.hasEntity(relId);
     if (!cur || cur.type !== 'relation') return g;
@@ -231,8 +220,7 @@ export function createSubtractActions(
 
   const pieces = subtractResult.pieces;
 
-  const isRingDetachedFromCutter = (ring: SubtractRing): boolean =>
-    !ring.vertices.some((v) => v.touchesCutter);
+  const isRingDetachedFromCutter = (ring: SubtractRing): boolean => !ring.vertices.some((v) => v.touchesCutter);
 
   const canKeepOriginalOuter = (pieceIdx: number): boolean => {
     const p = pieces[pieceIdx]!;
@@ -303,8 +291,7 @@ export function createSubtractActions(
     const parentOtherRels = parentRels.filter((rel) => !rel.isMultipolygon());
 
     const needsMultipolygon =
-      pieces.some((p) => p.holes.length > 0) ||
-      (shareVertices && pieces.some((p) => p.matchingCutterRing !== null));
+      pieces.some((p) => p.holes.length > 0) || (shareVertices && pieces.some((p) => p.matchingCutterRing !== null));
 
     // Pieces are sorted by area, so a donut cutter's island can come before the piece that
     // holds origWay's own boundary. origWay must stay on that piece, not on an island.
@@ -318,8 +305,7 @@ export function createSubtractActions(
 
     // Protect parent multipolygons if `origWay`'s outer geometry is changing
     if (!outerUnchanged && parentMultipolygons.length > 0) {
-      const perimeterNodes =
-        applyBoundarySplitsToNodes(origWay.nodes, splitMap) ?? [...origWay.nodes];
+      const perimeterNodes = applyBoundarySplitsToNodes(origWay.nodes, splitMap) ?? [...origWay.nodes];
       const perimeterWay = new iD.osmWay({ nodes: perimeterNodes, tags: {} });
       wayActions.push(iD.actionAddEntity(perimeterWay));
 
@@ -354,12 +340,7 @@ export function createSubtractActions(
       if (addedPieces.length > 0) {
         for (const rel of parentOtherRels) {
           relationActions.push(
-            updateParentRelationMembershipAction(
-              rel,
-              { type: 'way', id: origWay.id },
-              true,
-              addedPieces,
-            ),
+            updateParentRelationMembershipAction(rel, { type: 'way', id: origWay.id }, true, addedPieces),
           );
         }
       }
@@ -416,12 +397,9 @@ export function createSubtractActions(
 
       for (const rel of parentOtherRels) {
         relationActions.push(
-          updateParentRelationMembershipAction(
-            rel,
-            { type: 'way', id: origWay.id },
-            false,
-            [{ type: 'relation', id: newRel.id }],
-          ),
+          updateParentRelationMembershipAction(rel, { type: 'way', id: origWay.id }, false, [
+            { type: 'relation', id: newRel.id },
+          ]),
         );
       }
     }
@@ -437,9 +415,7 @@ export function createSubtractActions(
     const origRelParents = graph.parentRelations(origRel);
 
     const isOldStyleSingleOuter =
-      hasOnlyTypeTag(origRel.tags) &&
-      target.outerRings.length === 1 &&
-      target.outerRings[0]!.sourceWayIds.length === 1;
+      hasOnlyTypeTag(origRel.tags) && target.outerRings.length === 1 && target.outerRings[0]!.sourceWayIds.length === 1;
     // The area tags move onto the relation, so the old tagged outer way must lose them
     // even when it is not exclusive to origRel and so is neither reused nor deleted.
     const legacyOuterId = isOldStyleSingleOuter ? target.outerRings[0]!.sourceWayIds[0]! : null;
@@ -455,9 +431,7 @@ export function createSubtractActions(
 
     // Check if result simplifies cleanly to a single simple closed way
     const singleUntouchedOuter =
-      pieces.length === 1 && canKeepOriginalOuter(0)
-        ? target.outerRings[pieces[0]!.untouchedOuterIndex!]!
-        : null;
+      pieces.length === 1 && canKeepOriginalOuter(0) ? target.outerRings[pieces[0]!.untouchedOuterIndex!]! : null;
 
     const canSimplifyToSimpleWay =
       pieces.length === 1 &&
@@ -641,9 +615,7 @@ export function createSubtractActions(
       }
 
       updatedMembers.push(...nonWayMembers);
-      relationActions.push(
-        updateRelationAction(origRel.id, { members: updatedMembers, tags: relTags }),
-      );
+      relationActions.push(updateRelationAction(origRel.id, { members: updatedMembers, tags: relTags }));
 
       for (const wid of reusableWayPool) {
         cleanupActions.push(removeEntityAction(wid));

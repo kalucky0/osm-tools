@@ -1,9 +1,5 @@
 import { t } from '../../core/i18n';
-import type {
-  MergePiece,
-  MergeResult,
-  MergeRing,
-} from '../../geometry/merge-area';
+import type { MergePiece, MergeResult, MergeRing } from '../../geometry/merge-area';
 import type { Vec2 } from '../../geometry/vec';
 import type { IdContext } from '../../types/id';
 import { describeTarget, type SliceTarget } from '../slice/input';
@@ -281,9 +277,7 @@ export class MergeOverlay {
           path.setAttribute('fill-rule', 'evenodd');
           path.setAttribute(
             'class',
-            disconnectedSet.has(i)
-              ? 'osm-tools-merge-other-outline is-invalid'
-              : 'osm-tools-merge-other-outline',
+            disconnectedSet.has(i) ? 'osm-tools-merge-other-outline is-invalid' : 'osm-tools-merge-other-outline',
           );
           othersFrag.appendChild(path);
         }
@@ -357,25 +351,11 @@ export class MergeOverlay {
   }
 
   private renderHud(): void {
-    if (
-      !this.primaryBtn ||
-      !this.swapBtn ||
-      !this.applyBtn ||
-      !this.statusEl ||
-      !this.hintEl
-    ) {
+    if (!this.primaryBtn || !this.swapBtn || !this.applyBtn || !this.statusEl || !this.hintEl) {
       return;
     }
 
-    const {
-      primary,
-      hovered,
-      overlapCount,
-      overlapIndex,
-      queuedOthers,
-      previewOthers,
-      previewResult,
-    } = this.lastState;
+    const { primary, hovered, overlapCount, overlapIndex, queuedOthers, previewOthers, previewResult } = this.lastState;
 
     // 1. Locked Primary badge (keeps tags & ID)
     if (primary) {
@@ -406,16 +386,13 @@ export class MergeOverlay {
 
     // 4. Status text
     const cycleSuffix =
-      overlapCount > 1
-        ? ' ' + t('common.cycle', { index: overlapIndex + 1, count: overlapCount })
-        : '';
+      overlapCount > 1 ? ' ' + t('common.cycle', { index: overlapIndex + 1, count: overlapCount }) : '';
 
     this.statusEl.classList.remove('is-ready', 'is-warning');
 
     if (!primary) {
       if (hovered) {
-        this.statusEl.textContent =
-          t('merge.status.pickHovered', { name: describeTarget(hovered) }) + cycleSuffix;
+        this.statusEl.textContent = t('merge.status.pickHovered', { name: describeTarget(hovered) }) + cycleSuffix;
       } else {
         this.statusEl.textContent = t('merge.status.pick');
       }
@@ -430,8 +407,7 @@ export class MergeOverlay {
     if (previewResult?.status === 'ok') {
       this.statusEl.classList.add('is-ready');
       const createsMp =
-        primary.entityType === 'way' &&
-        (previewResult.pieces.length > 1 || previewResult.pieces[0]!.holes.length > 0);
+        primary.entityType === 'way' && (previewResult.pieces.length > 1 || previewResult.pieces[0]!.holes.length > 0);
       const simplifiesMp =
         primary.entityType === 'relation' &&
         previewResult.pieces.length === 1 &&
@@ -451,8 +427,7 @@ export class MergeOverlay {
       this.statusEl.classList.add('is-warning');
     } else if (hovered && hovered.entityId !== primary.entityId) {
       this.statusEl.textContent =
-        t('merge.status.notTouching', { name: describeTarget(hovered), primary: primaryName }) +
-        cycleSuffix;
+        t('merge.status.notTouching', { name: describeTarget(hovered), primary: primaryName }) + cycleSuffix;
     } else {
       this.statusEl.textContent = t('merge.status.pickOther', { primary: primaryName });
     }

@@ -1,29 +1,14 @@
 import {
   buildPlanarSubdivision,
   findSafeFaceInteriorPoint,
-  traceHalfEdgeBoundaryRings,
   type PlanarSubdivision,
   type SimpleRing,
+  traceHalfEdgeBoundaryRings,
 } from './dcel';
 import { projectMercator } from './mercator';
-import {
-  buildPlanarGraph,
-  SNAP_EPS,
-  type InputWay,
-  type PlanarVertex,
-} from './planar';
-import {
-  bboxContainsBBox,
-  computeBBox,
-  pointInRingStrict,
-  signedArea,
-  type BBox,
-} from './polygon';
-import {
-  pointInAreaMercator,
-  type SliceAreaInput,
-  type SliceRingInput,
-} from './slice-area';
+import { buildPlanarGraph, type InputWay, type PlanarVertex, SNAP_EPS } from './planar';
+import { type BBox, bboxContainsBBox, computeBBox, pointInRingStrict, signedArea } from './polygon';
+import { pointInAreaMercator, type SliceAreaInput, type SliceRingInput } from './slice-area';
 import type { Vec2 } from './vec';
 
 export interface MergeRingVertex {
@@ -109,12 +94,7 @@ export interface MergeResult {
 const MIN_AREA = 1e-4;
 
 function bboxesOverlap(a: BBox, b: BBox, eps = 0): boolean {
-  return !(
-    a[2] + eps < b[0] ||
-    b[2] + eps < a[0] ||
-    a[3] + eps < b[1] ||
-    b[3] + eps < a[1]
-  );
+  return !(a[2] + eps < b[0] || b[2] + eps < a[0] || a[3] + eps < b[1] || b[3] + eps < a[1]);
 }
 
 interface ProjectedArea {
@@ -199,8 +179,7 @@ function pickBestOsmNodeId(
     }
 
     // Prefer nodes matching both incident boundary edges, then primary's nodes, then partial match
-    const score =
-      (matchesIn && matchesOut ? 4 : matchesIn || matchesOut ? 2 : 0) + (onPrimary ? 1 : 0);
+    const score = (matchesIn && matchesOut ? 4 : matchesIn || matchesOut ? 2 : 0) + (onPrimary ? 1 : 0);
     if (score > bestScore) {
       bestScore = score;
       bestId = nid;
@@ -230,10 +209,7 @@ function isPointStrictlyOnSegment(p: Vec2, a: Vec2, b: Vec2, eps: number): boole
  * Marks seam-junction vertices that lie strictly collinear along a straight edge of the
  * merged ring (including runs of 2+ consecutive seam junctions on the same straight side).
  */
-function markCollinearSeamEndpoints(
-  vertices: MergeRingVertex[],
-  points: readonly Vec2[],
-): void {
+function markCollinearSeamEndpoints(vertices: MergeRingVertex[], points: readonly Vec2[]): void {
   const n = vertices.length;
   if (n <= 3) return;
 
@@ -431,10 +407,7 @@ function findMatchingOriginalRing(
   return null;
 }
 
-function findDirectHolesInSubdivision(
-  face: SimpleRing,
-  subdivision: PlanarSubdivision,
-): SimpleRing[] {
+function findDirectHolesInSubdivision(face: SimpleRing, subdivision: PlanarSubdivision): SimpleRing[] {
   const candidateHoles: SimpleRing[] = [];
 
   for (let i = 0; i < subdivision.negativeRings.length; i++) {
@@ -620,10 +593,7 @@ function disjointResult(disconnectedIndices: number[]): MergeResult {
  * or overlapping in interior area (directly or transitively through other merged areas).
  * Disjoint or corner-only-touching areas return `status: 'disjoint'`.
  */
-export function mergeAreas(
-  primary: SliceAreaInput,
-  others: readonly SliceAreaInput[],
-): MergeResult {
+export function mergeAreas(primary: SliceAreaInput, others: readonly SliceAreaInput[]): MergeResult {
   if (others.length === 0) {
     return disjointResult([]);
   }
@@ -849,12 +819,7 @@ export function mergeAreas(
 
   for (let o = 0; o < unionOuters.length; o++) {
     const outerSimple = unionOuters[o]!;
-    const resolvedOuter = resolveMergeRing(
-      outerSimple,
-      subdivision,
-      primaryWayIds,
-      seamJunctionVertexIds,
-    );
+    const resolvedOuter = resolveMergeRing(outerSimple, subdivision, primaryWayIds, seamJunctionVertexIds);
     const originalOuterMatch = findMatchingOriginalRing(
       outerSimple,
       resolvedOuter,
@@ -865,12 +830,7 @@ export function mergeAreas(
 
     const directHoles = holesByOuter[o]!;
     const holes: MergeHole[] = directHoles.map((holeSimple) => {
-      const resolvedHole = resolveMergeRing(
-        holeSimple,
-        subdivision,
-        primaryWayIds,
-        seamJunctionVertexIds,
-      );
+      const resolvedHole = resolveMergeRing(holeSimple, subdivision, primaryWayIds, seamJunctionVertexIds);
       const originalInnerMatch = findMatchingOriginalRing(
         holeSimple,
         resolvedHole,

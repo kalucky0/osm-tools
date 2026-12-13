@@ -60,12 +60,7 @@ function encodePng(width: number, height: number, rgba: Uint8Array): Uint8Array 
   zlibData.set(compressed, 2);
   new DataView(zlibData.buffer).setUint32(2 + compressed.length, adler, false);
 
-  const chunks = [
-    signature,
-    pngChunk('IHDR', ihdr),
-    pngChunk('IDAT', zlibData),
-    pngChunk('IEND', new Uint8Array(0)),
-  ];
+  const chunks = [signature, pngChunk('IHDR', ihdr), pngChunk('IDAT', zlibData), pngChunk('IEND', new Uint8Array(0))];
 
   const totalLen = chunks.reduce((sum, c) => sum + c.length, 0);
   const png = new Uint8Array(totalLen);
@@ -84,21 +79,14 @@ function pointInPoly(x: number, y: number, poly: Array<[number, number]>): boole
     const yi = poly[i]![1];
     const xj = poly[j]![0];
     const yj = poly[j]![1];
-    if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) {
+    if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) {
       inside = !inside;
     }
   }
   return inside;
 }
 
-function distToSegment(
-  px: number,
-  py: number,
-  ax: number,
-  ay: number,
-  bx: number,
-  by: number,
-): number {
+function distToSegment(px: number, py: number, ax: number, ay: number, bx: number, by: number): number {
   const dx = bx - ax;
   const dy = by - ay;
   const lenSq = dx * dx + dy * dy;
@@ -139,7 +127,7 @@ function renderIcon(size: number): Uint8Array {
           let r = 24 + (1 - v) * 14;
           let g = 96 + (1 - v) * 32;
           let b = 58 + (1 - v) * 18;
-          let a = 255;
+          const a = 255;
 
           // Enclosed green fill area
           if (pointInPoly(u, v, poly)) {

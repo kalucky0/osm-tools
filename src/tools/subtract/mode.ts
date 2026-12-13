@@ -1,16 +1,11 @@
 import { t } from '../../core/i18n';
 import type { ToolContext } from '../../core/registry';
 import { SNAP_EPS } from '../../geometry/planar';
-import { subtractArea, type SubtractResult } from '../../geometry/subtract-area';
+import { type SubtractResult, subtractArea } from '../../geometry/subtract-area';
 import type { Vec2 } from '../../geometry/vec';
 import type { EntityId, IdGraph, IdMode } from '../../types/id';
 import { extentContainsExtent, padExtentTuple } from '../fill/input';
-import {
-  extractSliceTarget,
-  extractVisibleSliceTargets,
-  findTargetsAtPoint,
-  type SliceTarget,
-} from '../slice/input';
+import { extractSliceTarget, extractVisibleSliceTargets, findTargetsAtPoint, type SliceTarget } from '../slice/input';
 import { createSubtractActions } from './action';
 import { SubtractOverlay } from './overlay';
 
@@ -24,12 +19,7 @@ function bboxesOverlap(
   b: readonly [number, number, number, number],
   eps = 0,
 ): boolean {
-  return !(
-    a[2] + eps < b[0] ||
-    b[2] + eps < a[0] ||
-    a[3] + eps < b[1] ||
-    b[3] + eps < a[1]
-  );
+  return !(a[2] + eps < b[0] || b[2] + eps < a[0] || a[3] + eps < b[1] || b[3] + eps < a[1]);
 }
 
 export function createSubtractMode(toolCtx: ToolContext): IdMode {
@@ -92,12 +82,7 @@ export function createSubtractMode(toolCtx: ToolContext): IdMode {
     const graph = context.graph();
     const mapExtent = context.map().extent();
 
-    if (
-      cachedTargets &&
-      cachedGraph === graph &&
-      cachedExtent &&
-      extentContainsExtent(cachedExtent, mapExtent)
-    ) {
+    if (cachedTargets && cachedGraph === graph && cachedExtent && extentContainsExtent(cachedExtent, mapExtent)) {
       return cachedTargets;
     }
 
@@ -184,10 +169,7 @@ export function createSubtractMode(toolCtx: ToolContext): IdMode {
     };
   }
 
-  function evaluateSubtract(
-    target: SliceTarget,
-    cutters: readonly SliceTarget[],
-  ): SubtractResult | null {
+  function evaluateSubtract(target: SliceTarget, cutters: readonly SliceTarget[]): SubtractResult | null {
     if (cutters.length === 0) return null;
     const graph = context.graph();
     const key = `${target.entityId}|${cutters.map((c) => c.entityId).join(',')}`;
@@ -324,18 +306,12 @@ export function createSubtractMode(toolCtx: ToolContext): IdMode {
 
     const subRes = evaluateSubtract(target, cutters);
     if (!subRes || subRes.status === 'no-overlap') {
-      context
-        .ui()
-        .flash.iconName('#iD-icon-no')
-        .label(t('subtract.selectedNoOverlap'))();
+      context.ui().flash.iconName('#iD-icon-no').label(t('subtract.selectedNoOverlap'))();
       return;
     }
 
     if (subRes.status === 'engulfed') {
-      context
-        .ui()
-        .flash.iconName('#iD-icon-no')
-        .label(t('subtract.engulfedFlash'))();
+      context.ui().flash.iconName('#iD-icon-no').label(t('subtract.engulfedFlash'))();
       return;
     }
 
@@ -431,10 +407,7 @@ export function createSubtractMode(toolCtx: ToolContext): IdMode {
     // Step 1: Pick target area
     if (!s.target) {
       if (!s.hovered) {
-        context
-          .ui()
-          .flash.iconName('#iD-icon-no')
-          .label(t('subtract.pickTarget'))();
+        context.ui().flash.iconName('#iD-icon-no').label(t('subtract.pickTarget'))();
         return;
       }
       lockedTargetId = s.hovered.entityId;
@@ -455,10 +428,7 @@ export function createSubtractMode(toolCtx: ToolContext): IdMode {
         // Verify it actually overlaps target before queuing
         const check = subtractArea(s.target, [s.hovered]);
         if (check.status === 'no-overlap') {
-          context
-            .ui()
-            .flash.iconName('#iD-icon-no')
-            .label(t('subtract.noOverlap'))();
+          context.ui().flash.iconName('#iD-icon-no').label(t('subtract.noOverlap'))();
           return;
         }
         queuedCutterIds = [...queuedCutterIds, s.hovered.entityId];
@@ -481,10 +451,7 @@ export function createSubtractMode(toolCtx: ToolContext): IdMode {
     }
 
     if (!s.hovered) {
-      context
-        .ui()
-        .flash.iconName('#iD-icon-no')
-        .label(t('subtract.pickCutter'))();
+      context.ui().flash.iconName('#iD-icon-no').label(t('subtract.pickCutter'))();
       return;
     }
 
@@ -676,10 +643,7 @@ export function createSubtractMode(toolCtx: ToolContext): IdMode {
               .map((c) => c.entityId);
           }
         } else if (hadIncompleteMp) {
-          context
-            .ui()
-            .flash.iconName('#iD-icon-no')
-            .label(t('common.notLoaded'))();
+          context.ui().flash.iconName('#iD-icon-no').label(t('common.notLoaded'))();
         }
       }
 

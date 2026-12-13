@@ -52,11 +52,7 @@ export interface ParallelOverlayCallbacks {
   onApply(): void;
 }
 
-function coordsToOpenOrClosedSvgPath(
-  coords: readonly Vec2[],
-  isClosed: boolean,
-  context: IdContext,
-): string {
+function coordsToOpenOrClosedSvgPath(coords: readonly Vec2[], isClosed: boolean, context: IdContext): string {
   const n = coords.length;
   if (n < (isClosed ? 3 : 2)) return '';
   let d = '';
@@ -375,25 +371,15 @@ export class ParallelOverlay {
 
     // 1. Source way highlight (locked/dragging chain, or hovered candidate in idle)
     if (activeChain) {
-      const srcD = coordsToOpenOrClosedSvgPath(
-        activeChain.coords,
-        activeChain.isClosed,
-        this.context,
-      );
+      const srcD = coordsToOpenOrClosedSvgPath(activeChain.coords, activeChain.isClosed, this.context);
       this.sourceCasingPath.setAttribute('d', srcD);
       this.sourcePath.setAttribute('d', srcD);
       this.sourcePath.setAttribute(
         'class',
-        isCollapsed
-          ? 'osm-tools-parallel-source is-collapsed'
-          : 'osm-tools-parallel-source is-active',
+        isCollapsed ? 'osm-tools-parallel-source is-collapsed' : 'osm-tools-parallel-source is-active',
       );
     } else if (hoveredWay) {
-      const hovD = coordsToOpenOrClosedSvgPath(
-        hoveredWay.coords,
-        hoveredWay.isClosed,
-        this.context,
-      );
+      const hovD = coordsToOpenOrClosedSvgPath(hoveredWay.coords, hoveredWay.isClosed, this.context);
       this.sourceCasingPath.setAttribute('d', hovD);
       this.sourcePath.setAttribute('d', hovD);
       this.sourcePath.setAttribute('class', 'osm-tools-parallel-source is-hover');
@@ -404,11 +390,7 @@ export class ParallelOverlay {
 
     // 2. Shift-hover connectable extension way preview
     if (activeChain && hoveredWay && !activeChain.wayIds.includes(hoveredWay.wayId)) {
-      const extD = coordsToOpenOrClosedSvgPath(
-        hoveredWay.coords,
-        hoveredWay.isClosed,
-        this.context,
-      );
+      const extD = coordsToOpenOrClosedSvgPath(hoveredWay.coords, hoveredWay.isClosed, this.context);
       this.hoverExtendPath.setAttribute('d', extD);
     } else {
       this.hoverExtendPath.setAttribute('d', '');
@@ -417,11 +399,7 @@ export class ParallelOverlay {
     // 3. Parallel copy preview stroke + vertex dots
     const vertsFrag = document.createDocumentFragment();
     if (isOk && offsetResult) {
-      const offD = coordsToOpenOrClosedSvgPath(
-        offsetResult.coords,
-        offsetResult.isClosed,
-        this.context,
-      );
+      const offD = coordsToOpenOrClosedSvgPath(offsetResult.coords, offsetResult.isClosed, this.context);
       this.offsetCasingPath.setAttribute('d', offD);
       this.offsetPath.setAttribute('d', offD);
 
@@ -458,9 +436,7 @@ export class ParallelOverlay {
       stroke.setAttribute('d', lineD);
       stroke.setAttribute(
         'class',
-        snapped
-          ? 'osm-tools-parallel-ruler-stroke is-snapped'
-          : 'osm-tools-parallel-ruler-stroke',
+        snapped ? 'osm-tools-parallel-ruler-stroke is-snapped' : 'osm-tools-parallel-ruler-stroke',
       );
       rulerFrag.appendChild(stroke);
 
@@ -577,24 +553,19 @@ export class ParallelOverlay {
         ? t('parallel.newTags.alt')
         : t('parallel.newTags');
     this.tagsBtn.classList.toggle('is-blue', effectiveCopyTags);
-    this.tagsBtn.title = effectiveCopyTags
-      ? t('parallel.copyTagsTitle')
-      : t('parallel.newTagsTitle');
+    this.tagsBtn.title = effectiveCopyTags ? t('parallel.copyTagsTitle') : t('parallel.newTagsTitle');
 
     // 5. Corner join toggle pill
     this.joinBtn.textContent = joinStyle === 'round' ? t('parallel.round') : t('parallel.miter');
     this.joinBtn.classList.toggle('is-blue', joinStyle === 'round');
-    this.joinBtn.title =
-      joinStyle === 'round' ? t('parallel.roundTitle') : t('parallel.miterTitle');
+    this.joinBtn.title = joinStyle === 'round' ? t('parallel.roundTitle') : t('parallel.miterTitle');
 
     // 6. Apply button
     this.applyBtn.hidden = !isLocked || !isOk;
 
     // 7. Status & hint text
     const cycleSuffix =
-      overlapCount > 1
-        ? ' ' + t('common.cycle', { index: overlapIndex + 1, count: overlapCount })
-        : '';
+      overlapCount > 1 ? ' ' + t('common.cycle', { index: overlapIndex + 1, count: overlapCount }) : '';
 
     this.statusEl.classList.remove('is-ready', 'is-warning');
 

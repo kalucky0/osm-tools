@@ -149,11 +149,7 @@ class MockGraph implements IdGraph {
   parentRelations(entity: IdEntity): IdRelation[] {
     const out: IdRelation[] = [];
     for (const e of Object.values(this.entities)) {
-      if (
-        e &&
-        e.type === 'relation' &&
-        e.members.some((m) => m.type === entity.type && m.id === entity.id)
-      ) {
+      if (e && e.type === 'relation' && e.members.some((m) => m.type === entity.type && m.id === entity.id)) {
         out.push(e);
       }
     }
@@ -176,7 +172,10 @@ const mockId = {
   osmNode: MockNode,
   osmWay: MockWay,
   osmRelation: MockRelation,
-  actionAddEntity: (entity: IdEntity): IdAction => (g) => g.replace(entity),
+  actionAddEntity:
+    (entity: IdEntity): IdAction =>
+    (g) =>
+      g.replace(entity),
 };
 
 function applyActions(graph: IdGraph, actions: IdAction[]): IdGraph {

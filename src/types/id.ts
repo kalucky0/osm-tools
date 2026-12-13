@@ -195,11 +195,7 @@ export interface IdNamespace {
   coreContext(): IdContext;
   osmNode: new (props?: { id?: NodeId; loc?: Vec2; tags?: Tags }) => IdNode;
   osmWay: new (props?: { id?: WayId; nodes?: NodeId[]; tags?: Tags }) => IdWay;
-  osmRelation: new (props?: {
-    id?: RelationId;
-    members?: IdRelationMember[];
-    tags?: Tags;
-  }) => IdRelation;
+  osmRelation: new (props?: { id?: RelationId; members?: IdRelationMember[]; tags?: Tags }) => IdRelation;
   actionAddEntity(entity: IdEntity): IdAction;
   actionAddVertex(wayId: WayId, nodeId: NodeId, index?: number): IdAction;
   modeBrowse(context: IdContext): IdMode;

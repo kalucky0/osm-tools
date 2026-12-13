@@ -3,12 +3,12 @@ import type { ToolContext } from '../../core/registry';
 import {
   computeRulerGuide,
   formatMeters,
-  offsetWay,
-  projectPointOntoPolyline,
-  snapDistanceMeters,
   type JoinStyle,
   type OffsetWayResult,
+  offsetWay,
+  projectPointOntoPolyline,
   type RulerGuide,
+  snapDistanceMeters,
 } from '../../geometry/parallel-way';
 import type { Vec2 } from '../../geometry/vec';
 import type { EntityId, IdGraph, IdMode, WayId } from '../../types/id';
@@ -158,12 +158,7 @@ export function createParallelMode(toolCtx: ToolContext): IdMode {
     const graph = context.graph();
     const mapExtent = context.map().extent();
 
-    if (
-      cachedWays &&
-      cachedGraph === graph &&
-      cachedExtent &&
-      extentContainsExtent(cachedExtent, mapExtent)
-    ) {
+    if (cachedWays && cachedGraph === graph && cachedExtent && extentContainsExtent(cachedExtent, mapExtent)) {
       return cachedWays;
     }
 
@@ -173,9 +168,7 @@ export function createParallelMode(toolCtx: ToolContext): IdMode {
     const visibleEntities = context.features().filter(rawEntities, graph);
     const features = context.features();
 
-    cachedWays = extractVisibleParallelWays(visibleEntities, graph, (ent, g, geom) =>
-      features.isHidden(ent, g, geom),
-    );
+    cachedWays = extractVisibleParallelWays(visibleEntities, graph, (ent, g, geom) => features.isHidden(ent, g, geom));
     cachedGraph = graph;
     cachedExtent = paddedTuple;
     return cachedWays;
@@ -306,9 +299,7 @@ export function createParallelMode(toolCtx: ToolContext): IdMode {
   function buildActiveState() {
     const candidates = getVisibleWays();
     const isDragging = pendingDrag !== null && pendingDrag.active;
-    const activeChain = isDragging
-      ? resolveChainFromIds(pendingDrag!.wayIds)
-      : getLockedChain();
+    const activeChain = isDragging ? resolveChainFromIds(pendingDrag!.wayIds) : getLockedChain();
     const isLocked = !isDragging && activeChain !== null;
 
     let hoveredWay: ParallelWayCandidate | null = null;
@@ -459,10 +450,7 @@ export function createParallelMode(toolCtx: ToolContext): IdMode {
 
     if (typedDistanceMeters === null) {
       const evaluated = computeOffsetForChain(chain, rawMousePx, false);
-      if (
-        evaluated.offsetResult &&
-        Math.abs(evaluated.offsetResult.distanceMeters) >= MIN_COMMIT_METERS
-      ) {
+      if (evaluated.offsetResult && Math.abs(evaluated.offsetResult.distanceMeters) >= MIN_COMMIT_METERS) {
         typedDistanceMeters = Math.abs(evaluated.offsetResult.distanceMeters);
         preferredSideSign = evaluated.offsetResult.distanceMeters >= 0 ? -1 : 1;
       } else {
@@ -478,10 +466,7 @@ export function createParallelMode(toolCtx: ToolContext): IdMode {
     if (!context.editable()) return false;
 
     if (offsetResult.status === 'collapsed') {
-      context
-        .ui()
-        .flash.iconName('#iD-icon-no')
-        .label(t('parallel.collapsed'))();
+      context.ui().flash.iconName('#iD-icon-no').label(t('parallel.collapsed'))();
       return false;
     }
 
@@ -517,10 +502,7 @@ export function createParallelMode(toolCtx: ToolContext): IdMode {
   function commitLocked(): void {
     const s = buildActiveState();
     if (!s.activeChain || !s.offsetResult) {
-      context
-        .ui()
-        .flash.iconName('#iD-icon-no')
-        .label(t('parallel.needDistance'))();
+      context.ui().flash.iconName('#iD-icon-no').label(t('parallel.needDistance'))();
       return;
     }
     commitParallel(s.activeChain, s.offsetResult);
@@ -681,10 +663,7 @@ export function createParallelMode(toolCtx: ToolContext): IdMode {
           if (offsetResult && offsetResult.status === 'ok') {
             if (commitParallel(chain, offsetResult)) return;
           } else if (offsetResult && offsetResult.status === 'collapsed') {
-            context
-              .ui()
-              .flash.iconName('#iD-icon-no')
-              .label(t('parallel.collapsed'))();
+            context.ui().flash.iconName('#iD-icon-no').label(t('parallel.collapsed'))();
             lockedWayIds = [...drag.wayIds];
           }
         }
@@ -752,20 +731,14 @@ export function createParallelMode(toolCtx: ToolContext): IdMode {
         return;
       }
 
-      context
-        .ui()
-        .flash.iconName('#iD-icon-no')
-        .label(t('parallel.notConnected'))();
+      context.ui().flash.iconName('#iD-icon-no').label(t('parallel.notConnected'))();
       return;
     }
 
     // Normal click in locked mode: commit at the live preview offset!
     const { offsetResult } = computeOffsetForChain(lockedChain, rawMousePx, true);
     if (!offsetResult || offsetResult.status === 'zero') {
-      context
-        .ui()
-        .flash.iconName('#iD-icon-no')
-        .label(t('parallel.moveAway'))();
+      context.ui().flash.iconName('#iD-icon-no').label(t('parallel.moveAway'))();
       return;
     }
     commitParallel(lockedChain, offsetResult);
@@ -805,10 +778,7 @@ export function createParallelMode(toolCtx: ToolContext): IdMode {
     }
 
     const target = event.target;
-    if (
-      target instanceof HTMLElement &&
-      (target.isContentEditable || target.matches('input, textarea, select'))
-    ) {
+    if (target instanceof HTMLElement && (target.isContentEditable || target.matches('input, textarea, select'))) {
       return;
     }
 

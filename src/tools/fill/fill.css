@@ -11,7 +11,7 @@
 }
 
 .osm-tools-fill-preview .osm-tools-fill-path {
-  fill: rgba(45, 164, 78, 0.30);
+  fill: rgba(45, 164, 78, 0.3);
   stroke: #2da44e;
   stroke-width: 2.5px;
   stroke-linejoin: round;

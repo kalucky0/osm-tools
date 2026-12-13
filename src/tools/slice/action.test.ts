@@ -14,12 +14,7 @@ import type {
   Tags,
 } from '../../types/id';
 import { createSliceActions } from './action';
-import {
-  assembleMultipolygonRings,
-  describeTarget,
-  extractSliceTarget,
-  extractVisibleSliceTargets,
-} from './input';
+import { assembleMultipolygonRings, describeTarget, extractSliceTarget, extractVisibleSliceTargets } from './input';
 
 let idSeq = 1;
 
@@ -151,11 +146,7 @@ class MockGraph implements IdGraph {
   parentRelations(entity: IdEntity) {
     const out: IdRelation[] = [];
     for (const e of Object.values(this.entities)) {
-      if (
-        e &&
-        e.type === 'relation' &&
-        e.members.some((m) => m.id === entity.id && m.type === entity.type)
-      ) {
+      if (e && e.type === 'relation' && e.members.some((m) => m.id === entity.id && m.type === entity.type)) {
         out.push(e);
       }
     }
@@ -735,12 +726,8 @@ describe('createSliceActions', () => {
       g = g.replace(new MockNode({ id, loc }));
     }
     // Top border is a tagged highway=track; remaining 3 sides are an untagged open way
-    g = g.replace(
-      new MockWay({ id: 'w_road', nodes: ['n4', 'n3'], tags: { highway: 'track' } }),
-    );
-    g = g.replace(
-      new MockWay({ id: 'w_border', nodes: ['n3', 'n2', 'n1', 'n4'], tags: {} }),
-    );
+    g = g.replace(new MockWay({ id: 'w_road', nodes: ['n4', 'n3'], tags: { highway: 'track' } }));
+    g = g.replace(new MockWay({ id: 'w_border', nodes: ['n3', 'n2', 'n1', 'n4'], tags: {} }));
     g = g.replace(
       new MockRelation({
         id: 'r_wood',

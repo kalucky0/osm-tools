@@ -45,7 +45,7 @@
 
 /* Unified merged area preview */
 .osm-tools-merge-preview .osm-tools-merge-result {
-  fill: rgba(45, 164, 78, 0.30);
+  fill: rgba(45, 164, 78, 0.3);
   stroke: #2da44e;
   stroke-width: 2.6px;
   stroke-linejoin: round;

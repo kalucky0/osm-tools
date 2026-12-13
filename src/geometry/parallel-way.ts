@@ -424,11 +424,7 @@ function loopViolatesOffsetDistance(
   return false;
 }
 
-function pruneOpenSelfIntersections(
-  pts: Vec2[],
-  srcPts: readonly Vec2[],
-  absDMerc: number,
-): Vec2[] {
+function pruneOpenSelfIntersections(pts: Vec2[], srcPts: readonly Vec2[], absDMerc: number): Vec2[] {
   let curr = pts;
   const maxPasses = Math.min(64, curr.length * 2);
 
@@ -551,11 +547,7 @@ function dedupeMercator(pts: readonly Vec2[], isClosed: boolean): Vec2[] {
   return out;
 }
 
-function resolveSide(
-  distanceMeters: number,
-  isClosed: boolean,
-  origArea: number,
-): OffsetSide {
+function resolveSide(distanceMeters: number, isClosed: boolean, origArea: number): OffsetSide {
   if (!isClosed) {
     return distanceMeters >= 0 ? 'left' : 'right';
   }
@@ -574,10 +566,7 @@ function resolveSide(
  * - Iterative inner-segment collapse elimination (prevents bowties on tight bends & shrunk rings)
  * - Self-intersection loop pruning via the medial-axis offset-distance invariant
  */
-export function offsetWay(
-  coordsLonLat: readonly Vec2[],
-  options: OffsetWayOptions,
-): OffsetWayResult {
+export function offsetWay(coordsLonLat: readonly Vec2[], options: OffsetWayOptions): OffsetWayResult {
   const {
     distanceMeters,
     isClosed,
@@ -618,7 +607,7 @@ export function offsetWay(
   const dMerc = distanceMeters / latScale;
   const absDMerc = Math.abs(dMerc);
 
-  let segs = buildOffsetSegments(srcPts, isClosed, dMerc);
+  const segs = buildOffsetSegments(srcPts, isClosed, dMerc);
   if (segs.length < (isClosed ? 3 : 1)) {
     return {
       status: 'invalid',
@@ -652,8 +641,7 @@ export function offsetWay(
         const j = computeJoin(prev, seg, dMerc);
         if (
           j.kind === 'collinear' ||
-          (j.kind === 'miter' &&
-            (!j.isOuter || (joinStyle === 'miter' && j.miterRatio <= miterLimit)))
+          (j.kind === 'miter' && (!j.isOuter || (joinStyle === 'miter' && j.miterRatio <= miterLimit)))
         ) {
           startPt = j.point;
         }
@@ -664,8 +652,7 @@ export function offsetWay(
         const j = computeJoin(seg, next, dMerc);
         if (
           j.kind === 'collinear' ||
-          (j.kind === 'miter' &&
-            (!j.isOuter || (joinStyle === 'miter' && j.miterRatio <= miterLimit)))
+          (j.kind === 'miter' && (!j.isOuter || (joinStyle === 'miter' && j.miterRatio <= miterLimit)))
         ) {
           endPt = j.point;
         }
@@ -783,16 +770,9 @@ export function offsetWay(
  * Computes a clean perpendicular ruler line connecting `anchorMercator` on the source way
  * to the closest point on the offset way.
  */
-export function computeRulerGuide(
-  anchorMercator: Vec2,
-  offsetResult: OffsetWayResult,
-): RulerGuide | null {
+export function computeRulerGuide(anchorMercator: Vec2, offsetResult: OffsetWayResult): RulerGuide | null {
   if (offsetResult.status !== 'ok' || offsetResult.mercatorCoords.length < 2) return null;
-  const target = closestPointOnPolylineMercator(
-    anchorMercator,
-    offsetResult.mercatorCoords,
-    offsetResult.isClosed,
-  );
+  const target = closestPointOnPolylineMercator(anchorMercator, offsetResult.mercatorCoords, offsetResult.isClosed);
   return {
     fromLonLat: unprojectMercator(anchorMercator),
     toLonLat: unprojectMercator(target.point),

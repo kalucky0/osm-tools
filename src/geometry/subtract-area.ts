@@ -1,28 +1,8 @@
-import {
-  buildPlanarSubdivision,
-  findSafeFaceInteriorPoint,
-  type PlanarSubdivision,
-  type SimpleRing,
-} from './dcel';
+import { buildPlanarSubdivision, findSafeFaceInteriorPoint, type PlanarSubdivision, type SimpleRing } from './dcel';
 import { projectMercator } from './mercator';
-import {
-  buildPlanarGraph,
-  SNAP_EPS,
-  type InputWay,
-  type PlanarVertex,
-} from './planar';
-import {
-  bboxContainsBBox,
-  computeBBox,
-  pointInRingStrict,
-  signedArea,
-  type BBox,
-} from './polygon';
-import {
-  pointInAreaMercator,
-  type SliceAreaInput,
-  type SliceRingInput,
-} from './slice-area';
+import { buildPlanarGraph, type InputWay, type PlanarVertex, SNAP_EPS } from './planar';
+import { type BBox, bboxContainsBBox, computeBBox, pointInRingStrict, signedArea } from './polygon';
+import { pointInAreaMercator, type SliceAreaInput, type SliceRingInput } from './slice-area';
 import type { Vec2 } from './vec';
 
 export interface SubtractRingVertex {
@@ -117,12 +97,7 @@ export interface SubtractResult {
 const MIN_AREA = 1e-4;
 
 function bboxesOverlap(a: BBox, b: BBox, eps = 0): boolean {
-  return !(
-    a[2] + eps < b[0] ||
-    b[2] + eps < a[0] ||
-    a[3] + eps < b[1] ||
-    b[3] + eps < a[1]
-  );
+  return !(a[2] + eps < b[0] || b[2] + eps < a[0] || a[3] + eps < b[1] || b[3] + eps < a[1]);
 }
 
 interface ProjectedArea {
@@ -598,10 +573,7 @@ function emptyResult(
  * - Collinear shared edges, vertex-on-edge T-junctions, and pinch vertices
  * - Existing inner holes overlapped, expanded, or swallowed by cutters
  */
-export function subtractArea(
-  target: SliceAreaInput,
-  cutters: readonly SliceAreaInput[],
-): SubtractResult {
+export function subtractArea(target: SliceAreaInput, cutters: readonly SliceAreaInput[]): SubtractResult {
   const projTarget = projectArea(target, -1);
   if (!projTarget || cutters.length === 0) {
     return emptyResult('no-overlap');

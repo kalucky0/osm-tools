@@ -29,7 +29,5 @@ export function t(key: MessageKey, vars: Record<string, string | number> = {}): 
     const form = new Intl.PluralRules(language).select(Number(vars.count ?? 0));
     text = message[form] ?? message.other ?? '';
   }
-  return text.replace(/\{(\w+)\}/g, (match, name: string) =>
-    name in vars ? String(vars[name]) : match,
-  );
+  return text.replace(/\{(\w+)\}/g, (match, name: string) => (name in vars ? String(vars[name]) : match));
 }

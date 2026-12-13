@@ -27,8 +27,7 @@ export const en = {
   'fill.hint.share': 'Hold Alt to share · Esc to exit',
 
   'slice.label': 'Slice',
-  'slice.description':
-    'Draw a line across an area or multipolygon to split it cleanly into adjacent areas',
+  'slice.description': 'Draw a line across an area or multipolygon to split it cleanly into adjacent areas',
   'slice.notAcross': 'Draw a line completely across an area to split it',
   'slice.annotation': 'Slice area into {areas}',
   'slice.targetTitle': 'Click to unlock target and slice any visible area',
@@ -48,8 +47,7 @@ export const en = {
   'slice.hint.drawing': 'Double-click or Enter to slice · Backspace undo · Esc cancel',
 
   'subtract.label': 'Subtract',
-  'subtract.description':
-    'Carve one area out of another or clip overlapping areas cleanly without gaps or overlaps',
+  'subtract.description': 'Carve one area out of another or clip overlapping areas cleanly without gaps or overlaps',
   'subtract.selectedNoOverlap': 'Selected areas do not overlap',
   'subtract.engulfedFlash': 'Cutter covers target completely — press S to swap',
   'subtract.annotation': 'Subtract area',
@@ -81,8 +79,7 @@ export const en = {
   'subtract.hint.single': 'Shift+click multi-cut · S swap · Esc back',
 
   'merge.label': 'Merge',
-  'merge.description':
-    'Merge two or more adjacent or overlapping areas into a single area or multipolygon',
+  'merge.description': 'Merge two or more adjacent or overlapping areas into a single area or multipolygon',
   'merge.selectedNotTouching': 'Selected areas must share a border or overlap to merge',
   'merge.annotation': 'Merge areas',
   'merge.annotation.many': 'Merge {areas}',
@@ -131,8 +128,7 @@ export const en = {
   'parallel.copyTags.alt': 'Copy tags (Alt)',
   'parallel.newTags': 'New tags',
   'parallel.newTags.alt': 'New tags (Alt)',
-  'parallel.copyTagsTitle':
-    'Copying source way tags. Click (or press T) for empty tags; hold Alt to flip temporarily.',
+  'parallel.copyTagsTitle': 'Copying source way tags. Click (or press T) for empty tags; hold Alt to flip temporarily.',
   'parallel.newTagsTitle':
     'Leaving tags empty (opens preset picker). Click (or press T) to copy source tags; hold Alt to flip temporarily.',
   'parallel.round': 'Round',

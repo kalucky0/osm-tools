@@ -1,6 +1,6 @@
 import { t } from '../../core/i18n';
 import type { ToolContext } from '../../core/registry';
-import { FillIndex, type EnclosedRegion } from '../../geometry/enclosed-region';
+import { type EnclosedRegion, FillIndex } from '../../geometry/enclosed-region';
 import type { Vec2 } from '../../geometry/vec';
 import type { IdGraph, IdMode } from '../../types/id';
 import { createFillActions } from './action';
@@ -71,12 +71,7 @@ export function createFillMode(toolCtx: ToolContext): IdMode {
     const graph = context.graph();
     const mapExtent = context.map().extent();
 
-    if (
-      cachedIndex &&
-      cachedGraph === graph &&
-      cachedExtent &&
-      extentContainsExtent(cachedExtent, mapExtent)
-    ) {
+    if (cachedIndex && cachedGraph === graph && cachedExtent && extentContainsExtent(cachedExtent, mapExtent)) {
       return cachedIndex;
     }
 
@@ -170,10 +165,7 @@ export function createFillMode(toolCtx: ToolContext): IdMode {
     const region = index.findEnclosedRegion(lonLat);
 
     if (!region) {
-      context
-        .ui()
-        .flash.iconName('#iD-icon-no')
-        .label(t('fill.notEnclosed'))();
+      context.ui().flash.iconName('#iD-icon-no').label(t('fill.notEnclosed'))();
       return;
     }
 

@@ -1,17 +1,9 @@
 import { t } from '../../core/i18n';
 import { projectMercator } from '../../geometry/mercator';
 import { computeLatScale } from '../../geometry/parallel-way';
-import { computeBBox, type BBox } from '../../geometry/polygon';
+import { type BBox, computeBBox } from '../../geometry/polygon';
 import type { Vec2 } from '../../geometry/vec';
-import type {
-  IdEntity,
-  IdGraph,
-  IdProjection,
-  IdWay,
-  NodeId,
-  Tags,
-  WayId,
-} from '../../types/id';
+import type { IdEntity, IdGraph, IdProjection, IdWay, NodeId, Tags, WayId } from '../../types/id';
 
 export interface ParallelWayNode {
   readonly id: NodeId;
@@ -79,11 +71,7 @@ export function describeWay(tags: Tags, isClosed: boolean, isArea: boolean): str
   return isClosed ? t('parallel.closedWay') : t('parallel.way');
 }
 
-function computePolylineLengthMeters(
-  merc: readonly Vec2[],
-  isClosed: boolean,
-  latScale: number,
-): number {
+function computePolylineLengthMeters(merc: readonly Vec2[], isClosed: boolean, latScale: number): number {
   const segCount = isClosed ? merc.length : merc.length - 1;
   let total = 0;
   for (let i = 0; i < segCount; i++) {

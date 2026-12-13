@@ -1,15 +1,10 @@
 import { t } from '../../core/i18n';
 import type { ToolContext } from '../../core/registry';
-import { mergeAreas, type MergeResult } from '../../geometry/merge-area';
+import { type MergeResult, mergeAreas } from '../../geometry/merge-area';
 import type { Vec2 } from '../../geometry/vec';
 import type { EntityId, IdGraph, IdMode } from '../../types/id';
 import { extentContainsExtent, padExtentTuple } from '../fill/input';
-import {
-  extractSliceTarget,
-  extractVisibleSliceTargets,
-  findTargetsAtPoint,
-  type SliceTarget,
-} from '../slice/input';
+import { extractSliceTarget, extractVisibleSliceTargets, findTargetsAtPoint, type SliceTarget } from '../slice/input';
 import { createMergeActions } from './action';
 import { MergeOverlay } from './overlay';
 
@@ -71,12 +66,7 @@ export function createMergeMode(toolCtx: ToolContext): IdMode {
     const graph = context.graph();
     const mapExtent = context.map().extent();
 
-    if (
-      cachedTargets &&
-      cachedGraph === graph &&
-      cachedExtent &&
-      extentContainsExtent(cachedExtent, mapExtent)
-    ) {
+    if (cachedTargets && cachedGraph === graph && cachedExtent && extentContainsExtent(cachedExtent, mapExtent)) {
       return cachedTargets;
     }
 
@@ -163,10 +153,7 @@ export function createMergeMode(toolCtx: ToolContext): IdMode {
     };
   }
 
-  function evaluateMerge(
-    primary: SliceTarget,
-    others: readonly SliceTarget[],
-  ): MergeResult | null {
+  function evaluateMerge(primary: SliceTarget, others: readonly SliceTarget[]): MergeResult | null {
     if (others.length === 0) return null;
     const graph = context.graph();
     const key = `${primary.entityId}|${others.map((o) => o.entityId).join(',')}`;
@@ -295,10 +282,7 @@ export function createMergeMode(toolCtx: ToolContext): IdMode {
 
     const mergeRes = evaluateMerge(primary, others);
     if (!mergeRes || mergeRes.status !== 'ok') {
-      context
-        .ui()
-        .flash.iconName('#iD-icon-no')
-        .label(t('merge.selectedNotTouching'))();
+      context.ui().flash.iconName('#iD-icon-no').label(t('merge.selectedNotTouching'))();
       return;
     }
 
@@ -386,10 +370,7 @@ export function createMergeMode(toolCtx: ToolContext): IdMode {
     // Step 1: Pick primary area (keeps ID & tags)
     if (!s.primary) {
       if (!s.hovered) {
-        context
-          .ui()
-          .flash.iconName('#iD-icon-no')
-          .label(t('merge.pickPrimary'))();
+        context.ui().flash.iconName('#iD-icon-no').label(t('merge.pickPrimary'))();
         return;
       }
       lockedPrimaryId = s.hovered.entityId;
@@ -410,10 +391,7 @@ export function createMergeMode(toolCtx: ToolContext): IdMode {
         const candidateOthers = [...s.queuedOthers, s.hovered];
         const check = mergeAreas(s.primary, candidateOthers);
         if (check.status !== 'ok') {
-          context
-            .ui()
-            .flash.iconName('#iD-icon-no')
-            .label(t('merge.notTouching'))();
+          context.ui().flash.iconName('#iD-icon-no').label(t('merge.notTouching'))();
           return;
         }
         queuedOtherIds = [...queuedOtherIds, s.hovered.entityId];
@@ -433,10 +411,7 @@ export function createMergeMode(toolCtx: ToolContext): IdMode {
     }
 
     if (!s.hovered) {
-      context
-        .ui()
-        .flash.iconName('#iD-icon-no')
-        .label(t('merge.pickOther'))();
+      context.ui().flash.iconName('#iD-icon-no').label(t('merge.pickOther'))();
       return;
     }
 
@@ -483,9 +458,7 @@ export function createMergeMode(toolCtx: ToolContext): IdMode {
       const canSwap =
         s.primary !== null &&
         (s.queuedOthers.length === 1 ||
-          (s.queuedOthers.length === 0 &&
-            s.hovered !== null &&
-            s.hovered.entityId !== s.primary.entityId));
+          (s.queuedOthers.length === 0 && s.hovered !== null && s.hovered.entityId !== s.primary.entityId));
       if (canSwap) {
         event.preventDefault();
         event.stopPropagation();
@@ -608,10 +581,7 @@ export function createMergeMode(toolCtx: ToolContext): IdMode {
           lockedPrimaryId = extracted[0]!.entityId;
           queuedOtherIds = extracted.slice(1).map((t) => t.entityId);
         } else if (hadIncompleteMp) {
-          context
-            .ui()
-            .flash.iconName('#iD-icon-no')
-            .label(t('common.notLoaded'))();
+          context.ui().flash.iconName('#iD-icon-no').label(t('common.notLoaded'))();
         }
       }
 

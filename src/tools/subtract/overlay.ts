@@ -1,10 +1,5 @@
 import { t } from '../../core/i18n';
-import type {
-  CarvedFace,
-  SubtractPiece,
-  SubtractResult,
-  SubtractRing,
-} from '../../geometry/subtract-area';
+import type { CarvedFace, SubtractPiece, SubtractResult, SubtractRing } from '../../geometry/subtract-area';
 import type { Vec2 } from '../../geometry/vec';
 import type { IdContext } from '../../types/id';
 import { describeTarget, type SliceTarget } from '../slice/input';
@@ -294,8 +289,7 @@ export class SubtractOverlay {
 
     const { target, hovered, previewCutters, previewResult, shareVertices } = this.lastState;
     const hasActivePreview =
-      previewResult !== null &&
-      (previewResult.status === 'ok' || previewResult.status === 'engulfed');
+      previewResult !== null && (previewResult.status === 'ok' || previewResult.status === 'engulfed');
 
     // 1. Target outline (Step 1 hover, or Step 2 locked target when no active subtraction preview)
     if (!target && hovered) {
@@ -333,9 +327,7 @@ export class SubtractOverlay {
     const carvedFrag = document.createDocumentFragment();
     if (previewResult && previewResult.carvedFaces.length > 0) {
       const cls =
-        previewResult.status === 'engulfed'
-          ? 'osm-tools-subtract-carved is-engulfed'
-          : 'osm-tools-subtract-carved';
+        previewResult.status === 'engulfed' ? 'osm-tools-subtract-carved is-engulfed' : 'osm-tools-subtract-carved';
       for (let i = 0; i < previewResult.carvedFaces.length; i++) {
         const path = document.createElementNS(SVG_NS, 'path');
         path.setAttribute('d', carvedFaceToSvgPath(previewResult.carvedFaces[i]!, this.context));
@@ -349,9 +341,7 @@ export class SubtractOverlay {
     // 4. Kept remaining pieces (green for shared, amber for detached)
     const keptFrag = document.createDocumentFragment();
     if (previewResult && previewResult.status === 'ok') {
-      const cls = shareVertices
-        ? 'osm-tools-subtract-kept is-shared'
-        : 'osm-tools-subtract-kept is-detached';
+      const cls = shareVertices ? 'osm-tools-subtract-kept is-shared' : 'osm-tools-subtract-kept is-detached';
       for (let i = 0; i < previewResult.pieces.length; i++) {
         const path = document.createElementNS(SVG_NS, 'path');
         path.setAttribute('d', pieceToSvgPath(previewResult.pieces[i]!, this.context));
@@ -409,14 +399,7 @@ export class SubtractOverlay {
   }
 
   private renderHud(): void {
-    if (
-      !this.shareBtn ||
-      !this.targetBtn ||
-      !this.swapBtn ||
-      !this.applyBtn ||
-      !this.statusEl ||
-      !this.hintEl
-    ) {
+    if (!this.shareBtn || !this.targetBtn || !this.swapBtn || !this.applyBtn || !this.statusEl || !this.hintEl) {
       return;
     }
 
@@ -434,12 +417,8 @@ export class SubtractOverlay {
 
     // 1. Shared / Detached pill
     this.shareBtn.textContent = t(shareVertices ? 'subtract.shared' : 'subtract.detached');
-    this.shareBtn.className = shareVertices
-      ? 'osm-tools-hud-chip is-green'
-      : 'osm-tools-hud-chip is-amber';
-    this.shareBtn.title = t(
-      shareDefault ? 'subtract.shareTitle.shared' : 'subtract.shareTitle.detached',
-    );
+    this.shareBtn.className = shareVertices ? 'osm-tools-hud-chip is-green' : 'osm-tools-hud-chip is-amber';
+    this.shareBtn.title = t(shareDefault ? 'subtract.shareTitle.shared' : 'subtract.shareTitle.detached');
 
     // 2. Locked Target badge
     if (target) {
@@ -464,16 +443,13 @@ export class SubtractOverlay {
 
     // 5. Status text
     const cycleSuffix =
-      overlapCount > 1
-        ? ' ' + t('common.cycle', { index: overlapIndex + 1, count: overlapCount })
-        : '';
+      overlapCount > 1 ? ' ' + t('common.cycle', { index: overlapIndex + 1, count: overlapCount }) : '';
 
     this.statusEl.classList.remove('is-ready', 'is-warning');
 
     if (!target) {
       if (hovered) {
-        this.statusEl.textContent =
-          t('subtract.status.pickHovered', { name: describeTarget(hovered) }) + cycleSuffix;
+        this.statusEl.textContent = t('subtract.status.pickHovered', { name: describeTarget(hovered) }) + cycleSuffix;
       } else {
         this.statusEl.textContent = t('subtract.status.pick');
       }
@@ -505,8 +481,7 @@ export class SubtractOverlay {
       }
     } else if (hovered && hovered.entityId !== target.entityId) {
       this.statusEl.textContent =
-        t('subtract.status.noOverlap', { name: describeTarget(hovered), target: targetName }) +
-        cycleSuffix;
+        t('subtract.status.noOverlap', { name: describeTarget(hovered), target: targetName }) + cycleSuffix;
     } else {
       this.statusEl.textContent = t('subtract.status.pickCutter', { target: targetName });
     }

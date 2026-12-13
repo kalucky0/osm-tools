@@ -4,10 +4,7 @@ import type { IdEntity, IdExtent, IdGraph, IdWay } from '../../types/id';
 
 export function extentContainsExtent(outer: [Vec2, Vec2], inner: IdExtent): boolean {
   return (
-    inner[0][0] >= outer[0][0] &&
-    inner[0][1] >= outer[0][1] &&
-    inner[1][0] <= outer[1][0] &&
-    inner[1][1] <= outer[1][1]
+    inner[0][0] >= outer[0][0] && inner[0][1] >= outer[0][1] && inner[1][0] <= outer[1][0] && inner[1][1] <= outer[1][1]
   );
 }
 

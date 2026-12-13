@@ -2,7 +2,6 @@ import { describe, expect, test } from 'bun:test';
 import { findEnclosedRegion } from '../../geometry/enclosed-region';
 import type { InputWay } from '../../geometry/planar';
 import type { Vec2 } from '../../geometry/vec';
-import { createFillActions } from './action';
 import type {
   EntityId,
   IdAction,
@@ -15,6 +14,7 @@ import type {
   NodeId,
   Tags,
 } from '../../types/id';
+import { createFillActions } from './action';
 
 // Lightweight mock of iD entities & graph matching iD v2.42.3 semantics
 let idSeq = 1;
@@ -179,10 +179,38 @@ function buildGraphFromWays(ways: InputWay[]): IdGraph {
 describe('createFillActions', () => {
   test('creates a simple closed area way reusing existing vertices in shared mode', () => {
     const ways: InputWay[] = [
-      { id: 'r1', isClosed: false, nodes: [{ id: 'n1', loc: [0, 0] }, { id: 'n2', loc: [0.001, 0] }] },
-      { id: 'r2', isClosed: false, nodes: [{ id: 'n2', loc: [0.001, 0] }, { id: 'n3', loc: [0.001, 0.001] }] },
-      { id: 'r3', isClosed: false, nodes: [{ id: 'n3', loc: [0.001, 0.001] }, { id: 'n4', loc: [0, 0.001] }] },
-      { id: 'r4', isClosed: false, nodes: [{ id: 'n4', loc: [0, 0.001] }, { id: 'n1', loc: [0, 0] }] },
+      {
+        id: 'r1',
+        isClosed: false,
+        nodes: [
+          { id: 'n1', loc: [0, 0] },
+          { id: 'n2', loc: [0.001, 0] },
+        ],
+      },
+      {
+        id: 'r2',
+        isClosed: false,
+        nodes: [
+          { id: 'n2', loc: [0.001, 0] },
+          { id: 'n3', loc: [0.001, 0.001] },
+        ],
+      },
+      {
+        id: 'r3',
+        isClosed: false,
+        nodes: [
+          { id: 'n3', loc: [0.001, 0.001] },
+          { id: 'n4', loc: [0, 0.001] },
+        ],
+      },
+      {
+        id: 'r4',
+        isClosed: false,
+        nodes: [
+          { id: 'n4', loc: [0, 0.001] },
+          { id: 'n1', loc: [0, 0] },
+        ],
+      },
     ];
     const graph = buildGraphFromWays(ways);
     const region = findEnclosedRegion(ways, [0.0005, 0.0005])!;
@@ -202,10 +230,38 @@ describe('createFillActions', () => {
 
   test('creates fresh detached nodes when shareVertices is false', () => {
     const ways: InputWay[] = [
-      { id: 'r1', isClosed: false, nodes: [{ id: 'n1', loc: [0, 0] }, { id: 'n2', loc: [0.001, 0] }] },
-      { id: 'r2', isClosed: false, nodes: [{ id: 'n2', loc: [0.001, 0] }, { id: 'n3', loc: [0.001, 0.001] }] },
-      { id: 'r3', isClosed: false, nodes: [{ id: 'n3', loc: [0.001, 0.001] }, { id: 'n4', loc: [0, 0.001] }] },
-      { id: 'r4', isClosed: false, nodes: [{ id: 'n4', loc: [0, 0.001] }, { id: 'n1', loc: [0, 0] }] },
+      {
+        id: 'r1',
+        isClosed: false,
+        nodes: [
+          { id: 'n1', loc: [0, 0] },
+          { id: 'n2', loc: [0.001, 0] },
+        ],
+      },
+      {
+        id: 'r2',
+        isClosed: false,
+        nodes: [
+          { id: 'n2', loc: [0.001, 0] },
+          { id: 'n3', loc: [0.001, 0.001] },
+        ],
+      },
+      {
+        id: 'r3',
+        isClosed: false,
+        nodes: [
+          { id: 'n3', loc: [0.001, 0.001] },
+          { id: 'n4', loc: [0, 0.001] },
+        ],
+      },
+      {
+        id: 'r4',
+        isClosed: false,
+        nodes: [
+          { id: 'n4', loc: [0, 0.001] },
+          { id: 'n1', loc: [0, 0] },
+        ],
+      },
     ];
     const graph = buildGraphFromWays(ways);
     const region = findEnclosedRegion(ways, [0.0005, 0.0005])!;

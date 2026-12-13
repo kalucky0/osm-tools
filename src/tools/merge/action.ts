@@ -1,9 +1,4 @@
-import type {
-  MergeBoundarySplit,
-  MergeResult,
-  MergeRing,
-  OriginalRingMatch,
-} from '../../geometry/merge-area';
+import type { MergeBoundarySplit, MergeResult, MergeRing, OriginalRingMatch } from '../../geometry/merge-area';
 import type {
   EntityId,
   IdAction,
@@ -61,10 +56,7 @@ function undirectedSegKey(a: NodeId, b: NodeId): string {
   return a < b ? `${a}:${b}` : `${b}:${a}`;
 }
 
-function applyBoundarySplitsToNodes(
-  nodes: readonly NodeId[],
-  splitMap: SplitSegmentMap,
-): NodeId[] | null {
+function applyBoundarySplitsToNodes(nodes: readonly NodeId[], splitMap: SplitSegmentMap): NodeId[] | null {
   if (nodes.length < 2 || splitMap.size === 0) return null;
 
   let changed = false;
@@ -75,8 +67,7 @@ function applyBoundarySplitsToNodes(
     const b = nodes[i + 1]!;
     const entry = splitMap.get(undirectedSegKey(a, b));
     if (entry && entry.nodeIds.length > 0) {
-      const toInsert =
-        a === entry.forwardNodeA ? entry.nodeIds : [...entry.nodeIds].reverse();
+      const toInsert = a === entry.forwardNodeA ? entry.nodeIds : [...entry.nodeIds].reverse();
       for (let k = 0; k < toInsert.length; k++) {
         const nid = toInsert[k]!;
         if (nid !== a && nid !== b && nid !== out[out.length - 1]) {
@@ -116,10 +107,7 @@ function updateWayAction(wayId: WayId, attrs: Partial<{ nodes: NodeId[]; tags: T
   };
 }
 
-function updateRelationAction(
-  relId: EntityId,
-  attrs: Partial<{ members: IdRelationMember[]; tags: Tags }>,
-): IdAction {
+function updateRelationAction(relId: EntityId, attrs: Partial<{ members: IdRelationMember[]; tags: Tags }>): IdAction {
   return (g) => {
     const cur = g.hasEntity(relId);
     if (!cur || cur.type !== 'relation') return g;
@@ -346,8 +334,7 @@ export function createMergeActions(
     const touchingPrimaryIdx = pieces.findIndex((p) =>
       p.outer.vertices.some((v) => v.osmNodeId !== null && primaryNodeIds.has(v.osmNodeId)),
     );
-    primaryWayPieceIdx =
-      exactPrimaryIdx !== -1 ? exactPrimaryIdx : touchingPrimaryIdx !== -1 ? touchingPrimaryIdx : 0;
+    primaryWayPieceIdx = exactPrimaryIdx !== -1 ? exactPrimaryIdx : touchingPrimaryIdx !== -1 ? touchingPrimaryIdx : 0;
   }
 
   const keptWayIds = new Set<WayId>();
@@ -378,9 +365,7 @@ export function createMergeActions(
   const disposableWays: WayId[] = [];
   const otherProtectedWayIds = new Set<WayId>();
   const seenClassifiedWays = new Set<WayId>();
-  const absorbedOtherSimpleWayIds = new Set<WayId>(
-    others.filter((o) => o.entityType === 'way').map((o) => o.entityId),
-  );
+  const absorbedOtherSimpleWayIds = new Set<WayId>(others.filter((o) => o.entityType === 'way').map((o) => o.entityId));
 
   // 1. Primary ways
   const nodesRetainedByNewShell = new Set<NodeId>();
@@ -513,8 +498,7 @@ export function createMergeActions(
       keptIndices.push(i);
     }
 
-    const indicesToUse =
-      keptIndices.length >= 3 ? keptIndices : ring.vertices.map((_, i) => i);
+    const indicesToUse = keptIndices.length >= 3 ? keptIndices : ring.vertices.map((_, i) => i);
 
     const nodeIds: NodeId[] = [];
     for (let k = 0; k < indicesToUse.length; k++) {
@@ -601,8 +585,7 @@ export function createMergeActions(
 
     // Protect external parent multipolygons if `origWay`'s geometry is changing
     if (primaryNodesChange && extParentMPs.length > 0) {
-      const perimeterNodes =
-        applyBoundarySplitsToNodes(origWay.nodes, splitMap) ?? [...origWay.nodes];
+      const perimeterNodes = applyBoundarySplitsToNodes(origWay.nodes, splitMap) ?? [...origWay.nodes];
       const perimeterWay = new iD.osmWay({ nodes: perimeterNodes, tags: {} });
       wayActions.push(iD.actionAddEntity(perimeterWay));
 
@@ -771,9 +754,7 @@ export function createMergeActions(
       }
 
       updatedMembers.push(...primaryRelNonWayMembers);
-      relationActions.push(
-        updateRelationAction(origRel.id, { members: updatedMembers, tags: relTags }),
-      );
+      relationActions.push(updateRelationAction(origRel.id, { members: updatedMembers, tags: relTags }));
       finalEntityId = origRel.id;
       finalEntityType = 'relation';
     }
@@ -814,8 +795,7 @@ export function createMergeActions(
 
     for (let i = 0; i < rel.members.length; i++) {
       const m = rel.members[i]!;
-      const isMergedMember =
-        (m.type === 'way' || m.type === 'relation') && mergedEntityIds.has(m.id);
+      const isMergedMember = (m.type === 'way' || m.type === 'relation') && mergedEntityIds.has(m.id);
 
       if (!isMergedMember) {
         newMembers.push(m);

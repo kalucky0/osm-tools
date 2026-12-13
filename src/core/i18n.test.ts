@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from 'bun:test';
-import { setLanguage, t, type MessageKey } from './i18n';
+import { type MessageKey, setLanguage, t } from './i18n';
 import { en } from './locales/en';
 import { pl } from './locales/pl';
 

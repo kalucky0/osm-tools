@@ -2,18 +2,13 @@ import { t } from '../../core/i18n';
 import type { ToolContext } from '../../core/registry';
 import { projectMercator, unprojectMercator } from '../../geometry/mercator';
 import { SNAP_EPS } from '../../geometry/planar';
-import { computeBBox, type BBox } from '../../geometry/polygon';
-import { sliceArea, type SliceResult } from '../../geometry/slice-area';
+import { type BBox, computeBBox } from '../../geometry/polygon';
+import { type SliceResult, sliceArea } from '../../geometry/slice-area';
 import type { Vec2 } from '../../geometry/vec';
 import type { EntityId, IdGraph, IdMode } from '../../types/id';
 import { extentContainsExtent, padExtentTuple } from '../fill/input';
 import { createSliceActions } from './action';
-import {
-  extractSliceTarget,
-  extractVisibleSliceTargets,
-  findTargetAtPoint,
-  type SliceTarget,
-} from './input';
+import { extractSliceTarget, extractVisibleSliceTargets, findTargetAtPoint, type SliceTarget } from './input';
 import { SliceOverlay, type SnapInfo } from './overlay';
 
 export const SLICE_TOOL_ID = 'osm-tools-slice';
@@ -25,12 +20,7 @@ const DUPLICATE_PT_TOLERANCE_PX = 4;
 const EXTENT_PAD_RATIO = 0.5;
 
 function bboxesOverlap(a: BBox, b: BBox, eps = 0): boolean {
-  return !(
-    a[2] + eps < b[0] ||
-    b[2] + eps < a[0] ||
-    a[3] + eps < b[1] ||
-    b[3] + eps < a[1]
-  );
+  return !(a[2] + eps < b[0] || b[2] + eps < a[0] || a[3] + eps < b[1] || b[3] + eps < a[1]);
 }
 
 export function createSliceMode(toolCtx: ToolContext): IdMode {
@@ -81,12 +71,7 @@ export function createSliceMode(toolCtx: ToolContext): IdMode {
     const graph = context.graph();
     const mapExtent = context.map().extent();
 
-    if (
-      cachedTargets &&
-      cachedGraph === graph &&
-      cachedExtent &&
-      extentContainsExtent(cachedExtent, mapExtent)
-    ) {
+    if (cachedTargets && cachedGraph === graph && cachedExtent && extentContainsExtent(cachedExtent, mapExtent)) {
       return cachedTargets;
     }
 
@@ -135,11 +120,7 @@ export function createSliceMode(toolCtx: ToolContext): IdMode {
    * 4. Snap to boundary edge of candidate area targets (unless Alt held)
    * 5. Free cursor coordinate
    */
-  function computeSnap(
-    screenPx: Vec2,
-    lockedTarget: SliceTarget | null,
-    targets: readonly SliceTarget[],
-  ): SnapInfo {
+  function computeSnap(screenPx: Vec2, lockedTarget: SliceTarget | null, targets: readonly SliceTarget[]): SnapInfo {
     const rawLonLat = context.projection.invert(screenPx);
 
     // Priority 1: Click last placed point to finish cut
@@ -244,10 +225,7 @@ export function createSliceMode(toolCtx: ToolContext): IdMode {
           const lenSq = dx * dx + dy * dy;
           if (lenSq <= SNAP_EPS * SNAP_EPS) continue;
 
-          const param = Math.max(
-            0,
-            Math.min(1, ((rawXY[0] - a[0]) * dx + (rawXY[1] - a[1]) * dy) / lenSq),
-          );
+          const param = Math.max(0, Math.min(1, ((rawXY[0] - a[0]) * dx + (rawXY[1] - a[1]) * dy) / lenSq));
           const cx = a[0] + param * dx;
           const cy = a[1] + param * dy;
           const candLonLat = unprojectMercator([cx, cy]);
@@ -363,10 +341,7 @@ export function createSliceMode(toolCtx: ToolContext): IdMode {
     const { target, sliceResult } = evaluateCut(polyline, lockedTarget, targets);
 
     if (!target || !sliceResult) {
-      context
-        .ui()
-        .flash.iconName('#iD-icon-no')
-        .label(t('slice.notAcross'))();
+      context.ui().flash.iconName('#iD-icon-no').label(t('slice.notAcross'))();
       return;
     }
 
@@ -445,9 +420,7 @@ export function createSliceMode(toolCtx: ToolContext): IdMode {
     // Avoid adding a duplicate point right on top of the first/last point
     if (cutPoints.length >= 1) {
       const lastPx = context.projection(cutPoints[cutPoints.length - 1]!);
-      if (
-        Math.hypot(screenPx[0] - lastPx[0], screenPx[1] - lastPx[1]) <= DUPLICATE_PT_TOLERANCE_PX
-      ) {
+      if (Math.hypot(screenPx[0] - lastPx[0], screenPx[1] - lastPx[1]) <= DUPLICATE_PT_TOLERANCE_PX) {
         return;
       }
     }
@@ -471,10 +444,7 @@ export function createSliceMode(toolCtx: ToolContext): IdMode {
     }
 
     const target = event.target;
-    if (
-      target instanceof HTMLElement &&
-      (target.isContentEditable || target.matches('input, textarea, select'))
-    ) {
+    if (target instanceof HTMLElement && (target.isContentEditable || target.matches('input, textarea, select'))) {
       return;
     }
 
@@ -572,10 +542,7 @@ export function createSliceMode(toolCtx: ToolContext): IdMode {
           if (extracted) {
             lockedTargetId = selId;
           } else if (ent.type === 'relation' && ent.isMultipolygon()) {
-            context
-              .ui()
-              .flash.iconName('#iD-icon-no')
-              .label(t('common.notLoaded'))();
+            context.ui().flash.iconName('#iD-icon-no').label(t('common.notLoaded'))();
           }
         }
       }

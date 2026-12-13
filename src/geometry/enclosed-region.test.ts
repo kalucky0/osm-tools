@@ -3,14 +3,7 @@ import { findEnclosedRegion } from './enclosed-region';
 import type { InputWay } from './planar';
 
 let autoNode = 1;
-function makeClosedBox(
-  wayId: string,
-  x0: number,
-  y0: number,
-  x1: number,
-  y1: number,
-  prefix = wayId,
-): InputWay {
+function makeClosedBox(wayId: string, x0: number, y0: number, x1: number, y1: number, prefix = wayId): InputWay {
   const n1 = `${prefix}_1`;
   const n2 = `${prefix}_2`;
   const n3 = `${prefix}_3`;
@@ -42,28 +35,66 @@ function makeLine(wayId: string, pts: Array<[number, number]>, ids?: string[]): 
 describe('findEnclosedRegion', () => {
   test('fills a simple block enclosed by 4 connected roads', () => {
     const ways: InputWay[] = [
-      makeLine('r1', [[0, 0], [0.001, 0]], ['n1', 'n2']),
-      makeLine('r2', [[0.001, 0], [0.001, 0.001]], ['n2', 'n3']),
-      makeLine('r3', [[0.001, 0.001], [0, 0.001]], ['n3', 'n4']),
-      makeLine('r4', [[0, 0.001], [0, 0]], ['n4', 'n1']),
+      makeLine(
+        'r1',
+        [
+          [0, 0],
+          [0.001, 0],
+        ],
+        ['n1', 'n2'],
+      ),
+      makeLine(
+        'r2',
+        [
+          [0.001, 0],
+          [0.001, 0.001],
+        ],
+        ['n2', 'n3'],
+      ),
+      makeLine(
+        'r3',
+        [
+          [0.001, 0.001],
+          [0, 0.001],
+        ],
+        ['n3', 'n4'],
+      ),
+      makeLine(
+        'r4',
+        [
+          [0, 0.001],
+          [0, 0],
+        ],
+        ['n4', 'n1'],
+      ),
     ];
 
     const region = findEnclosedRegion(ways, [0.0005, 0.0005]);
     expect(region).not.toBeNull();
     expect(region!.outer.vertices.length).toBe(4);
     expect(region!.inners.length).toBe(0);
-    expect(new Set(region!.outer.vertices.map((v) => v.osmNodeId))).toEqual(
-      new Set(['n1', 'n2', 'n3', 'n4']),
-    );
+    expect(new Set(region!.outer.vertices.map((v) => v.osmNodeId))).toEqual(new Set(['n1', 'n2', 'n3', 'n4']));
   });
 
   test('fills a block enclosed by 4 crossing roads without shared nodes', () => {
     // 4 long roads forming a hashtag `#` with a central square [0.001..0.002] x [0.001..0.002]
     const ways: InputWay[] = [
-      makeLine('h1', [[0, 0.001], [0.003, 0.001]]),
-      makeLine('h2', [[0, 0.002], [0.003, 0.002]]),
-      makeLine('v1', [[0.001, 0], [0.001, 0.003]]),
-      makeLine('v2', [[0.002, 0], [0.002, 0.003]]),
+      makeLine('h1', [
+        [0, 0.001],
+        [0.003, 0.001],
+      ]),
+      makeLine('h2', [
+        [0, 0.002],
+        [0.003, 0.002],
+      ]),
+      makeLine('v1', [
+        [0.001, 0],
+        [0.001, 0.003],
+      ]),
+      makeLine('v2', [
+        [0.002, 0],
+        [0.002, 0.003],
+      ]),
     ];
 
     const region = findEnclosedRegion(ways, [0.0015, 0.0015]);
@@ -80,9 +111,30 @@ describe('findEnclosedRegion', () => {
 
   test('returns null when one side is open (not enclosed)', () => {
     const ways: InputWay[] = [
-      makeLine('r1', [[0, 0], [0.001, 0]], ['n1', 'n2']),
-      makeLine('r2', [[0.001, 0], [0.001, 0.001]], ['n2', 'n3']),
-      makeLine('r3', [[0.001, 0.001], [0, 0.001]], ['n3', 'n4']),
+      makeLine(
+        'r1',
+        [
+          [0, 0],
+          [0.001, 0],
+        ],
+        ['n1', 'n2'],
+      ),
+      makeLine(
+        'r2',
+        [
+          [0.001, 0],
+          [0.001, 0.001],
+        ],
+        ['n2', 'n3'],
+      ),
+      makeLine(
+        'r3',
+        [
+          [0.001, 0.001],
+          [0, 0.001],
+        ],
+        ['n3', 'n4'],
+      ),
       // West side missing!
     ];
 
@@ -108,7 +160,10 @@ describe('findEnclosedRegion', () => {
     const ways: InputWay[] = [
       makeClosedBox('block', 0, 0, 0.002, 0.002),
       // Dead-end driveway poking from bottom center (0.001, 0) up to (0.001, 0.001)
-      makeLine('driveway', [[0.001, 0], [0.001, 0.001]]),
+      makeLine('driveway', [
+        [0.001, 0],
+        [0.001, 0.001],
+      ]),
     ];
 
     const region = findEnclosedRegion(ways, [0.0005, 0.0015]);
@@ -173,7 +228,10 @@ describe('findEnclosedRegion', () => {
       makeClosedBox('block', 0, 0, 0.004, 0.004),
       makeClosedBox('house', 0.0015, 0.0015, 0.0025, 0.0025),
       // Footpath bridge connecting south edge of block to south edge of house
-      makeLine('footpath', [[0.002, 0], [0.002, 0.0015]]),
+      makeLine('footpath', [
+        [0.002, 0],
+        [0.002, 0.0015],
+      ]),
     ];
 
     const region = findEnclosedRegion(ways, [0.0005, 0.002]);
@@ -224,7 +282,10 @@ describe('findEnclosedRegion', () => {
   test('ignores a free-standing 1D line segment inside an enclosed area', () => {
     const ways: InputWay[] = [
       makeClosedBox('block', 0, 0, 0.004, 0.004),
-      makeLine('fence', [[0.001, 0.002], [0.003, 0.002]]),
+      makeLine('fence', [
+        [0.001, 0.002],
+        [0.003, 0.002],
+      ]),
     ];
 
     const region = findEnclosedRegion(ways, [0.002, 0.001]);
@@ -266,9 +327,18 @@ describe('findEnclosedRegion', () => {
   test('ignores a branching dead-end road tree inside an enclosed block', () => {
     const ways: InputWay[] = [
       makeClosedBox('block', 0, 0, 0.004, 0.004),
-      makeLine('stem', [[0.002, 0], [0.002, 0.002]]),
-      makeLine('left_branch', [[0.002, 0.002], [0.001, 0.002]]),
-      makeLine('right_branch', [[0.002, 0.002], [0.003, 0.002]]),
+      makeLine('stem', [
+        [0.002, 0],
+        [0.002, 0.002],
+      ]),
+      makeLine('left_branch', [
+        [0.002, 0.002],
+        [0.001, 0.002],
+      ]),
+      makeLine('right_branch', [
+        [0.002, 0.002],
+        [0.003, 0.002],
+      ]),
     ];
 
     const region = findEnclosedRegion(ways, [0.0005, 0.003]);
@@ -281,7 +351,10 @@ describe('findEnclosedRegion', () => {
     const ways: InputWay[] = [
       makeClosedBox('block', 0, 0, 0.005, 0.005),
       makeClosedBox('roundabout', 0.002, 0.002, 0.003, 0.003),
-      makeLine('stem', [[0.0025, 0.002], [0.0025, 0.001]]),
+      makeLine('stem', [
+        [0.0025, 0.002],
+        [0.0025, 0.001],
+      ]),
     ];
 
     const region = findEnclosedRegion(ways, [0.0005, 0.0005]);

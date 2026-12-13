@@ -1,12 +1,6 @@
+import { type PlanarGraph, type PlanarVertex, SNAP_EPS } from './planar';
+import { type BBox, computeBBox, pointInRingStrict, ringInteriorPoint, signedArea } from './polygon';
 import type { Vec2 } from './vec';
-import { SNAP_EPS, type PlanarGraph, type PlanarVertex } from './planar';
-import {
-  computeBBox,
-  pointInRingStrict,
-  ringInteriorPoint,
-  signedArea,
-  type BBox,
-} from './polygon';
 
 export interface HalfEdge {
   id: number;
@@ -89,10 +83,7 @@ function buildSimpleRing(
  * Splits an Eulerian closed trail of half-edges at repeated (pinch) vertices
  * into guaranteed simple cycles.
  */
-function decomposeTrailIntoSimpleCycles(
-  trail: number[],
-  halfEdges: readonly HalfEdge[],
-): number[][] {
+function decomposeTrailIntoSimpleCycles(trail: number[], halfEdges: readonly HalfEdge[]): number[][] {
   const result: number[][] = [];
   const edgeStack: number[] = [];
   const vertexPos = new Map<number, number>();
@@ -392,10 +383,7 @@ export function traceHalfEdgeBoundaryRings(
  * internally by any holes/edges present in `subdivision`, by casting inward left-normal
  * rays from midpoints of `ring`'s longest half-edges and stopping halfway to the nearest edge.
  */
-export function findSafeFaceInteriorPoint(
-  ring: SimpleRing,
-  subdivision: PlanarSubdivision,
-): Vec2 {
+export function findSafeFaceInteriorPoint(ring: SimpleRing, subdivision: PlanarSubdivision): Vec2 {
   const { graph, halfEdges } = subdivision;
   const vertices = graph.vertices;
   const edges = graph.edges;

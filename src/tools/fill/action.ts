@@ -1,13 +1,5 @@
 import type { EnclosedRegion, ResolvedRing } from '../../geometry/enclosed-region';
-import type {
-  EntityId,
-  IdAction,
-  IdGraph,
-  IdNamespace,
-  IdNode,
-  IdRelationMember,
-  NodeId,
-} from '../../types/id';
+import type { EntityId, IdAction, IdGraph, IdNamespace, IdNode, IdRelationMember, NodeId } from '../../types/id';
 
 export interface FillActionOptions {
   /** When true, reuse existing OSM vertices (and existing closed inner ways for multipolygons). */
@@ -108,11 +100,7 @@ export function createFillActions(
 
     // In shared mode, reuse an existing closed OSM way directly as the `inner` member
     // (standard OSM multipolygon practice — avoids duplicating buildings/ponds)
-    if (
-      options.shareVertices &&
-      innerRing.matchingClosedWayId &&
-      graph.hasEntity(innerRing.matchingClosedWayId)
-    ) {
+    if (options.shareVertices && innerRing.matchingClosedWayId && graph.hasEntity(innerRing.matchingClosedWayId)) {
       members.push({
         type: 'way',
         id: innerRing.matchingClosedWayId,
