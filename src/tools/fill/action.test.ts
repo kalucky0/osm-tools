@@ -103,6 +103,9 @@ class MockRelation implements IdRelation {
   isMultipolygon() {
     return this.tags.type === 'multipolygon';
   }
+  isComplete(graph: IdGraph) {
+    return this.members.every((m) => graph.hasEntity(m.id));
+  }
   update(attrs: Partial<{ members: IdRelationMember[]; tags: Tags }>) {
     return new MockRelation({
       id: this.id,

@@ -20,6 +20,12 @@ export const pl: Messages = {
   'common.notLoaded': 'Zaznaczony multipoligon nie jest w pełni wczytany',
   'common.hint.queued': 'Enter zastosuj · Shift+klik dodaj/usuń · S zamień · Esc wstecz',
 
+  'download.group': 'Pobierz',
+  'download.tooltip': 'Pobierz resztę zaznaczonej relacji',
+  'download.nothing': 'Nic do pobrania. Zaznacz relację, która nie została w pełni pobrana.',
+  'download.done': 'Relacja pobrana w całości',
+  'download.failed': 'Nie udało się pobrać',
+
   'fill.label': 'Wypełnij',
   'fill.description': 'Utwórz obszar wypełniający dowolny region zamknięty liniami lub obszarami',
   'fill.notEnclosed': 'Obszar nie jest w pełni zamknięty liniami lub obszarami',

@@ -47,6 +47,7 @@ export interface IdRelation extends OsmEntityBase {
   readonly id: RelationId;
   readonly members: IdRelationMember[];
   isMultipolygon(): boolean;
+  isComplete(graph: IdGraph): boolean;
   update(attrs: Partial<{ members: IdRelationMember[]; tags: Tags }>): IdRelation;
 }
 
@@ -187,6 +188,8 @@ export interface IdContext {
   hasEntity(id: EntityId): IdEntity | undefined;
   entity(id: EntityId): IdEntity;
   selectedIDs(): EntityId[];
+  /** Loads the full entity and its parent relations; `callback` runs once per request. */
+  loadEntity(id: EntityId, callback?: (err?: unknown) => void): void;
   perform(...args: [...IdAction[], string] | IdAction[]): void;
   on(event: string, listener: ((...args: any[]) => void) | null): IdContext;
 }

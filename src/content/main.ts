@@ -1,3 +1,4 @@
+import { mountDownloadButton } from '../core/download';
 import { hookIntoIdEditor } from '../core/hook';
 import { initLocale } from '../core/i18n';
 import { ToolRegistry } from '../core/registry';
@@ -19,4 +20,5 @@ hookIntoIdEditor((iD, context) => {
   registry.register(createParallelTool());
 
   registry.mount();
+  mountDownloadButton(iD, context);
 });

@@ -11,6 +11,12 @@ export const en = {
   'common.notLoaded': 'Selected multipolygon is not fully loaded',
   'common.hint.queued': 'Enter apply · Shift+click add/remove · S swap · Esc back',
 
+  'download.group': 'Download',
+  'download.tooltip': 'Download the rest of the selected relation',
+  'download.nothing': 'Nothing to download. Select a relation that is not fully downloaded.',
+  'download.done': 'Relation fully downloaded',
+  'download.failed': 'Download failed',
+
   'fill.label': 'Fill',
   'fill.description': 'Create an area filling any region enclosed by lines or areas',
   'fill.notEnclosed': 'Area is not fully enclosed by lines or areas',
