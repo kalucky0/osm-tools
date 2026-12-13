@@ -213,14 +213,14 @@ export class ParallelOverlay {
     const container = this.context.containerNode();
     if (container && !this.hudEl) {
       const hud = document.createElement('div');
-      hud.className = 'osm-tools-parallel-hud';
+      hud.className = 'osm-tools-hud';
       hud.addEventListener('pointerdown', (e) => e.stopPropagation());
       hud.addEventListener('pointerup', (e) => e.stopPropagation());
       hud.addEventListener('mousedown', (e) => e.stopPropagation());
 
       const wayBadgeBtn = document.createElement('button');
       wayBadgeBtn.type = 'button';
-      wayBadgeBtn.className = 'osm-tools-parallel-way-badge';
+      wayBadgeBtn.className = 'osm-tools-hud-chip is-blue';
       wayBadgeBtn.addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();
@@ -263,7 +263,7 @@ export class ParallelOverlay {
 
       const flipBtn = document.createElement('button');
       flipBtn.type = 'button';
-      flipBtn.className = 'osm-tools-parallel-pill-btn';
+      flipBtn.className = 'osm-tools-hud-chip';
       flipBtn.textContent = '⇄ Flip';
       flipBtn.title = 'Flip offset side (F)';
       flipBtn.addEventListener('click', (e) => {
@@ -274,7 +274,7 @@ export class ParallelOverlay {
 
       const tagsBtn = document.createElement('button');
       tagsBtn.type = 'button';
-      tagsBtn.className = 'osm-tools-parallel-pill-btn is-tags';
+      tagsBtn.className = 'osm-tools-hud-chip';
       tagsBtn.addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();
@@ -283,7 +283,7 @@ export class ParallelOverlay {
 
       const joinBtn = document.createElement('button');
       joinBtn.type = 'button';
-      joinBtn.className = 'osm-tools-parallel-pill-btn is-join';
+      joinBtn.className = 'osm-tools-hud-chip';
       joinBtn.addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();
@@ -292,7 +292,7 @@ export class ParallelOverlay {
 
       const applyBtn = document.createElement('button');
       applyBtn.type = 'button';
-      applyBtn.className = 'osm-tools-parallel-pill-btn is-apply';
+      applyBtn.className = 'osm-tools-hud-chip is-apply';
       applyBtn.textContent = 'Apply';
       applyBtn.title = 'Create parallel way (Enter)';
       applyBtn.addEventListener('click', (e) => {
@@ -302,10 +302,10 @@ export class ParallelOverlay {
       });
 
       const statusEl = document.createElement('span');
-      statusEl.className = 'osm-tools-parallel-status';
+      statusEl.className = 'osm-tools-hud-status';
 
       const hintEl = document.createElement('span');
-      hintEl.className = 'osm-tools-parallel-hint';
+      hintEl.className = 'osm-tools-hud-hint';
 
       hud.appendChild(wayBadgeBtn);
       hud.appendChild(distWrap);
@@ -602,14 +602,14 @@ export class ParallelOverlay {
       : altOverride
         ? 'New tags (Alt)'
         : 'New tags';
-    this.tagsBtn.classList.toggle('is-active', effectiveCopyTags);
+    this.tagsBtn.classList.toggle('is-blue', effectiveCopyTags);
     this.tagsBtn.title = effectiveCopyTags
       ? 'Copying source way tags. Click (or press T) for empty tags; hold Alt to flip temporarily.'
       : 'Leaving tags empty (opens preset picker). Click (or press T) to copy source tags; hold Alt to flip temporarily.';
 
     // 5. Corner join toggle pill
     this.joinBtn.textContent = joinStyle === 'round' ? 'Round' : 'Miter';
-    this.joinBtn.classList.toggle('is-active', joinStyle === 'round');
+    this.joinBtn.classList.toggle('is-blue', joinStyle === 'round');
     this.joinBtn.title =
       joinStyle === 'round'
         ? 'Rounded outer corners. Click (or press R) for sharp miter corners.'

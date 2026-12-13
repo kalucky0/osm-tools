@@ -137,48 +137,8 @@
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
-/* Floating Parallel HUD Pill */
-.osm-tools-parallel-hud {
-  position: absolute;
-  top: 72px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 100;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 5px 10px 5px 8px;
-  border-radius: 999px;
-  background: var(--bg-color, #ffffff);
-  color: var(--text-color, #333333);
-  border: 1px solid var(--transparent-border-color, rgba(0, 0, 0, 0.16));
-  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.18);
-  font-size: 12px;
-  line-height: 1.2;
-  white-space: nowrap;
-  user-select: none;
-}
-
-.osm-tools-parallel-way-badge {
-  appearance: none;
-  border: 1px solid rgba(14, 165, 233, 0.42);
-  border-radius: 999px;
-  padding: 4px 10px;
-  font-size: 11px;
-  font-weight: 700;
-  background: rgba(14, 165, 233, 0.14);
-  color: #0369a1;
-  cursor: pointer;
-  transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
-}
-
-.ideditor.theme-dark .osm-tools-parallel-way-badge {
-  background: rgba(14, 165, 233, 0.24);
-  color: #7dd3fc;
-  border-color: rgba(125, 211, 252, 0.42);
-}
-
-.osm-tools-parallel-dist-wrap {
+/* Meter input inside the shared HUD pill */
+.ideditor .osm-tools-hud .osm-tools-parallel-dist-wrap {
   display: inline-flex;
   align-items: center;
   gap: 2px;
@@ -189,18 +149,23 @@
   transition: border-color 120ms ease, background-color 120ms ease;
 }
 
-.osm-tools-parallel-dist-wrap:focus-within,
-.osm-tools-parallel-dist-wrap.is-locked-value {
+.ideditor .osm-tools-hud .osm-tools-parallel-dist-wrap[hidden] {
+  display: none;
+}
+
+.ideditor .osm-tools-hud .osm-tools-parallel-dist-wrap:focus-within,
+.ideditor .osm-tools-hud .osm-tools-parallel-dist-wrap.is-locked-value {
   border-color: #2da44e;
   background: rgba(45, 164, 78, 0.1);
 }
 
-.osm-tools-parallel-dist-wrap.is-snapped {
+.ideditor .osm-tools-hud .osm-tools-parallel-dist-wrap.is-snapped {
   border-color: #f59e0b;
 }
 
-.osm-tools-parallel-dist-input {
+.ideditor .osm-tools-hud .osm-tools-parallel-dist-input {
   width: 44px;
+  height: auto;
   border: none;
   outline: none;
   background: transparent;
@@ -212,78 +177,8 @@
   padding: 1px 0;
 }
 
-.osm-tools-parallel-dist-unit {
+.ideditor .osm-tools-hud .osm-tools-parallel-dist-unit {
   font-size: 11px;
   font-weight: 600;
   opacity: 0.72;
-}
-
-.osm-tools-parallel-pill-btn {
-  appearance: none;
-  border: 1px solid rgba(100, 116, 139, 0.32);
-  border-radius: 999px;
-  padding: 4px 9px;
-  font-size: 11px;
-  font-weight: 700;
-  background: rgba(100, 116, 139, 0.11);
-  color: var(--text-color, #334155);
-  cursor: pointer;
-  transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
-}
-
-.osm-tools-parallel-pill-btn:hover {
-  background: rgba(100, 116, 139, 0.2);
-}
-
-.osm-tools-parallel-pill-btn.is-active {
-  background: rgba(14, 165, 233, 0.15);
-  border-color: rgba(14, 165, 233, 0.45);
-  color: #0369a1;
-}
-
-.ideditor.theme-dark .osm-tools-parallel-pill-btn.is-active {
-  background: rgba(14, 165, 233, 0.26);
-  color: #7dd3fc;
-  border-color: rgba(125, 211, 252, 0.45);
-}
-
-.osm-tools-parallel-pill-btn.is-apply {
-  background: #2da44e;
-  color: #ffffff;
-  border-color: #1f883d;
-}
-
-.osm-tools-parallel-pill-btn.is-apply:hover {
-  background: #218838;
-}
-
-.osm-tools-parallel-status {
-  font-weight: 600;
-}
-
-.osm-tools-parallel-status.is-ready {
-  color: #1a7f37;
-}
-
-.ideditor.theme-dark .osm-tools-parallel-status.is-ready {
-  color: #6ee794;
-}
-
-.osm-tools-parallel-status.is-warning {
-  color: #b91c1c;
-}
-
-.ideditor.theme-dark .osm-tools-parallel-status.is-warning {
-  color: #fca5a5;
-}
-
-.osm-tools-parallel-hint {
-  opacity: 0.7;
-  font-size: 11px;
-}
-
-@media (max-width: 860px) {
-  .osm-tools-parallel-hint {
-    display: none;
-  }
 }
