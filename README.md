@@ -79,7 +79,7 @@ bun run icons
 
 ## Adding More Tools
 
-Tools are registered through `ToolRegistry` in [`src/content/main.ts`](src/content/main.ts). Implement `OsmToolDefinition` (`src/core/registry.ts`) with a toolbar icon, shortcut, and iD `IdMode` factory, then register it in `main.ts`. Put the tool in its own folder under `src/tools/`. Import its CSS from the tool's `index.ts`; the build bundles all imported CSS into `content/main.css`. Tests sit next to the code they cover (`*.test.ts`).
+Tools are registered through `ToolRegistry` in [`src/content/main.ts`](src/content/main.ts). Implement `OsmToolDefinition` (`src/core/registry.ts`) with a toolbar icon, shortcut, and iD `IdMode` factory, then register it in `main.ts`. Put the tool in its own folder under `src/tools/`, with its toolbar icon in `icon.svg`. Import its CSS from the tool's `index.ts`; the build bundles all imported CSS into `content/main.css`. Tests sit next to the code they cover (`*.test.ts`).
 
 Put user-facing text in [`src/core/locales/en.ts`](src/core/locales/en.ts) and [`pl.ts`](src/core/locales/pl.ts) and read it with `t()` from `src/core/i18n.ts`. For the HUD, reuse the shared classes in [`src/core/hud.css`](src/core/hud.css) (`osm-tools-hud`, `osm-tools-hud-chip`, `osm-tools-hud-status`, `osm-tools-hud-hint`).
 
