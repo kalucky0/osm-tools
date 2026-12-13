@@ -1,3 +1,4 @@
+import { t } from '../../core/i18n';
 import { projectMercator } from '../../geometry/mercator';
 import { computeLatScale } from '../../geometry/parallel-way';
 import { computeBBox, type BBox } from '../../geometry/polygon';
@@ -74,8 +75,8 @@ export function describeWay(tags: Tags, isClosed: boolean, isArea: boolean): str
     const key = WAY_TAG_KEYS[i]!;
     if (tags[key]) return `${key}=${tags[key]}`;
   }
-  if (isArea) return 'area';
-  return isClosed ? 'closed way' : 'way';
+  if (isArea) return t('common.area');
+  return isClosed ? t('parallel.closedWay') : t('parallel.way');
 }
 
 function computePolylineLengthMeters(

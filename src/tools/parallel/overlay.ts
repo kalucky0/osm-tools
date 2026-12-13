@@ -1,3 +1,4 @@
+import { t } from '../../core/i18n';
 import {
   formatMeters,
   type JoinStyle,
@@ -67,16 +68,11 @@ function coordsToOpenOrClosedSvgPath(
 }
 
 function shortSideLabel(side: OffsetSide): string {
-  switch (side) {
-    case 'left':
-      return 'L';
-    case 'right':
-      return 'R';
-    case 'outward':
-      return 'Out';
-    case 'inward':
-      return 'In';
-  }
+  return t(`parallel.sideShort.${side}`);
+}
+
+function sideLabel(side: OffsetSide): string {
+  return t(`parallel.side.${side}`);
 }
 
 function formatInputMeters(meters: number): string {
@@ -235,8 +231,8 @@ export class ParallelOverlay {
       distInput.inputMode = 'decimal';
       distInput.className = 'osm-tools-parallel-dist-input';
       distInput.placeholder = '0.0';
-      distInput.setAttribute('aria-label', 'Offset distance in meters');
-      distInput.title = 'Type exact offset distance in meters (D)';
+      distInput.setAttribute('aria-label', t('parallel.distanceLabel'));
+      distInput.title = t('parallel.distanceTitle');
 
       distInput.addEventListener('input', () => {
         this.callbacks.onDistanceInput(distInput.value);
@@ -264,8 +260,8 @@ export class ParallelOverlay {
       const flipBtn = document.createElement('button');
       flipBtn.type = 'button';
       flipBtn.className = 'osm-tools-hud-chip';
-      flipBtn.textContent = '⇄ Flip';
-      flipBtn.title = 'Flip offset side (F)';
+      flipBtn.textContent = t('parallel.flip');
+      flipBtn.title = t('parallel.flipTitle');
       flipBtn.addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();
@@ -293,8 +289,8 @@ export class ParallelOverlay {
       const applyBtn = document.createElement('button');
       applyBtn.type = 'button';
       applyBtn.className = 'osm-tools-hud-chip is-apply';
-      applyBtn.textContent = 'Apply';
-      applyBtn.title = 'Create parallel way (Enter)';
+      applyBtn.textContent = t('common.apply');
+      applyBtn.title = t('parallel.applyTitle');
       applyBtn.addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();
@@ -576,8 +572,8 @@ export class ParallelOverlay {
     // 1. Locked way badge
     if (isLocked && activeChain) {
       this.wayBadgeBtn.hidden = false;
-      this.wayBadgeBtn.textContent = `Way: ${activeChain.label} ×`;
-      this.wayBadgeBtn.title = 'Click to unlock and choose a different way';
+      this.wayBadgeBtn.textContent = t('parallel.wayBadge', { name: activeChain.label });
+      this.wayBadgeBtn.title = t('parallel.wayBadgeTitle');
     } else {
       this.wayBadgeBtn.hidden = true;
     }
@@ -601,71 +597,77 @@ export class ParallelOverlay {
     const altOverride = effectiveCopyTags !== defaultCopyTags;
     this.tagsBtn.textContent = effectiveCopyTags
       ? altOverride
-        ? 'Copy tags (Alt)'
-        : 'Copy tags'
+        ? t('parallel.copyTags.alt')
+        : t('parallel.copyTags')
       : altOverride
-        ? 'New tags (Alt)'
-        : 'New tags';
+        ? t('parallel.newTags.alt')
+        : t('parallel.newTags');
     this.tagsBtn.classList.toggle('is-blue', effectiveCopyTags);
     this.tagsBtn.title = effectiveCopyTags
-      ? 'Copying source way tags. Click (or press T) for empty tags; hold Alt to flip temporarily.'
-      : 'Leaving tags empty (opens preset picker). Click (or press T) to copy source tags; hold Alt to flip temporarily.';
+      ? t('parallel.copyTagsTitle')
+      : t('parallel.newTagsTitle');
 
     // 5. Corner join toggle pill
-    this.joinBtn.textContent = joinStyle === 'round' ? 'Round' : 'Miter';
+    this.joinBtn.textContent = joinStyle === 'round' ? t('parallel.round') : t('parallel.miter');
     this.joinBtn.classList.toggle('is-blue', joinStyle === 'round');
     this.joinBtn.title =
-      joinStyle === 'round'
-        ? 'Rounded outer corners. Click (or press R) for sharp miter corners.'
-        : 'Miter corners (1:1 vertices). Click (or press R) for rounded outer corners.';
+      joinStyle === 'round' ? t('parallel.roundTitle') : t('parallel.miterTitle');
 
     // 6. Apply button
     this.applyBtn.hidden = !isLocked || !isOk;
 
     // 7. Status & hint text
     const cycleSuffix =
-      overlapCount > 1 ? ` (${overlapIndex + 1}/${overlapCount} · Tab)` : '';
+      overlapCount > 1
+        ? ' ' + t('common.cycle', { index: overlapIndex + 1, count: overlapCount })
+        : '';
 
     this.statusEl.classList.remove('is-ready', 'is-warning');
 
     if (isDragging && activeChain) {
       if (isOk && offsetResult) {
         this.statusEl.classList.add('is-ready');
-        const snapTag = snapped ? ' [snapped]' : '';
-        this.statusEl.textContent = `${formatMeters(offsetResult.distanceMeters)} ${offsetResult.side}${snapTag} — release to create`;
+        this.statusEl.textContent = t('parallel.status.dragReady', {
+          distance: formatMeters(offsetResult.distanceMeters),
+          side: sideLabel(offsetResult.side),
+          snapped: snapped ? t('parallel.snapped') : '',
+        });
       } else if (isCollapsed) {
         this.statusEl.classList.add('is-warning');
-        this.statusEl.textContent = 'Offset too large — closed way collapses';
+        this.statusEl.textContent = t('parallel.collapsed');
       } else {
-        this.statusEl.textContent = `Drag off ${activeChain.label} to set offset distance`;
+        this.statusEl.textContent = t('parallel.status.drag', { name: activeChain.label });
       }
-      this.hintEl.textContent = 'Shift snap · Alt tags · Esc cancel';
+      this.hintEl.textContent = t('parallel.hint.drag');
       return;
     }
 
     if (isLocked && activeChain) {
       if (isOk && offsetResult) {
         this.statusEl.classList.add('is-ready');
-        const snapTag = snapped ? ' [snapped]' : '';
-        this.statusEl.textContent = `${formatMeters(offsetResult.distanceMeters)} ${offsetResult.side}${snapTag} — click or Enter`;
+        this.statusEl.textContent = t('parallel.status.lockedReady', {
+          distance: formatMeters(offsetResult.distanceMeters),
+          side: sideLabel(offsetResult.side),
+          snapped: snapped ? t('parallel.snapped') : '',
+        });
       } else if (isCollapsed) {
         this.statusEl.classList.add('is-warning');
-        this.statusEl.textContent = 'Offset too large — closed way collapses';
+        this.statusEl.textContent = t('parallel.collapsed');
       } else {
-        this.statusEl.textContent = `Move cursor or type meters to offset ${activeChain.label}`;
+        this.statusEl.textContent = t('parallel.status.locked', { name: activeChain.label });
       }
-      this.hintEl.textContent = 'D meters · F flip · Shift snap · Esc back';
+      this.hintEl.textContent = t('parallel.hint.locked');
       return;
     }
 
     // Idle state
     if (hoveredWay) {
       const label = describeWay(hoveredWay.tags, hoveredWay.isClosed, hoveredWay.isArea);
-      this.statusEl.textContent = `Drag ${label} to copy · or click to lock${cycleSuffix}`;
+      this.statusEl.textContent = t('parallel.status.hover', { name: label, cycle: cycleSuffix });
     } else {
-      this.statusEl.textContent = 'Drag any road, river, or rail line to create a parallel copy';
+      this.statusEl.textContent = t('parallel.status.idle');
     }
-    this.hintEl.textContent = 'Shift snap · Alt tags · Tab cycle · Esc exit';
+    this.hintEl.textContent = t('parallel.hint.idle');
   }
 
   destroy(): void {

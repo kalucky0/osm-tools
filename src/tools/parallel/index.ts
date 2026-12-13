@@ -1,3 +1,4 @@
+import { t } from '../../core/i18n';
 import type { OsmToolDefinition } from '../../core/registry';
 import { createParallelMode, PARALLEL_TOOL_ID } from './mode';
 import './parallel.css';
@@ -13,8 +14,8 @@ export function createParallelTool(): OsmToolDefinition {
   return {
     id: PARALLEL_TOOL_ID,
     button: PARALLEL_TOOL_ID,
-    label: 'Parallel',
-    description: 'Drag out a parallel copy of an existing road, river, rail line, or closed way with live meter readout',
+    label: t('parallel.label'),
+    description: t('parallel.description'),
     shortcut: '8',
     iconSvg: PARALLEL_ICON_SVG,
     createMode: createParallelMode,

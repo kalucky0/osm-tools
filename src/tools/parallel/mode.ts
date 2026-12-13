@@ -1,3 +1,4 @@
+import { t } from '../../core/i18n';
 import type { ToolContext } from '../../core/registry';
 import {
   computeRulerGuide,
@@ -480,7 +481,7 @@ export function createParallelMode(toolCtx: ToolContext): IdMode {
       context
         .ui()
         .flash.iconName('#iD-icon-no')
-        .label('Offset too large — closed way collapses')();
+        .label(t('parallel.collapsed'))();
       return false;
     }
 
@@ -495,7 +496,9 @@ export function createParallelMode(toolCtx: ToolContext): IdMode {
       return false;
     }
 
-    const annotation = `Create parallel way (${formatMeters(offsetResult.distanceMeters)})`;
+    const annotation = t('parallel.annotation', {
+      distance: formatMeters(offsetResult.distanceMeters),
+    });
     context.perform(...actionResult.actions, annotation);
 
     lockedWayIds = [];
@@ -517,7 +520,7 @@ export function createParallelMode(toolCtx: ToolContext): IdMode {
       context
         .ui()
         .flash.iconName('#iD-icon-no')
-        .label('Move cursor or enter an offset distance in meters')();
+        .label(t('parallel.needDistance'))();
       return;
     }
     commitParallel(s.activeChain, s.offsetResult);
@@ -681,7 +684,7 @@ export function createParallelMode(toolCtx: ToolContext): IdMode {
             context
               .ui()
               .flash.iconName('#iD-icon-no')
-              .label('Offset too large — closed way collapses')();
+              .label(t('parallel.collapsed'))();
             lockedWayIds = [...drag.wayIds];
           }
         }
@@ -752,7 +755,7 @@ export function createParallelMode(toolCtx: ToolContext): IdMode {
       context
         .ui()
         .flash.iconName('#iD-icon-no')
-        .label('Shift+click a way connected at either end to extend the chain')();
+        .label(t('parallel.notConnected'))();
       return;
     }
 
@@ -762,7 +765,7 @@ export function createParallelMode(toolCtx: ToolContext): IdMode {
       context
         .ui()
         .flash.iconName('#iD-icon-no')
-        .label('Move away from the way to choose an offset distance')();
+        .label(t('parallel.moveAway'))();
       return;
     }
     commitParallel(lockedChain, offsetResult);
