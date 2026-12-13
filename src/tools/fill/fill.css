@@ -1,4 +1,4 @@
-/* Fill tool: cursor, preview overlay and HUD */
+/* Fill tool: cursor and preview overlay */
 
 /* Fill Mode Map Cursor */
 .ideditor.mode-osm-tools-fill .surface {
@@ -40,76 +40,4 @@
   fill: #ffffff;
   stroke: #f59e0b;
   stroke-width: 2px;
-}
-
-/* Floating Fill HUD Pill */
-.osm-tools-fill-hud {
-  position: absolute;
-  top: 72px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 100;
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  padding: 5px 10px 5px 6px;
-  border-radius: 999px;
-  background: var(--bg-color, #ffffff);
-  color: var(--text-color, #333333);
-  border: 1px solid var(--transparent-border-color, rgba(0, 0, 0, 0.16));
-  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.18);
-  font-size: 12px;
-  line-height: 1.2;
-  white-space: nowrap;
-  user-select: none;
-}
-
-.osm-tools-fill-toggle {
-  appearance: none;
-  border: 1px solid transparent;
-  border-radius: 999px;
-  padding: 4px 10px;
-  font-size: 11px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
-}
-
-.osm-tools-fill-toggle.is-shared {
-  background: rgba(45, 164, 78, 0.16);
-  color: #1a7f37;
-  border-color: rgba(45, 164, 78, 0.4);
-}
-
-.ideditor.theme-dark .osm-tools-fill-toggle.is-shared {
-  background: rgba(45, 164, 78, 0.26);
-  color: #6ee794;
-  border-color: rgba(110, 231, 148, 0.45);
-}
-
-.osm-tools-fill-toggle.is-detached {
-  background: rgba(245, 158, 11, 0.18);
-  color: #b45309;
-  border-color: rgba(245, 158, 11, 0.45);
-}
-
-.ideditor.theme-dark .osm-tools-fill-toggle.is-detached {
-  background: rgba(245, 158, 11, 0.25);
-  color: #fcd34d;
-  border-color: rgba(252, 211, 77, 0.45);
-}
-
-.osm-tools-fill-status {
-  font-weight: 600;
-}
-
-.osm-tools-fill-hint {
-  opacity: 0.7;
-  font-size: 11px;
-}
-
-@media (max-width: 720px) {
-  .osm-tools-fill-hint {
-    display: none;
-  }
 }

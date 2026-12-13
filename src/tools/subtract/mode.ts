@@ -1,3 +1,4 @@
+import { t } from '../../core/i18n';
 import type { ToolContext } from '../../core/registry';
 import { SNAP_EPS } from '../../geometry/planar';
 import { subtractArea, type SubtractResult } from '../../geometry/subtract-area';
@@ -326,7 +327,7 @@ export function createSubtractMode(toolCtx: ToolContext): IdMode {
       context
         .ui()
         .flash.iconName('#iD-icon-no')
-        .label('Selected areas do not overlap')();
+        .label(t('subtract.selectedNoOverlap'))();
       return;
     }
 
@@ -334,7 +335,7 @@ export function createSubtractMode(toolCtx: ToolContext): IdMode {
       context
         .ui()
         .flash.iconName('#iD-icon-no')
-        .label('Cutter covers target completely — press S to swap')();
+        .label(t('subtract.engulfedFlash'))();
       return;
     }
 
@@ -347,11 +348,13 @@ export function createSubtractMode(toolCtx: ToolContext): IdMode {
       return;
     }
 
-    let annotation = 'Subtract area';
+    let annotation = t('subtract.annotation');
     if (cutters.length > 1) {
-      annotation = `Subtract ${cutters.length} areas`;
+      annotation = t('subtract.annotation.many', {
+        areas: t('common.areas', { count: cutters.length }),
+      });
     } else if (subRes.isPureHolePunch) {
-      annotation = 'Subtract area (punch hole)';
+      annotation = t('subtract.annotation.hole');
     }
 
     context.perform(...actionResult.actions, annotation);
@@ -431,7 +434,7 @@ export function createSubtractMode(toolCtx: ToolContext): IdMode {
         context
           .ui()
           .flash.iconName('#iD-icon-no')
-          .label('Click an area or multipolygon to carve from')();
+          .label(t('subtract.pickTarget'))();
         return;
       }
       lockedTargetId = s.hovered.entityId;
@@ -455,7 +458,7 @@ export function createSubtractMode(toolCtx: ToolContext): IdMode {
           context
             .ui()
             .flash.iconName('#iD-icon-no')
-            .label('That area does not overlap the target')();
+            .label(t('subtract.noOverlap'))();
           return;
         }
         queuedCutterIds = [...queuedCutterIds, s.hovered.entityId];
@@ -481,7 +484,7 @@ export function createSubtractMode(toolCtx: ToolContext): IdMode {
       context
         .ui()
         .flash.iconName('#iD-icon-no')
-        .label('Click an overlapping area to carve out')();
+        .label(t('subtract.pickCutter'))();
       return;
     }
 
@@ -676,7 +679,7 @@ export function createSubtractMode(toolCtx: ToolContext): IdMode {
           context
             .ui()
             .flash.iconName('#iD-icon-no')
-            .label('Selected multipolygon is not fully loaded')();
+            .label(t('common.notLoaded'))();
         }
       }
 

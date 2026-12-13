@@ -41,6 +41,10 @@ Pick any existing road, river, rail line, or closed way and drag out a parallel 
 - **Clean miter & round geometry**: preserves exact 1:1 vertices in **Miter** mode with miter-limit bevel protection against extreme spikes, optional **Round** (`R`) circular arcs on outer corners, iterative inner-segment collapse elimination and self-intersection loop pruning (no bowties!), and full support for expanding/shrinking closed ways with collapse detection.
 - **Workflow ergonomics**: defaults to empty tags so iD's preset picker pops up immediately for sidewalks, cycleways, and fences — **hold `Alt`** or press **`T`** (or click the HUD pill) to copy source tags for dual carriageways and parallel rail tracks; **`Shift+click`** connected open segments (or pre-select a chain) to offset multiple split road segments as one smooth continuous way; **`Tab`** to cycle overlapping ways; single-step `Ctrl/Cmd+Z` undo.
 
+## Languages
+
+The toolbar, tooltips, HUD, messages and undo labels follow the language set in iD. English and Polish are included; other languages fall back to English.
+
 ## Development
 
 Requires [Bun](https://bun.sh/).
@@ -76,5 +80,7 @@ bun run icons
 ## Adding More Tools
 
 Tools are registered through `ToolRegistry` in [`src/content/main.ts`](src/content/main.ts). Implement `OsmToolDefinition` (`src/core/registry.ts`) with a toolbar icon, shortcut, and iD `IdMode` factory, then register it in `main.ts`. Put the tool in its own folder under `src/tools/`. Import its CSS from the tool's `index.ts`; the build bundles all imported CSS into `content/main.css`. Tests sit next to the code they cover (`*.test.ts`).
+
+Put user-facing text in [`src/core/locales/en.ts`](src/core/locales/en.ts) and [`pl.ts`](src/core/locales/pl.ts) and read it with `t()` from `src/core/i18n.ts`. For the HUD, reuse the shared classes in [`src/core/hud.css`](src/core/hud.css) (`osm-tools-hud`, `osm-tools-hud-chip`, `osm-tools-hud-status`, `osm-tools-hud-hint`).
 
 The extension version comes from `package.json`. The build writes it into `dist/manifest.json`.

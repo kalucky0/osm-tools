@@ -1,0 +1,128 @@
+/* Floating HUD pill shared by all tools */
+
+/* iD's dark theme is a prefers-color-scheme media query on .ideditor, not a class */
+.ideditor {
+  --osm-tools-blue: #0369a1;
+  --osm-tools-green: #1a7f37;
+  --osm-tools-amber: #b45309;
+  --osm-tools-red: #b91c1c;
+}
+
+@media (prefers-color-scheme: dark) {
+  .ideditor {
+    --osm-tools-blue: #7dd3fc;
+    --osm-tools-green: #6ee794;
+    --osm-tools-amber: #fcd34d;
+    --osm-tools-red: #fca5a5;
+  }
+}
+
+.ideditor .osm-tools-hud {
+  position: absolute;
+  top: 80px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 100;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100% - 20px);
+  padding: 4px 12px 4px 4px;
+  border-radius: 999px;
+  background: var(--bg-color, #ffffff);
+  color: var(--text-color, #333333);
+  border: 1px solid var(--border-color, rgba(0, 0, 0, 0.16));
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  font-size: 12px;
+  line-height: 1.2;
+  white-space: nowrap;
+  user-select: none;
+}
+
+/* iD's built CSS styles `.ideditor button` and `.ideditor button:focus`, so HUD rules
+   are scoped under `.ideditor .osm-tools-hud` to win. Its `display: inline-block`
+   would otherwise also override the hidden attribute. */
+.ideditor .osm-tools-hud [hidden] {
+  display: none;
+}
+
+.ideditor .osm-tools-hud .osm-tools-hud-chip {
+  --chip-color: var(--text-color, #333333);
+  appearance: none;
+  height: auto;
+  padding: 4px 10px;
+  border: 1px solid color-mix(in srgb, var(--chip-color) 40%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--chip-color) 14%, transparent);
+  color: var(--chip-color);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+
+.ideditor .osm-tools-hud .osm-tools-hud-chip:hover,
+.ideditor .osm-tools-hud .osm-tools-hud-chip:focus-visible {
+  background: color-mix(in srgb, var(--chip-color) 24%, transparent);
+}
+
+.ideditor .osm-tools-hud .osm-tools-hud-chip.is-static {
+  cursor: default;
+}
+
+.ideditor .osm-tools-hud .osm-tools-hud-chip.is-static:hover {
+  background: color-mix(in srgb, var(--chip-color) 14%, transparent);
+}
+
+.ideditor .osm-tools-hud .osm-tools-hud-chip.is-blue {
+  --chip-color: var(--osm-tools-blue);
+}
+
+.ideditor .osm-tools-hud .osm-tools-hud-chip.is-green {
+  --chip-color: var(--osm-tools-green);
+}
+
+.ideditor .osm-tools-hud .osm-tools-hud-chip.is-amber {
+  --chip-color: var(--osm-tools-amber);
+}
+
+.ideditor .osm-tools-hud .osm-tools-hud-chip.is-red {
+  --chip-color: var(--osm-tools-red);
+}
+
+.ideditor .osm-tools-hud .osm-tools-hud-chip.is-apply {
+  background: #2da44e;
+  border-color: #1f883d;
+  color: #ffffff;
+}
+
+.ideditor .osm-tools-hud .osm-tools-hud-chip.is-apply:hover,
+.ideditor .osm-tools-hud .osm-tools-hud-chip.is-apply:focus-visible {
+  background: #218838;
+}
+
+.ideditor .osm-tools-hud .osm-tools-hud-status {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ideditor .osm-tools-hud .osm-tools-hud-status.is-ready {
+  color: var(--osm-tools-green);
+}
+
+.ideditor .osm-tools-hud .osm-tools-hud-status.is-warning {
+  color: var(--osm-tools-red);
+}
+
+.ideditor .osm-tools-hud .osm-tools-hud-hint {
+  opacity: 0.7;
+  font-size: 11px;
+}
+
+@media (max-width: 760px) {
+  .ideditor .osm-tools-hud .osm-tools-hud-hint {
+    display: none;
+  }
+}

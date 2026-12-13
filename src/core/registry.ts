@@ -1,5 +1,6 @@
 import type { IdContext, IdMode, IdNamespace } from '../types/id';
 import { mountToolbar } from './toolbar';
+import './hud.css';
 
 export interface ToolContext {
   readonly iD: IdNamespace;
@@ -85,6 +86,6 @@ export class ToolRegistry {
 
   mount(): void {
     if (this.toolbarHandle) return;
-    this.toolbarHandle = mountToolbar(this.toolCtx.context, () => this.tools);
+    this.toolbarHandle = mountToolbar(this.toolCtx.iD, this.toolCtx.context, () => this.tools);
   }
 }

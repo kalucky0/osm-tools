@@ -1,3 +1,4 @@
+import { t } from '../../core/i18n';
 import type {
   MergePiece,
   MergeResult,
@@ -76,9 +77,9 @@ function targetToSvgPath(target: SliceTarget, context: IdContext): string {
 }
 
 function describeOthers(others: readonly SliceTarget[]): string {
-  if (others.length === 0) return 'area';
+  if (others.length === 0) return t('common.area');
   if (others.length === 1) return describeTarget(others[0]!);
-  return `${others.length} areas`;
+  return t('common.areas', { count: others.length });
 }
 
 /**
@@ -162,14 +163,14 @@ export class MergeOverlay {
     const container = this.context.containerNode();
     if (container && !this.hudEl) {
       const hud = document.createElement('div');
-      hud.className = 'osm-tools-merge-hud';
+      hud.className = 'osm-tools-hud';
       hud.addEventListener('pointerdown', (e) => e.stopPropagation());
       hud.addEventListener('pointerup', (e) => e.stopPropagation());
       hud.addEventListener('mousedown', (e) => e.stopPropagation());
 
       const primaryBtn = document.createElement('button');
       primaryBtn.type = 'button';
-      primaryBtn.className = 'osm-tools-merge-primary-badge';
+      primaryBtn.className = 'osm-tools-hud-chip is-blue';
       primaryBtn.addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();
@@ -177,13 +178,13 @@ export class MergeOverlay {
       });
 
       const status = document.createElement('span');
-      status.className = 'osm-tools-merge-status';
+      status.className = 'osm-tools-hud-status';
 
       const swapBtn = document.createElement('button');
       swapBtn.type = 'button';
-      swapBtn.className = 'osm-tools-merge-action-btn is-swap';
-      swapBtn.textContent = '⇄ Swap';
-      swapBtn.title = 'Swap which area keeps its tags & ID (S)';
+      swapBtn.className = 'osm-tools-hud-chip';
+      swapBtn.textContent = t('common.swap');
+      swapBtn.title = t('merge.swapTitle');
       swapBtn.addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();
@@ -192,9 +193,9 @@ export class MergeOverlay {
 
       const applyBtn = document.createElement('button');
       applyBtn.type = 'button';
-      applyBtn.className = 'osm-tools-merge-action-btn is-apply';
-      applyBtn.textContent = 'Apply';
-      applyBtn.title = 'Merge selected areas (Enter)';
+      applyBtn.className = 'osm-tools-hud-chip is-apply';
+      applyBtn.textContent = t('common.apply');
+      applyBtn.title = t('merge.applyTitle');
       applyBtn.addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();
@@ -202,7 +203,7 @@ export class MergeOverlay {
       });
 
       const hint = document.createElement('span');
-      hint.className = 'osm-tools-merge-hint';
+      hint.className = 'osm-tools-hud-hint';
 
       hud.appendChild(primaryBtn);
       hud.appendChild(status);
@@ -379,8 +380,8 @@ export class MergeOverlay {
     // 1. Locked Primary badge (keeps tags & ID)
     if (primary) {
       this.primaryBtn.hidden = false;
-      this.primaryBtn.textContent = `Keep: ${describeTarget(primary)} ×`;
-      this.primaryBtn.title = 'Primary area (keeps its ID & tags). Click to clear and pick another.';
+      this.primaryBtn.textContent = t('merge.keep', { name: describeTarget(primary) });
+      this.primaryBtn.title = t('merge.keepTitle');
     } else {
       this.primaryBtn.hidden = true;
     }
@@ -396,7 +397,7 @@ export class MergeOverlay {
         : null;
     this.swapBtn.hidden = singleOther === null;
     if (singleOther) {
-      this.swapBtn.title = `Keep tags & ID from ${describeTarget(singleOther)} instead (S)`;
+      this.swapBtn.title = t('merge.swapFromTitle', { name: describeTarget(singleOther) });
     }
 
     // 3. Apply button (when areas are queued and valid)
@@ -405,22 +406,26 @@ export class MergeOverlay {
 
     // 4. Status text
     const cycleSuffix =
-      overlapCount > 1 ? ` (${overlapIndex + 1}/${overlapCount} · Tab)` : '';
+      overlapCount > 1
+        ? ' ' + t('common.cycle', { index: overlapIndex + 1, count: overlapCount })
+        : '';
 
     this.statusEl.classList.remove('is-ready', 'is-warning');
 
     if (!primary) {
       if (hovered) {
-        this.statusEl.textContent = `Click to select ${describeTarget(hovered)} as primary${cycleSuffix}`;
+        this.statusEl.textContent =
+          t('merge.status.pickHovered', { name: describeTarget(hovered) }) + cycleSuffix;
       } else {
-        this.statusEl.textContent = 'Click an area to merge';
+        this.statusEl.textContent = t('merge.status.pick');
       }
-      this.hintEl.textContent = 'Tab cycle · Esc exit';
+      this.hintEl.textContent = t('merge.hint.idle');
       return;
     }
 
     const primaryName = describeTarget(primary);
     const otherLabel = describeOthers(previewOthers);
+    const names = { primary: primaryName, others: otherLabel };
 
     if (previewResult?.status === 'ok') {
       this.statusEl.classList.add('is-ready');
@@ -433,27 +438,29 @@ export class MergeOverlay {
         previewResult.pieces[0]!.holes.length === 0;
 
       if (queuedOthers.length > 0) {
-        this.statusEl.textContent = `Ready to merge ${otherLabel} into ${primaryName}`;
+        this.statusEl.textContent = t('merge.status.ready', names);
       } else if (previewResult.fillsHole && simplifiesMp) {
-        this.statusEl.textContent = `Click to absorb ${otherLabel} into ${primaryName} (fills hole)${cycleSuffix}`;
+        this.statusEl.textContent = t('merge.status.fillsHole', names) + cycleSuffix;
       } else if (createsMp) {
-        this.statusEl.textContent = `Click to merge ${otherLabel} into ${primaryName} (multipolygon)${cycleSuffix}`;
+        this.statusEl.textContent = t('merge.status.multipolygon', names) + cycleSuffix;
       } else {
-        this.statusEl.textContent = `Click to merge ${otherLabel} into ${primaryName}${cycleSuffix}`;
+        this.statusEl.textContent = t('merge.status.merge', names) + cycleSuffix;
       }
     } else if (previewResult?.status === 'disjoint' && queuedOthers.length > 0) {
-      this.statusEl.textContent = 'Selected areas do not all touch or overlap';
+      this.statusEl.textContent = t('merge.status.disjoint');
       this.statusEl.classList.add('is-warning');
     } else if (hovered && hovered.entityId !== primary.entityId) {
-      this.statusEl.textContent = `${describeTarget(hovered)} does not touch or overlap ${primaryName}${cycleSuffix}`;
+      this.statusEl.textContent =
+        t('merge.status.notTouching', { name: describeTarget(hovered), primary: primaryName }) +
+        cycleSuffix;
     } else {
-      this.statusEl.textContent = `Click an adjacent or overlapping area to merge into ${primaryName}`;
+      this.statusEl.textContent = t('merge.status.pickOther', { primary: primaryName });
     }
 
     if (queuedOthers.length > 0) {
-      this.hintEl.textContent = 'Enter apply · Shift+click add/remove · S swap · Esc back';
+      this.hintEl.textContent = t('common.hint.queued');
     } else {
-      this.hintEl.textContent = 'Shift+click multi-merge · S swap · Esc back';
+      this.hintEl.textContent = t('merge.hint.single');
     }
   }
 
