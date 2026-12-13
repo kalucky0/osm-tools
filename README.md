@@ -12,7 +12,7 @@ A browser extension that adds five area and line tools to the [OpenStreetMap iD 
 
 The tools show up as an **OSM Tools** group in iD's top toolbar, next to Point / Line / Area.
 
-The extension also adds a **Download** button next to Undo / Redo. iD only loads data for the part of the map you see, so a large area can be only partly loaded. Then iD and the tools refuse to edit it. Select the area and click **Download** to load all of it. The button is active only when the selection holds a relation that is not fully loaded.
+The extension also adds a **Load** button next to Undo / Redo. iD only loads data for the part of the map you see, so a large area can be only partly loaded. Then iD and the tools refuse to edit it. Select the area and click **Load** to load all of it. The button is active only when the selection holds a relation that is not fully loaded.
 
 ## Install
 

@@ -20,11 +20,11 @@ export const pl: Messages = {
   'common.notLoaded': 'Zaznaczony multipoligon nie jest w pełni wczytany',
   'common.hint.queued': 'Enter zastosuj · Shift+klik dodaj/usuń · S zamień · Esc wstecz',
 
-  'download.group': 'Pobierz',
-  'download.tooltip': 'Pobierz resztę zaznaczonej relacji',
-  'download.nothing': 'Nic do pobrania. Zaznacz relację, która nie została w pełni pobrana.',
-  'download.done': 'Relacja pobrana w całości',
-  'download.failed': 'Nie udało się pobrać',
+  'load.group': 'Załaduj',
+  'load.tooltip': 'Załaduj resztę zaznaczonej relacji',
+  'load.nothing': 'Nic do załadowania. Zaznacz relację, która nie została w pełni załadowana.',
+  'load.done': 'Relacja załadowana w całości',
+  'load.failed': 'Nie udało się załadować',
 
   'fill.label': 'Wypełnij',
   'fill.description': 'Utwórz obszar wypełniający dowolny region zamknięty liniami lub obszarami',

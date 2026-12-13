@@ -1,6 +1,6 @@
-import { mountDownloadButton } from '../core/download';
 import { hookIntoIdEditor } from '../core/hook';
 import { initLocale } from '../core/i18n';
+import { mountLoadButton } from '../core/load';
 import { ToolRegistry } from '../core/registry';
 import { createFillTool } from '../tools/fill';
 import { createMergeTool } from '../tools/merge';
@@ -20,5 +20,5 @@ hookIntoIdEditor((iD, context) => {
   registry.register(createParallelTool());
 
   registry.mount();
-  mountDownloadButton(iD, context);
+  mountLoadButton(iD, context);
 });

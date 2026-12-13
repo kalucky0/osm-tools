@@ -3,18 +3,18 @@ import { t } from './i18n';
 import { createToolbarGroup } from './toolbar';
 
 /**
- * Mounts a Download button left of iD's Undo / Redo. It loads the full data of selected
+ * Mounts a Load button left of iD's Undo / Redo. It loads the full data of selected
  * relations whose members are not all in the graph, e.g. a large multipolygon that does
  * not fit in the viewport.
  */
-export function mountDownloadButton(iD: IdNamespace, context: IdContext): void {
+export function mountLoadButton(iD: IdNamespace, context: IdContext): void {
   const container = context.containerNode();
   if (!container) return;
 
-  const { groupEl, joinedEl } = createToolbarGroup(t('download.group'));
+  const { groupEl, joinedEl } = createToolbarGroup(t('load.group'));
   const btn = document.createElement('button');
   btn.type = 'button';
-  btn.className = 'bar-button osm-tools-btn osm-tools-download';
+  btn.className = 'bar-button osm-tools-btn osm-tools-load';
   btn.innerHTML = '<svg class="icon"><use href="#iD-icon-load"></use></svg>';
   joinedEl.appendChild(btn);
 
@@ -60,7 +60,7 @@ export function mountDownloadButton(iD: IdNamespace, context: IdContext): void {
         context
           .ui()
           .flash.iconName(failed ? '#iD-icon-no' : '#iD-icon-load')
-          .label(t(failed ? 'download.failed' : 'download.done'))();
+          .label(t(failed ? 'load.failed' : 'load.done'))();
       });
     }
   });
@@ -69,18 +69,18 @@ export function mountDownloadButton(iD: IdNamespace, context: IdContext): void {
   update();
   context
     .container()
-    .select('.osm-tools-download')
+    .select('.osm-tools-load')
     .call(
       iD
         .uiTooltip()
         .placement('bottom')
-        .title(() => t(btn.classList.contains('disabled') ? 'download.nothing' : 'download.tooltip'))
+        .title(() => t(btn.classList.contains('disabled') ? 'load.nothing' : 'load.tooltip'))
         .keys(() => null)
         .scrollContainer(context.container().select('.top-toolbar')),
     );
 
-  context.on('enter.osm-tools-download', update);
-  context.history().on('merge.osm-tools-download', update);
+  context.on('enter.osm-tools-load', update);
+  context.history().on('merge.osm-tools-load', update);
 
   const toolbarEl = container.querySelector('.top-toolbar');
   if (toolbarEl) {
