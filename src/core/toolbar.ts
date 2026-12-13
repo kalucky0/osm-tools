@@ -5,6 +5,27 @@ import './toolbar.css';
 
 const GROUP_CLASS = 'osm-tools-toolbar-item';
 
+/** Builds a top bar group with the same markup as iD's `.toolbar-item`, under our own class. */
+export function createToolbarGroup(label: string): { groupEl: HTMLDivElement; joinedEl: HTMLDivElement } {
+  const groupEl = document.createElement('div');
+  groupEl.className = GROUP_CLASS;
+
+  const contentEl = document.createElement('div');
+  contentEl.className = 'item-content';
+
+  const joinedEl = document.createElement('div');
+  joinedEl.className = 'joined';
+  contentEl.appendChild(joinedEl);
+
+  const labelEl = document.createElement('div');
+  labelEl.className = 'item-label';
+  labelEl.textContent = label;
+
+  groupEl.appendChild(contentEl);
+  groupEl.appendChild(labelEl);
+  return { groupEl, joinedEl };
+}
+
 /**
  * Mounts an "OSM Tools" button group directly into iD's `.top-toolbar` right after
  * the native Add Feature (`old-modes`) group, using a distinct class name so iD's
@@ -20,22 +41,7 @@ export function mountToolbar(
     return { update: () => {}, destroy: () => {} };
   }
 
-  const groupEl = document.createElement('div');
-  groupEl.className = GROUP_CLASS;
-
-  const contentEl = document.createElement('div');
-  contentEl.className = 'item-content';
-
-  const joinedEl = document.createElement('div');
-  joinedEl.className = 'joined';
-  contentEl.appendChild(joinedEl);
-
-  const labelEl = document.createElement('div');
-  labelEl.className = 'item-label';
-  labelEl.textContent = t('toolbar.group');
-
-  groupEl.appendChild(contentEl);
-  groupEl.appendChild(labelEl);
+  const { groupEl, joinedEl } = createToolbarGroup(t('toolbar.group'));
 
   const buttons = new Map<string, HTMLButtonElement>();
 
