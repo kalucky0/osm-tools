@@ -1,15 +1,19 @@
+/* Colors, fonts and sizes copied from iD (css/10_colors.css and css/80_app.css). */
 :root {
   color-scheme: light dark;
-  --bg: #ffffff;
-  --text: #1f2328;
-  --muted: #59636e;
+  --bg-color: #fff;
+  --bg-color-2: #f6f6f6;
+  --border-color: #ccc;
+  --text-color: #333;
+  --passive-text-color: #888;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #161b22;
-    --text: #e6edf3;
-    --muted: #8b949e;
+    --bg-color: #212529;
+    --bg-color-2: #2b3035;
+    --border-color: #41464b;
+    --text-color: #dee2e6;
   }
 }
 
@@ -20,49 +24,52 @@
 body {
   margin: 0;
   width: 320px;
-  padding: 14px;
-  background: var(--bg);
-  color: var(--text);
+  background: var(--bg-color-2);
+  color: var(--text-color);
   font:
-    13px / 1.45 -apple-system,
+    normal 12px / 1.6667 ui-sans-serif,
+    -apple-system,
     BlinkMacSystemFont,
     "Segoe UI",
     Roboto,
+    "Helvetica Neue",
+    Arial,
     sans-serif;
 }
 
 .header {
-  margin-bottom: 12px;
-}
-
-.title-row {
+  position: relative;
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  padding: 14px 40px;
+  background: var(--bg-color);
+  border-bottom: 1px solid var(--border-color);
 }
 
-h1 {
+h3 {
   margin: 0;
   font-size: 16px;
-  font-weight: 700;
+  line-height: 1.25;
+  font-weight: bold;
 }
 
 .version {
+  position: absolute;
+  right: 10px;
   font-size: 11px;
-  color: var(--muted);
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: var(--passive-text-color);
 }
 
-.subtitle {
-  margin: 4px 0 0;
-  color: var(--muted);
-  font-size: 12px;
+.body {
+  padding: 15px 20px;
+}
+
+p {
+  margin: 0;
 }
 
 .footer {
   margin-top: 10px;
-  font-size: 11px;
-  color: var(--muted);
-  text-align: center;
+  color: var(--passive-text-color);
 }
