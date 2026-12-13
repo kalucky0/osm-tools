@@ -723,11 +723,22 @@ export function createParallelMode(toolCtx: ToolContext): IdMode {
     // Shift+Click: add/remove a connected open way to extend the parallel chain
     if (event.shiftKey) {
       const candidates = getVisibleWays();
+      // Match the Shift-hover preview, which skips locked ways: near a shared end node the
+      // locked way is often the closer hit and would otherwise swallow the extension click.
+      const extension = getHoveredWayAt(screenPx, candidates, new Set(lockedWayIds)).hovered;
+      if (extension) {
+        const nextIds = [...lockedWayIds, extension.wayId];
+        if (resolveChainFromIds(nextIds)) {
+          lockedWayIds = nextIds;
+          updatePreview();
+          return;
+        }
+      }
+
       const { hovered } = getHoveredWayAt(screenPx, candidates);
       if (!hovered) return;
 
-      const idx = lockedWayIds.indexOf(hovered.wayId);
-      if (idx !== -1) {
+      if (lockedWayIds.includes(hovered.wayId)) {
         if (lockedWayIds.length > 1) {
           const nextIds = lockedWayIds.filter((id) => id !== hovered.wayId);
           if (resolveChainFromIds(nextIds)) {
@@ -738,16 +749,10 @@ export function createParallelMode(toolCtx: ToolContext): IdMode {
         return;
       }
 
-      const nextIds = [...lockedWayIds, hovered.wayId];
-      if (resolveChainFromIds(nextIds)) {
-        lockedWayIds = nextIds;
-        updatePreview();
-      } else {
-        context
-          .ui()
-          .flash.iconName('#iD-icon-no')
-          .label('Shift+click a way connected at either end to extend the chain')();
-      }
+      context
+        .ui()
+        .flash.iconName('#iD-icon-no')
+        .label('Shift+click a way connected at either end to extend the chain')();
       return;
     }
 
