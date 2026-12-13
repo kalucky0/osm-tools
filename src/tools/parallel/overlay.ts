@@ -344,6 +344,10 @@ export class ParallelOverlay {
     return this.distInput !== null && document.activeElement === this.distInput;
   }
 
+  isHudNode(node: EventTarget | null): boolean {
+    return node instanceof Node && this.hudEl !== null && this.hudEl.contains(node);
+  }
+
   render(state: ParallelOverlayState): void {
     this.lastState = state;
     this.renderGeometry();

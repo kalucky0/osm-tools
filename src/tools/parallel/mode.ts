@@ -767,8 +767,9 @@ export function createParallelMode(toolCtx: ToolContext): IdMode {
     }
   }
 
-  function onSurfacePointerLeave(): void {
-    if (pendingDrag?.active) return;
+  function onSurfacePointerLeave(event: PointerEvent): void {
+    // Keep the last map position so the preview (and Apply) survives moving onto the HUD
+    if (pendingDrag?.active || overlay.isHudNode(event.relatedTarget)) return;
     rawMousePx = null;
     updatePreview();
   }
