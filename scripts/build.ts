@@ -20,7 +20,7 @@ async function copyIcons() {
 async function writeManifest() {
   const manifest = await Bun.file(join(ROOT, 'manifest.json')).json();
   manifest.version = pkg.version;
-  await Bun.write(join(DIST, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
+  await Bun.write(join(DIST, 'manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`);
 }
 
 async function buildBundles() {

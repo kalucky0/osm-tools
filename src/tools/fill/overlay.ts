@@ -10,9 +10,9 @@ function ringToSvgPath(ring: ResolvedRing, context: IdContext): string {
   let d = '';
   for (let i = 0; i < n; i++) {
     const [px, py] = context.projection(ring.vertices[i]!.lonLat);
-    d += (i === 0 ? 'M' : 'L') + `${px.toFixed(1)},${py.toFixed(1)}`;
+    d += `${i === 0 ? 'M' : 'L'}${px.toFixed(1)},${py.toFixed(1)}`;
   }
-  return d + 'Z';
+  return `${d}Z`;
 }
 
 export interface FillOverlayCallbacks {
@@ -143,7 +143,7 @@ export class FillOverlay {
 
     let d = ringToSvgPath(region.outer, this.context);
     for (let i = 0; i < region.inners.length; i++) {
-      d += ' ' + ringToSvgPath(region.inners[i]!, this.context);
+      d += ` ${ringToSvgPath(region.inners[i]!, this.context)}`;
     }
     this.fillPath.setAttribute('d', d);
 

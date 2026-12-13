@@ -180,7 +180,7 @@ export function createParallelMode(toolCtx: ToolContext): IdMode {
     const candidates: ParallelWayCandidate[] = [];
     for (let i = 0; i < wayIds.length; i++) {
       const ent = graph.hasEntity(wayIds[i]!);
-      if (!ent || ent.type !== 'way') return null;
+      if (ent?.type !== 'way') return null;
       const cand = extractParallelWay(ent, graph);
       if (!cand) return null;
       candidates.push(cand);
@@ -298,7 +298,7 @@ export function createParallelMode(toolCtx: ToolContext): IdMode {
 
   function buildActiveState() {
     const candidates = getVisibleWays();
-    const isDragging = pendingDrag !== null && pendingDrag.active;
+    const isDragging = pendingDrag?.active === true;
     const activeChain = isDragging ? resolveChainFromIds(pendingDrag!.wayIds) : getLockedChain();
     const isLocked = !isDragging && activeChain !== null;
 
@@ -947,7 +947,7 @@ export function createParallelMode(toolCtx: ToolContext): IdMode {
         for (const selId of lastNonParallelSelectedIDs) {
           if (seen.has(selId)) continue;
           const ent = graph.hasEntity(selId);
-          if (!ent || ent.type !== 'way') continue;
+          if (ent?.type !== 'way') continue;
           const cand = extractParallelWay(ent, graph);
           if (cand) {
             seen.add(selId);

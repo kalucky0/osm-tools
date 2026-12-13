@@ -37,9 +37,9 @@ function ringCoordsToSvgPath(coords: readonly Vec2[], context: IdContext): strin
   let d = '';
   for (let i = 0; i < n; i++) {
     const [px, py] = context.projection(coords[i]!);
-    d += (i === 0 ? 'M' : 'L') + `${px.toFixed(1)},${py.toFixed(1)}`;
+    d += `${i === 0 ? 'M' : 'L'}${px.toFixed(1)},${py.toFixed(1)}`;
   }
-  return d + 'Z';
+  return `${d}Z`;
 }
 
 function sliceRingToSvgPath(ring: SliceRing, context: IdContext): string {
@@ -48,15 +48,15 @@ function sliceRingToSvgPath(ring: SliceRing, context: IdContext): string {
   let d = '';
   for (let i = 0; i < n; i++) {
     const [px, py] = context.projection(ring.vertices[i]!.lonLat);
-    d += (i === 0 ? 'M' : 'L') + `${px.toFixed(1)},${py.toFixed(1)}`;
+    d += `${i === 0 ? 'M' : 'L'}${px.toFixed(1)},${py.toFixed(1)}`;
   }
-  return d + 'Z';
+  return `${d}Z`;
 }
 
 function pieceToSvgPath(piece: SlicePiece, context: IdContext): string {
   let d = sliceRingToSvgPath(piece.outer, context);
   for (let i = 0; i < piece.holes.length; i++) {
-    d += ' ' + sliceRingToSvgPath(piece.holes[i]!.ring, context);
+    d += ` ${sliceRingToSvgPath(piece.holes[i]!.ring, context)}`;
   }
   return d;
 }
@@ -69,7 +69,7 @@ function targetToSvgPath(target: SliceTarget, context: IdContext): string {
   }
   for (let i = 0; i < target.innerRings.length; i++) {
     const coords = target.innerRings[i]!.nodes.map((n) => n.loc);
-    d += ' ' + ringCoordsToSvgPath(coords, context);
+    d += ` ${ringCoordsToSvgPath(coords, context)}`;
   }
   return d;
 }
@@ -279,7 +279,7 @@ export class SliceOverlay {
       let d = '';
       for (let i = 0; i < cutPoints.length; i++) {
         const [px, py] = this.context.projection(cutPoints[i]!);
-        d += (i === 0 ? 'M' : 'L') + `${px.toFixed(1)},${py.toFixed(1)}`;
+        d += `${i === 0 ? 'M' : 'L'}${px.toFixed(1)},${py.toFixed(1)}`;
       }
       this.guidePath.setAttribute('d', d);
     } else {

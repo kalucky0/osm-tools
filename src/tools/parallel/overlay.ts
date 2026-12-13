@@ -58,9 +58,9 @@ function coordsToOpenOrClosedSvgPath(coords: readonly Vec2[], isClosed: boolean,
   let d = '';
   for (let i = 0; i < n; i++) {
     const [px, py] = context.projection(coords[i]!);
-    d += (i === 0 ? 'M' : 'L') + `${px.toFixed(1)},${py.toFixed(1)}`;
+    d += `${i === 0 ? 'M' : 'L'}${px.toFixed(1)},${py.toFixed(1)}`;
   }
-  return isClosed ? d + 'Z' : d;
+  return isClosed ? `${d}Z` : d;
 }
 
 function sideLabel(side: OffsetSide): string {
@@ -565,7 +565,7 @@ export class ParallelOverlay {
 
     // 7. Status & hint text
     const cycleSuffix =
-      overlapCount > 1 ? ' ' + t('common.cycle', { index: overlapIndex + 1, count: overlapCount }) : '';
+      overlapCount > 1 ? ` ${t('common.cycle', { index: overlapIndex + 1, count: overlapCount })}` : '';
 
     this.statusEl.classList.remove('is-ready', 'is-warning');
 

@@ -40,9 +40,9 @@ function coordsToSvgPath(coords: readonly Vec2[], context: IdContext): string {
   let d = '';
   for (let i = 0; i < n; i++) {
     const [px, py] = context.projection(coords[i]!);
-    d += (i === 0 ? 'M' : 'L') + `${px.toFixed(1)},${py.toFixed(1)}`;
+    d += `${i === 0 ? 'M' : 'L'}${px.toFixed(1)},${py.toFixed(1)}`;
   }
-  return d + 'Z';
+  return `${d}Z`;
 }
 
 function subtractRingToSvgPath(ring: SubtractRing, context: IdContext): string {
@@ -51,15 +51,15 @@ function subtractRingToSvgPath(ring: SubtractRing, context: IdContext): string {
   let d = '';
   for (let i = 0; i < n; i++) {
     const [px, py] = context.projection(ring.vertices[i]!.lonLat);
-    d += (i === 0 ? 'M' : 'L') + `${px.toFixed(1)},${py.toFixed(1)}`;
+    d += `${i === 0 ? 'M' : 'L'}${px.toFixed(1)},${py.toFixed(1)}`;
   }
-  return d + 'Z';
+  return `${d}Z`;
 }
 
 function pieceToSvgPath(piece: SubtractPiece, context: IdContext): string {
   let d = subtractRingToSvgPath(piece.outer, context);
   for (let i = 0; i < piece.holes.length; i++) {
-    d += ' ' + subtractRingToSvgPath(piece.holes[i]!.ring, context);
+    d += ` ${subtractRingToSvgPath(piece.holes[i]!.ring, context)}`;
   }
   return d;
 }
@@ -67,7 +67,7 @@ function pieceToSvgPath(piece: SubtractPiece, context: IdContext): string {
 function carvedFaceToSvgPath(face: CarvedFace, context: IdContext): string {
   let d = coordsToSvgPath(face.outer, context);
   for (let i = 0; i < face.holes.length; i++) {
-    d += ' ' + coordsToSvgPath(face.holes[i]!, context);
+    d += ` ${coordsToSvgPath(face.holes[i]!, context)}`;
   }
   return d;
 }
@@ -80,7 +80,7 @@ function targetToSvgPath(target: SliceTarget, context: IdContext): string {
   }
   for (let i = 0; i < target.innerRings.length; i++) {
     const coords = target.innerRings[i]!.nodes.map((n) => n.loc);
-    d += ' ' + coordsToSvgPath(coords, context);
+    d += ` ${coordsToSvgPath(coords, context)}`;
   }
   return d;
 }
@@ -443,7 +443,7 @@ export class SubtractOverlay {
 
     // 5. Status text
     const cycleSuffix =
-      overlapCount > 1 ? ' ' + t('common.cycle', { index: overlapIndex + 1, count: overlapCount }) : '';
+      overlapCount > 1 ? ` ${t('common.cycle', { index: overlapIndex + 1, count: overlapCount })}` : '';
 
     this.statusEl.classList.remove('is-ready', 'is-warning');
 

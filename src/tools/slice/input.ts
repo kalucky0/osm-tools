@@ -4,7 +4,7 @@ import { type InputNode, type InputWay, SNAP_EPS } from '../../geometry/planar';
 import { type BBox, computeBBox, signedArea } from '../../geometry/polygon';
 import { pointInAreaMercator, type SliceAreaInput, type SliceRingInput } from '../../geometry/slice-area';
 import type { Vec2 } from '../../geometry/vec';
-import type { EntityId, IdEntity, IdGraph, IdRelation, IdWay, Tags } from '../../types/id';
+import type { EntityId, IdEntity, IdGraph, IdNode, IdRelation, IdWay, Tags } from '../../types/id';
 
 export interface SliceTarget extends SliceAreaInput {
   readonly entityId: EntityId;
@@ -34,7 +34,7 @@ function nodesMatch(a: InputNode, b: InputNode): boolean {
 function readWayAsInput(way: IdWay, graph: IdGraph): InputWay | null {
   if (way.nodes.length < 2 || way.isDegenerate()) return null;
 
-  let childNodes;
+  let childNodes: IdNode[];
   try {
     childNodes = graph.childNodes(way);
   } catch {
@@ -46,7 +46,7 @@ function readWayAsInput(way: IdWay, graph: IdGraph): InputWay | null {
   const nodes: InputNode[] = [];
   for (let i = 0; i < childNodes.length; i++) {
     const n = childNodes[i];
-    if (!n || !n.loc || n.isDegenerate()) return null;
+    if (!n?.loc || n.isDegenerate()) return null;
     nodes.push({ id: n.id, loc: n.loc });
   }
 
@@ -292,7 +292,7 @@ export function extractSliceTarget(entity: IdEntity, graph: IdGraph): SliceTarge
       if (m.role !== 'outer' && m.role !== '' && m.role !== 'inner') continue;
 
       const memberEnt = graph.hasEntity(m.id);
-      if (!memberEnt || memberEnt.type !== 'way') {
+      if (memberEnt?.type !== 'way') {
         // Incomplete multipolygon (unloaded member way) — refuse to slice safely
         return null;
       }
@@ -345,7 +345,7 @@ export function extractVisibleSliceTargets(
       for (let p = 0; p < parents.length; p++) {
         const rel = parents[p]!;
         if (!rel.isMultipolygon() || relationMap.has(rel.id)) continue;
-        if (isHidden && isHidden(rel, graph, 'area')) continue;
+        if (isHidden?.(rel, graph, 'area')) continue;
         relationMap.set(rel.id, rel);
       }
     }

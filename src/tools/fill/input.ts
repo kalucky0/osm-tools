@@ -1,6 +1,6 @@
 import type { InputNode, InputWay } from '../../geometry/planar';
 import type { Vec2 } from '../../geometry/vec';
-import type { IdEntity, IdExtent, IdGraph, IdWay } from '../../types/id';
+import type { IdEntity, IdExtent, IdGraph, IdNode, IdWay } from '../../types/id';
 
 export function extentContainsExtent(outer: [Vec2, Vec2], inner: IdExtent): boolean {
   return (
@@ -26,7 +26,7 @@ export function toInputWays(entities: readonly IdEntity[], graph: IdGraph): Inpu
     const way = entity as IdWay;
     if (way.nodes.length < 2) continue;
 
-    let childNodes;
+    let childNodes: IdNode[];
     try {
       childNodes = graph.childNodes(way);
     } catch {
@@ -36,7 +36,7 @@ export function toInputWays(entities: readonly IdEntity[], graph: IdGraph): Inpu
     const nodes: InputNode[] = [];
     for (let k = 0; k < childNodes.length; k++) {
       const n = childNodes[k];
-      if (!n || !n.loc || n.isDegenerate()) continue;
+      if (!n?.loc || n.isDegenerate()) continue;
       nodes.push({ id: n.id, loc: n.loc });
     }
 

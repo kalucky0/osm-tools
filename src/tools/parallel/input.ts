@@ -3,7 +3,7 @@ import { projectMercator } from '../../geometry/mercator';
 import { computeLatScale } from '../../geometry/parallel-way';
 import { type BBox, computeBBox } from '../../geometry/polygon';
 import type { Vec2 } from '../../geometry/vec';
-import type { IdEntity, IdGraph, IdProjection, IdWay, NodeId, Tags, WayId } from '../../types/id';
+import type { IdEntity, IdGraph, IdNode, IdProjection, IdWay, NodeId, Tags, WayId } from '../../types/id';
 
 export interface ParallelWayNode {
   readonly id: NodeId;
@@ -89,7 +89,7 @@ function computePolylineLengthMeters(merc: readonly Vec2[], isClosed: boolean, l
 export function extractParallelWay(way: IdWay, graph: IdGraph): ParallelWayCandidate | null {
   if (way.nodes.length < 2 || way.isDegenerate()) return null;
 
-  let childNodes;
+  let childNodes: IdNode[];
   try {
     childNodes = graph.childNodes(way);
   } catch {
@@ -100,7 +100,7 @@ export function extractParallelWay(way: IdWay, graph: IdGraph): ParallelWayCandi
   const nodes: ParallelWayNode[] = [];
   for (let i = 0; i < childNodes.length; i++) {
     const n = childNodes[i];
-    if (!n || !n.loc || n.isDegenerate()) return null;
+    if (!n?.loc || n.isDegenerate()) return null;
     nodes.push({ id: n.id, loc: n.loc });
   }
 
@@ -145,7 +145,7 @@ export function extractVisibleParallelWays(
     seen.add(ent.id);
 
     const geom = ent.geometry(graph);
-    if (isHidden && isHidden(ent, graph, geom)) continue;
+    if (isHidden?.(ent, graph, geom)) continue;
 
     const candidate = extractParallelWay(ent, graph);
     if (candidate) out.push(candidate);

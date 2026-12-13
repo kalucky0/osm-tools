@@ -281,7 +281,7 @@ export function createMergeMode(toolCtx: ToolContext): IdMode {
     if (!context.editable() || others.length === 0) return;
 
     const mergeRes = evaluateMerge(primary, others);
-    if (!mergeRes || mergeRes.status !== 'ok') {
+    if (mergeRes?.status !== 'ok') {
       context.ui().flash.iconName('#iD-icon-no').label(t('merge.selectedNotTouching'))();
       return;
     }

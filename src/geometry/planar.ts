@@ -226,8 +226,8 @@ export function buildPlanarGraph(ways: readonly InputWay[]): PlanarGraph {
   const testedPairs = new Set<string>();
 
   function testSegmentPair(i: number, j: number) {
-    const aIdx = i < j ? i : j;
-    const bIdx = i < j ? j : i;
+    const aIdx = Math.min(i, j);
+    const bIdx = Math.max(i, j);
     const pairKey = `${aIdx}:${bIdx}`;
     if (testedPairs.has(pairKey)) return;
     testedPairs.add(pairKey);

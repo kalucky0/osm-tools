@@ -72,7 +72,7 @@ function applyBoundarySplitsToNodes(nodes: readonly NodeId[], splitMap: SplitSeg
 function updateWayAction(wayId: WayId, attrs: Partial<{ nodes: NodeId[]; tags: Tags }>): IdAction {
   return (g) => {
     const cur = g.hasEntity(wayId);
-    if (!cur || cur.type !== 'way') return g;
+    if (cur?.type !== 'way') return g;
     return g.replace(cur.update(attrs));
   };
 }
@@ -80,7 +80,7 @@ function updateWayAction(wayId: WayId, attrs: Partial<{ nodes: NodeId[]; tags: T
 function updateRelationAction(relId: EntityId, attrs: Partial<{ members: IdRelationMember[]; tags: Tags }>): IdAction {
   return (g) => {
     const cur = g.hasEntity(relId);
-    if (!cur || cur.type !== 'relation') return g;
+    if (cur?.type !== 'relation') return g;
     return g.replace(cur.update(attrs));
   };
 }
@@ -102,7 +102,7 @@ function removeOrphanedNodesAction(candidateNodeIds: readonly NodeId[]): IdActio
     let next = g;
     for (let i = 0; i < candidateNodeIds.length; i++) {
       const ent = next.hasEntity(candidateNodeIds[i]!);
-      if (!ent || ent.type !== 'node') continue;
+      if (ent?.type !== 'node') continue;
       if (Object.keys(ent.tags).length > 0) continue;
       if (next.parentWays(ent).length > 0) continue;
       if (next.parentRelations(ent).length > 0) continue;
@@ -422,7 +422,7 @@ export function createSubtractActions(
 
     const isExclusiveWay = (wayId: WayId, allowLegacyOuterTags: boolean): boolean => {
       const ent = graph.hasEntity(wayId);
-      if (!ent || ent.type !== 'way') return false;
+      if (ent?.type !== 'way') return false;
       const hasTags = Object.keys(ent.tags).length > 0;
       if (hasTags && !allowLegacyOuterTags) return false;
       const parentRels = graph.parentRelations(ent);
@@ -660,7 +660,7 @@ export function createSubtractActions(
     const candidateOrphanNodes = new Set<NodeId>();
     for (const wid of replacedOrDeletedWayIds) {
       const origEnt = graph.hasEntity(wid);
-      if (!origEnt || origEnt.type !== 'way') continue;
+      if (origEnt?.type !== 'way') continue;
       for (let i = 0; i < origEnt.nodes.length; i++) {
         candidateOrphanNodes.add(origEnt.nodes[i]!);
       }

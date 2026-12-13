@@ -45,7 +45,7 @@ export function mountToolbar(
     if (groupEl.parentElement === toolbar) return true;
 
     const modesGroup = toolbar.querySelector('.toolbar-item.old-modes');
-    if (modesGroup && modesGroup.nextSibling) {
+    if (modesGroup?.nextSibling) {
       toolbar.insertBefore(groupEl, modesGroup.nextSibling);
     } else if (modesGroup) {
       toolbar.appendChild(groupEl);
