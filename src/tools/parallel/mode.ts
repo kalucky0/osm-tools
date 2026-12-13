@@ -629,6 +629,8 @@ export function createParallelMode(toolCtx: ToolContext): IdMode {
     const screenPx = getEventScreenPx(event);
     const surfaceNode = context.surface().node();
     if (!screenPx || !surfaceNode) return;
+    // The HUD floats over the map: moving to its buttons must not change the previewed offset
+    if (!(event.target instanceof Node) || !surfaceNode.contains(event.target)) return;
     const rect = surfaceNode.getBoundingClientRect();
     if (
       event.clientX < rect.left ||
