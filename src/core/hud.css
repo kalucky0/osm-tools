@@ -21,6 +21,8 @@
   line-height: 1.2;
   white-space: nowrap;
   user-select: none;
+  /* iD's valid green is too saturated for text on the bar */
+  --osm-tools-hud-green: color-mix(in srgb, var(--valid-text-color, #0b0) 55%, var(--text-color, #333333));
 }
 
 /* iD's built CSS styles `.ideditor button` and `.ideditor button:focus`, so HUD rules
@@ -65,7 +67,7 @@
 }
 
 .ideditor .osm-tools-hud .osm-tools-hud-chip.is-green {
-  --chip-color: var(--valid-text-color, #0b0);
+  --chip-color: var(--osm-tools-hud-green);
 }
 
 .ideditor .osm-tools-hud .osm-tools-hud-chip.is-amber {
@@ -94,7 +96,7 @@
 }
 
 .ideditor .osm-tools-hud .osm-tools-hud-status.is-ready {
-  color: var(--valid-text-color, #0b0);
+  color: var(--osm-tools-hud-green);
 }
 
 .ideditor .osm-tools-hud .osm-tools-hud-status.is-warning {
