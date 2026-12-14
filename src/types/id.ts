@@ -188,6 +188,8 @@ export interface IdContext {
   hasEntity(id: EntityId): IdEntity | undefined;
   entity(id: EntityId): IdEntity;
   selectedIDs(): EntityId[];
+  /** The OSM API service, or null when iD runs without one. */
+  connection(): unknown;
   /** Loads the full entity and its parent relations; `callback` runs once per request. */
   loadEntity(id: EntityId, callback?: (err?: unknown) => void): void;
   perform(...args: [...IdAction[], string] | IdAction[]): void;

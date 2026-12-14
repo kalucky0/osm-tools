@@ -46,6 +46,11 @@ export function mountLoadButton(iD: IdNamespace, context: IdContext): void {
     e.preventDefault();
     const ids = incompleteIds();
     if (loading || !ids.length) return;
+    // Without a connection iD's loadEntity never runs the callback, so the button would stay busy.
+    if (!context.connection()) {
+      context.ui().flash.iconName('#iD-icon-no').label(t('load.failed'))();
+      return;
+    }
 
     loading = true;
     update();
