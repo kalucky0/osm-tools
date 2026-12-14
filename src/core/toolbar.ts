@@ -78,7 +78,8 @@ export function mountToolbar(
 
         const iconWrap = document.createElement('span');
         iconWrap.className = 'osm-tools-icon';
-        iconWrap.innerHTML = definition.iconSvg;
+        const icon = new DOMParser().parseFromString(definition.iconSvg, 'image/svg+xml').documentElement;
+        iconWrap.appendChild(icon);
         btn.appendChild(iconWrap);
 
         const textSpan = document.createElement('span');
