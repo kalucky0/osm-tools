@@ -17,8 +17,12 @@ export function padExtentTuple(ext: IdExtent, ratio: number): [Vec2, Vec2] {
   ];
 }
 
+// Lifecycle values for ways that are not (or no longer) on the ground
+const NOT_BUILT = new Set(['proposed', 'abandoned', 'razed', 'dismantled']);
+
 function isRoad(way: IdWay): boolean {
-  return Boolean(way.tags.highway || way.tags.railway) && !way.isArea();
+  const kind = way.tags.highway || way.tags.railway;
+  return kind !== undefined && kind !== '' && !NOT_BUILT.has(kind) && !way.isArea();
 }
 
 /**
