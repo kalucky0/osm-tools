@@ -344,7 +344,7 @@ function computeJoin(prev: OffsetSeg, curr: OffsetSeg, dMerc: number): JoinResul
   };
 }
 
-function emitRoundArc(
+export function emitRoundArc(
   center: Vec2,
   startPt: Vec2,
   endPt: Vec2,

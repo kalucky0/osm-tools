@@ -1,6 +1,6 @@
 import { buildPlanarSubdivision, type PlanarSubdivision, type SimpleRing } from './dcel';
 import { projectMercator } from './mercator';
-import { buildPlanarGraph, type InputWay, type PlanarVertex, SNAP_EPS } from './planar';
+import { buildPlanarGraph, type PlanarInputWay, type PlanarVertex, SNAP_EPS } from './planar';
 import { bboxContainsBBox, bboxContainsPoint, pointInRingStrict } from './polygon';
 import type { Vec2 } from './vec';
 
@@ -32,7 +32,7 @@ export class FillIndex {
   readonly subdivision: PlanarSubdivision;
   private readonly closedWayNodeCount: Map<string, number>;
 
-  constructor(ways: readonly InputWay[]) {
+  constructor(ways: readonly PlanarInputWay[]) {
     this.closedWayNodeCount = new Map();
     for (const w of ways) {
       if (w.isClosed && w.nodes.length >= 4) {
@@ -187,6 +187,6 @@ export class FillIndex {
   }
 }
 
-export function findEnclosedRegion(ways: readonly InputWay[], queryLonLat: Vec2): EnclosedRegion | null {
+export function findEnclosedRegion(ways: readonly PlanarInputWay[], queryLonLat: Vec2): EnclosedRegion | null {
   return new FillIndex(ways).findEnclosedRegion(queryLonLat);
 }

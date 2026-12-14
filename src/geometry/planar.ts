@@ -12,6 +12,13 @@ export interface InputWay {
   isClosed: boolean;
 }
 
+/** Like InputWay, but a node with a null id is synthetic and never maps to an OSM node. */
+export interface PlanarInputWay {
+  id: string;
+  nodes: Array<{ id: string | null; loc: Vec2 }>;
+  isClosed: boolean;
+}
+
 export interface PlanarVertex {
   id: number;
   x: number;
@@ -64,7 +71,7 @@ function cellKey(cx: number, cy: number): string {
  * - Splits all crossing segments, T-junctions, and collinear overlaps
  * - Deduplicates undirected edges while preserving originating wayIds
  */
-export function buildPlanarGraph(ways: readonly InputWay[]): PlanarGraph {
+export function buildPlanarGraph(ways: readonly PlanarInputWay[]): PlanarGraph {
   const vertices: PlanarVertex[] = [];
   const vertexGrid = new Map<string, number[]>();
 
@@ -151,7 +158,7 @@ export function buildPlanarGraph(ways: readonly InputWay[]): PlanarGraph {
     for (let i = 0; i < nodes.length; i++) {
       const node = nodes[i]!;
       const [x, y] = projectMercator(node.loc);
-      const vid = getOrCreateVertex(x, y, node.loc, node.id, way.id);
+      const vid = getOrCreateVertex(x, y, node.loc, node.id ?? undefined, way.id);
 
       if (prevVid !== -1 && prevVid !== vid) {
         const key = edgeKey(prevVid, vid);
