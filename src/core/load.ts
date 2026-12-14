@@ -2,6 +2,12 @@ import type { EntityId, IdContext, IdNamespace } from '../types/id';
 import { t } from './i18n';
 import { createToolbarGroup } from './toolbar';
 
+const LOAD_TIMEOUT_MS = 60_000;
+
+function timeout(ms: number): Promise<false> {
+  return new Promise((resolve) => window.setTimeout(() => resolve(false), ms));
+}
+
 /**
  * Mounts a Load button left of iD's Undo / Redo. It loads the full data of selected
  * relations whose members are not all in the graph, e.g. a large multipolygon that does
@@ -42,32 +48,45 @@ export function mountLoadButton(iD: IdNamespace, context: IdContext): void {
     toolbar.insertBefore(groupEl, undoRedo);
   }
 
-  btn.addEventListener('click', (e) => {
+  function flashResult(ok: boolean) {
+    context
+      .ui()
+      .flash.iconName(ok ? '#iD-icon-load' : '#iD-icon-no')
+      .label(t(ok ? 'load.done' : 'load.failed'))();
+  }
+
+  /** Resolves to true when every relation loaded without an error. */
+  function loadRelations(ids: EntityId[]): Promise<boolean> {
+    return new Promise((resolve) => {
+      // loadEntity calls back twice per relation
+      let pending = ids.length * 2;
+      let ok = true;
+      for (const id of ids) {
+        context.loadEntity(id, (err) => {
+          if (err) ok = false;
+          if (--pending === 0) resolve(ok);
+        });
+      }
+    });
+  }
+
+  btn.addEventListener('click', async (e) => {
     e.preventDefault();
     const ids = incompleteIds();
     if (loading || !ids.length) return;
     // Without a connection iD's loadEntity never runs the callback, so the button would stay busy.
     if (!context.connection()) {
-      context.ui().flash.iconName('#iD-icon-no').label(t('load.failed'))();
+      flashResult(false);
       return;
     }
 
     loading = true;
     update();
-    let pending = ids.length * 2;
-    let failed = false;
-    for (const id of ids) {
-      context.loadEntity(id, (err) => {
-        if (err) failed = true;
-        if (--pending > 0) return;
-        loading = false;
-        update();
-        context
-          .ui()
-          .flash.iconName(failed ? '#iD-icon-no' : '#iD-icon-load')
-          .label(t(failed ? 'load.failed' : 'load.done'))();
-      });
-    }
+    // iD drops pending callbacks when its OSM service resets (e.g. a connection switch).
+    const ok = await Promise.race([loadRelations(ids), timeout(LOAD_TIMEOUT_MS)]);
+    loading = false;
+    update();
+    flashResult(ok);
   });
 
   ensureMounted();
