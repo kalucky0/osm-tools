@@ -25,7 +25,11 @@ async function writeManifest() {
 
 async function buildBundles() {
   const result = await Bun.build({
-    entrypoints: [join(ROOT, 'src/content/main.ts'), join(ROOT, 'src/popup/popup.html')],
+    entrypoints: [
+      join(ROOT, 'src/content/main.ts'),
+      join(ROOT, 'src/background/main.ts'),
+      join(ROOT, 'src/popup/popup.html'),
+    ],
     root: join(ROOT, 'src'),
     outdir: DIST,
     naming: { chunk: '[dir]/[name]-[hash].[ext]', asset: '[dir]/[name]-[hash].[ext]' },

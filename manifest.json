@@ -8,6 +8,10 @@
     "48": "icons/icon-48.png",
     "128": "icons/icon-128.png"
   },
+  "permissions": ["alarms"],
+  "background": {
+    "service_worker": "background/main.js"
+  },
   "action": {
     "default_title": "OSM iD Tools",
     "default_popup": "popup/popup.html",
