@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.1] - 2026-12-14
+
+### Fixed
+
+- Firefox for Android now needs version 142 or newer. Older versions do not support the data collection setting in the manifest. Desktop Firefox still needs 140 or newer.
+- Tool icons no longer use `innerHTML`, which Mozilla's add-on check flagged.
+
 ## [0.2.0] - 2026-12-14
 
 ### Added
@@ -24,5 +31,6 @@
 
 First release, for Chrome and other Chromium browsers. Adds five tools to the iD editor: Fill, Slice, Subtract, Merge and Parallel.
 
+[0.2.1]: https://github.com/kalucky0/osm-tools/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/kalucky0/osm-tools/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/kalucky0/osm-tools/releases/tag/v0.1.0
