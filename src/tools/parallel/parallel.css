@@ -133,47 +133,10 @@
   user-select: none;
 }
 
-/* Meter input inside the shared HUD bar */
-.ideditor .osm-tools-hud .osm-tools-parallel-dist-wrap {
-  display: inline-flex;
-  flex: 0 0 auto;
-  align-items: center;
-  gap: 2px;
-  height: 40px;
-  padding: 0 10px;
-  border-right: 1px solid rgba(0, 0, 0, 0.5);
-  background: var(--bg-color-2, #f6f6f6);
-}
-
-.ideditor .osm-tools-hud .osm-tools-parallel-dist-wrap[hidden] {
-  display: none;
-}
-
-.ideditor .osm-tools-hud .osm-tools-parallel-dist-wrap:focus-within,
-.ideditor .osm-tools-hud .osm-tools-parallel-dist-wrap.is-locked-value {
+.ideditor .osm-tools-hud .osm-tools-hud-dist-wrap.is-locked-value {
   box-shadow: inset 0 -2px 0 var(--link-color, #7092ff);
 }
 
-.ideditor .osm-tools-hud .osm-tools-parallel-dist-wrap.is-snapped {
+.ideditor .osm-tools-hud .osm-tools-hud-dist-wrap.is-snapped {
   box-shadow: inset 0 -2px 0 var(--warning-icon-color, #f90);
-}
-
-.ideditor .osm-tools-hud .osm-tools-parallel-dist-input {
-  width: 44px;
-  height: auto;
-  border: none;
-  outline: none;
-  background: transparent;
-  color: var(--text-color, #333333);
-  font-size: 12px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  text-align: right;
-  padding: 1px 0;
-}
-
-.ideditor .osm-tools-hud .osm-tools-parallel-dist-unit {
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--muted-text-color, #aaa);
 }

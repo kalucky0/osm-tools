@@ -207,12 +207,12 @@ export class ParallelOverlay {
       });
 
       const distWrap = document.createElement('div');
-      distWrap.className = 'osm-tools-parallel-dist-wrap';
+      distWrap.className = 'osm-tools-hud-dist-wrap';
 
       const distInput = document.createElement('input');
       distInput.type = 'text';
       distInput.inputMode = 'decimal';
-      distInput.className = 'osm-tools-parallel-dist-input';
+      distInput.className = 'osm-tools-hud-dist-input';
       distInput.placeholder = '0.0';
       distInput.setAttribute('aria-label', t('parallel.distanceLabel'));
       distInput.title = t('parallel.distanceTitle');
@@ -234,7 +234,7 @@ export class ParallelOverlay {
       distInput.addEventListener('keyup', (e) => e.stopPropagation());
 
       const distUnit = document.createElement('span');
-      distUnit.className = 'osm-tools-parallel-dist-unit';
+      distUnit.className = 'osm-tools-hud-dist-unit';
       distUnit.textContent = 'm';
 
       distWrap.appendChild(distInput);
