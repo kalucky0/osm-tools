@@ -1,46 +1,60 @@
 import { t } from '../../core/i18n';
 import type { ToolContext } from '../../core/registry';
 import { type EnclosedRegion, FillIndex } from '../../geometry/enclosed-region';
+import type { InputWay } from '../../geometry/planar';
+import { isNearRoad, roadBufferWays } from '../../geometry/road-buffer';
 import type { Vec2 } from '../../geometry/vec';
 import type { IdGraph, IdMode } from '../../types/id';
 import { createFillActions } from './action';
 import { extentContainsExtent, padExtentTuple, toInputWays } from './input';
-import { FillOverlay } from './overlay';
+import { FillOverlay, type FillOverlayState } from './overlay';
 
 export const FILL_TOOL_ID = 'osm-tools-fill';
 
 const PREF_SHARE_KEY = 'osm-tools:fill:shareVertices';
+const PREF_ROAD_OFFSET_KEY = 'osm-tools:fill:roadOffset';
+const PREF_ROAD_OFFSET_METERS_KEY = 'osm-tools:fill:roadOffsetMeters';
+const DEFAULT_ROAD_OFFSET_METERS = 3;
 const CLICK_DRAG_TOLERANCE_PX = 6;
 const EXTENT_PAD_RATIO = 0.5;
 
-function loadSharePreference(): boolean {
+function loadPreference(key: string): string | null {
   try {
-    const val = window.localStorage.getItem(PREF_SHARE_KEY);
-    if (val === 'false') return false;
-    return true;
+    return window.localStorage.getItem(key);
   } catch {
-    return true;
+    return null;
   }
 }
 
-function saveSharePreference(val: boolean): void {
+function savePreference(key: string, val: string): void {
   try {
-    window.localStorage.setItem(PREF_SHARE_KEY, String(val));
+    window.localStorage.setItem(key, val);
   } catch {
     // Ignore storage errors (e.g. private browsing)
   }
 }
 
+/** Positive meters from user text (a decimal comma is fine), or null. */
+function parseMeters(raw: string | null): number | null {
+  if (raw === null) return null;
+  const val = Number(raw.trim().replace(',', '.'));
+  return Number.isFinite(val) && val > 0 ? val : null;
+}
+
 export function createFillMode(toolCtx: ToolContext): IdMode {
   const { iD, context } = toolCtx;
 
-  let shareDefault = loadSharePreference();
+  let shareDefault = loadPreference(PREF_SHARE_KEY) !== 'false';
+  let roadOffset = loadPreference(PREF_ROAD_OFFSET_KEY) === 'true';
+  let roadOffsetMeters = parseMeters(loadPreference(PREF_ROAD_OFFSET_METERS_KEY)) ?? DEFAULT_ROAD_OFFSET_METERS;
   let altPressed = false;
   let lastMouseLonLat: Vec2 | null = null;
   let currentRegion: EnclosedRegion | null = null;
+  let nearRoad = false;
 
   // Cached planar subdivision index — rebuilt lazily when graph, filters, or viewport change
   let cachedIndex: FillIndex | null = null;
+  let cachedRoads: InputWay[] = [];
   let cachedGraph: IdGraph | null = null;
   let cachedExtent: [Vec2, Vec2] | null = null;
 
@@ -52,10 +66,42 @@ export function createFillMode(toolCtx: ToolContext): IdMode {
   const overlay = new FillOverlay(context, {
     onToggleShareDefault() {
       shareDefault = !shareDefault;
-      saveSharePreference(shareDefault);
-      overlay.render(currentRegion, effectiveShare(), shareDefault);
+      savePreference(PREF_SHARE_KEY, String(shareDefault));
+      renderOverlay();
+    },
+    onToggleRoadOffset() {
+      roadOffset = !roadOffset;
+      savePreference(PREF_ROAD_OFFSET_KEY, String(roadOffset));
+      onRoadOffsetChange();
+    },
+    onRoadOffsetInput(raw) {
+      const meters = parseMeters(raw);
+      if (meters === null || meters === roadOffsetMeters) return;
+      roadOffsetMeters = meters;
+      savePreference(PREF_ROAD_OFFSET_METERS_KEY, String(meters));
+      onRoadOffsetChange();
     },
   });
+
+  function overlayState(region: EnclosedRegion | null): FillOverlayState {
+    return {
+      region,
+      nearRoad,
+      effectiveShare: effectiveShare(),
+      defaultShare: shareDefault,
+      roadOffset,
+      roadOffsetMeters,
+    };
+  }
+
+  function renderOverlay(region = currentRegion): void {
+    overlay.render(overlayState(region));
+  }
+
+  function onRoadOffsetChange(): void {
+    invalidateCache();
+    updateHoverPreview();
+  }
 
   function effectiveShare(): boolean {
     return altPressed ? !shareDefault : shareDefault;
@@ -63,6 +109,7 @@ export function createFillMode(toolCtx: ToolContext): IdMode {
 
   function invalidateCache(): void {
     cachedIndex = null;
+    cachedRoads = [];
     cachedGraph = null;
     cachedExtent = null;
   }
@@ -81,22 +128,31 @@ export function createFillMode(toolCtx: ToolContext): IdMode {
     const rawEntities = context.history().intersects(queryExtent);
     const visibleEntities = context.features().filter(rawEntities, graph);
 
-    cachedIndex = new FillIndex(toInputWays(visibleEntities, graph));
+    const { ways, roads } = toInputWays(visibleEntities, graph);
+    cachedIndex = new FillIndex(roadOffset ? [...ways, ...roadBufferWays(roads, roadOffsetMeters)] : ways);
+    cachedRoads = roads;
     cachedGraph = graph;
     cachedExtent = paddedTuple;
     return cachedIndex;
   }
 
+  /** The region under `lonLat`; null with `nearRoad` set when the point is inside the road offset. */
+  function findRegion(lonLat: Vec2): EnclosedRegion | null {
+    const index = getFillIndex();
+    nearRoad = roadOffset && isNearRoad(lonLat, cachedRoads, roadOffsetMeters);
+    return nearRoad ? null : index.findEnclosedRegion(lonLat);
+  }
+
   function updateHoverPreview(): void {
     if (!lastMouseLonLat || !context.editable()) {
       currentRegion = null;
-      overlay.render(null, effectiveShare(), shareDefault);
+      nearRoad = false;
+      renderOverlay();
       return;
     }
 
-    const index = getFillIndex();
-    currentRegion = index.findEnclosedRegion(lastMouseLonLat);
-    overlay.render(currentRegion, effectiveShare(), shareDefault);
+    currentRegion = findRegion(lastMouseLonLat);
+    renderOverlay();
   }
 
   function scheduleHoverPreview(): void {
@@ -161,11 +217,13 @@ export function createFillMode(toolCtx: ToolContext): IdMode {
     const lonLat = getEventLonLat(event);
     if (!lonLat) return;
 
-    const index = getFillIndex();
-    const region = index.findEnclosedRegion(lonLat);
+    const region = findRegion(lonLat);
 
     if (!region) {
-      context.ui().flash.iconName('#iD-icon-no').label(t('fill.notEnclosed'))();
+      context
+        .ui()
+        .flash.iconName('#iD-icon-no')
+        .label(t(nearRoad ? 'fill.nearRoad' : 'fill.notEnclosed'))();
       return;
     }
 
@@ -184,14 +242,15 @@ export function createFillMode(toolCtx: ToolContext): IdMode {
   function onPointerLeave(): void {
     lastMouseLonLat = null;
     currentRegion = null;
-    overlay.render(null, effectiveShare(), shareDefault);
+    nearRoad = false;
+    renderOverlay();
   }
 
   function onKeyDown(event: KeyboardEvent): void {
     if (event.key === 'Alt') {
       if (!altPressed) {
         altPressed = true;
-        overlay.render(currentRegion, effectiveShare(), shareDefault);
+        renderOverlay();
       }
       return;
     }
@@ -205,7 +264,7 @@ export function createFillMode(toolCtx: ToolContext): IdMode {
     if (event.key === 'Alt') {
       if (altPressed) {
         altPressed = false;
-        overlay.render(currentRegion, effectiveShare(), shareDefault);
+        renderOverlay();
       }
     }
   }
@@ -213,14 +272,14 @@ export function createFillMode(toolCtx: ToolContext): IdMode {
   function onWindowBlur(): void {
     if (altPressed) {
       altPressed = false;
-      overlay.render(currentRegion, effectiveShare(), shareDefault);
+      renderOverlay();
     }
   }
 
   function onMapMove(): void {
     if (context.map().isTransformed()) {
       // Clear preview during active pan/zoom CSS transform so it doesn't drift
-      overlay.render(null, effectiveShare(), shareDefault);
+      renderOverlay(null);
     } else {
       overlay.reproject();
     }
@@ -245,13 +304,14 @@ export function createFillMode(toolCtx: ToolContext): IdMode {
       activePointerId = null;
       lastMouseLonLat = null;
       currentRegion = null;
+      nearRoad = false;
       invalidateCache();
 
       context.containerNode()?.classList.add(`mode-${FILL_TOOL_ID}`);
       context.map().minzoom(context.minEditableZoom());
       context.map().dblclickZoomEnable(false);
 
-      overlay.mount(shareDefault);
+      overlay.mount(overlayState(null));
 
       const surfaceNode = context.surface().node();
       if (surfaceNode) {

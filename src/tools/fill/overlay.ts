@@ -15,15 +15,28 @@ function ringToSvgPath(ring: ResolvedRing, context: IdContext): string {
   return `${d}Z`;
 }
 
+export interface FillOverlayState {
+  region: EnclosedRegion | null;
+  /** The cursor is inside the road offset, so nothing can be filled there. */
+  nearRoad: boolean;
+  effectiveShare: boolean;
+  defaultShare: boolean;
+  roadOffset: boolean;
+  roadOffsetMeters: number;
+}
+
 export interface FillOverlayCallbacks {
   onToggleShareDefault(): void;
+  onToggleRoadOffset(): void;
+  onRoadOffsetInput(raw: string): void;
 }
 
 /**
  * Renders:
  * 1. An SVG preview layer inside iD's `.surface` highlighting the hovered enclosed region
  *    (using `evenodd` fill-rule so interior holes appear cut out) plus vertex markers.
- * 2. A compact floating HUD pill at the top of the map showing Fill status & vertex sharing toggle.
+ * 2. A compact floating HUD pill at the top of the map showing Fill status, the vertex sharing
+ *    toggle and the road offset toggle with its meters input.
  */
 export class FillOverlay {
   private readonly context: IdContext;
@@ -35,22 +48,20 @@ export class FillOverlay {
 
   private hudEl: HTMLDivElement | null = null;
   private shareBtn: HTMLButtonElement | null = null;
+  private roadBtn: HTMLButtonElement | null = null;
+  private distWrap: HTMLDivElement | null = null;
+  private distInput: HTMLInputElement | null = null;
   private statusEl: HTMLSpanElement | null = null;
   private hintEl: HTMLSpanElement | null = null;
 
-  private lastRegion: EnclosedRegion | null = null;
-  private lastEffectiveShare = true;
-  private lastDefaultShare = true;
+  private state: FillOverlayState | null = null;
 
   constructor(context: IdContext, callbacks: FillOverlayCallbacks) {
     this.context = context;
     this.callbacks = callbacks;
   }
 
-  mount(defaultShare: boolean): void {
-    this.lastDefaultShare = defaultShare;
-    this.lastEffectiveShare = defaultShare;
-
+  mount(state: FillOverlayState): void {
     const surfaceNode = this.context.surface().node();
     if (surfaceNode && !this.svgGroup) {
       const g = document.createElementNS(SVG_NS, 'g');
@@ -89,6 +100,45 @@ export class FillOverlay {
         this.callbacks.onToggleShareDefault();
       });
 
+      const roadBtn = document.createElement('button');
+      roadBtn.type = 'button';
+      roadBtn.className = 'osm-tools-hud-chip';
+      roadBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        this.callbacks.onToggleRoadOffset();
+      });
+
+      const distWrap = document.createElement('div');
+      distWrap.className = 'osm-tools-hud-dist-wrap';
+
+      const distInput = document.createElement('input');
+      distInput.type = 'text';
+      distInput.inputMode = 'decimal';
+      distInput.className = 'osm-tools-hud-dist-input';
+      distInput.setAttribute('aria-label', t('fill.roadOffsetLabel'));
+      distInput.title = t('fill.roadOffsetLabel');
+      distInput.addEventListener('input', () => {
+        this.callbacks.onRoadOffsetInput(distInput.value);
+      });
+      // Keep typed digits away from iD's shortcuts and the mode's own key handling
+      distInput.addEventListener('keydown', (e) => {
+        e.stopPropagation();
+        if (e.key === 'Enter' || e.key === 'Escape') {
+          e.preventDefault();
+          distInput.blur();
+        }
+      });
+      distInput.addEventListener('keyup', (e) => e.stopPropagation());
+      distInput.addEventListener('blur', () => this.renderHud());
+
+      const distUnit = document.createElement('span');
+      distUnit.className = 'osm-tools-hud-dist-unit';
+      distUnit.textContent = 'm';
+
+      distWrap.appendChild(distInput);
+      distWrap.appendChild(distUnit);
+
       const status = document.createElement('span');
       status.className = 'osm-tools-hud-status';
 
@@ -96,6 +146,8 @@ export class FillOverlay {
       hint.className = 'osm-tools-hud-hint';
 
       hud.appendChild(shareBtn);
+      hud.appendChild(roadBtn);
+      hud.appendChild(distWrap);
       hud.appendChild(status);
       hud.appendChild(hint);
 
@@ -105,18 +157,18 @@ export class FillOverlay {
 
       this.hudEl = hud;
       this.shareBtn = shareBtn;
+      this.roadBtn = roadBtn;
+      this.distWrap = distWrap;
+      this.distInput = distInput;
       this.statusEl = status;
       this.hintEl = hint;
     }
 
-    this.render(null, defaultShare, defaultShare);
+    this.render(state);
   }
 
-  render(region: EnclosedRegion | null, effectiveShare: boolean, defaultShare: boolean): void {
-    this.lastRegion = region;
-    this.lastEffectiveShare = effectiveShare;
-    this.lastDefaultShare = defaultShare;
-
+  render(state: FillOverlayState): void {
+    this.state = state;
     this.renderGeometry();
     this.renderHud();
   }
@@ -127,10 +179,10 @@ export class FillOverlay {
   }
 
   private renderGeometry(): void {
-    if (!this.svgGroup || !this.fillPath || !this.verticesGroup) return;
+    if (!this.svgGroup || !this.fillPath || !this.verticesGroup || !this.state) return;
 
-    const region = this.lastRegion;
-    const share = this.lastEffectiveShare;
+    const region = this.state.region;
+    const share = this.state.effectiveShare;
 
     this.svgGroup.classList.toggle('detached', !share);
     this.svgGroup.classList.toggle('has-region', Boolean(region));
@@ -179,10 +231,10 @@ export class FillOverlay {
   }
 
   private renderHud(): void {
-    if (!this.shareBtn || !this.statusEl || !this.hintEl) return;
+    if (!this.shareBtn || !this.roadBtn || !this.distWrap || !this.distInput || !this.statusEl || !this.hintEl) return;
+    if (!this.state) return;
 
-    const share = this.lastEffectiveShare;
-    const region = this.lastRegion;
+    const { region, nearRoad, effectiveShare: share, defaultShare, roadOffset, roadOffsetMeters } = this.state;
 
     this.shareBtn.textContent = t(share ? 'fill.shared' : 'fill.detached');
     this.shareBtn.classList.toggle('is-green', share);
@@ -190,7 +242,20 @@ export class FillOverlay {
     this.shareBtn.setAttribute('aria-pressed', String(share));
     this.shareBtn.title = t('fill.shareTitle');
 
-    if (!region) {
+    this.roadBtn.textContent = t('fill.roadOffset');
+    this.roadBtn.classList.toggle('is-green', roadOffset);
+    this.roadBtn.setAttribute('aria-pressed', String(roadOffset));
+    this.roadBtn.title = t('fill.roadOffsetTitle');
+    this.distWrap.hidden = !roadOffset;
+    // Rewriting the value while the user types would move the caret
+    if (document.activeElement !== this.distInput) {
+      this.distInput.value = String(roadOffsetMeters);
+    }
+
+    this.statusEl.classList.toggle('is-warning', nearRoad);
+    if (nearRoad) {
+      this.statusEl.textContent = t('fill.nearRoad');
+    } else if (!region) {
       this.statusEl.textContent = t('fill.status.hover');
     } else if (region.inners.length === 0) {
       this.statusEl.textContent = t('fill.status.area', { count: region.outer.vertices.length });
@@ -201,7 +266,7 @@ export class FillOverlay {
       });
     }
 
-    this.hintEl.textContent = t(this.lastDefaultShare ? 'fill.hint.detach' : 'fill.hint.share');
+    this.hintEl.textContent = t(defaultShare ? 'fill.hint.detach' : 'fill.hint.share');
   }
 
   destroy(): void {
@@ -213,9 +278,12 @@ export class FillOverlay {
     this.hudEl?.remove();
     this.hudEl = null;
     this.shareBtn = null;
+    this.roadBtn = null;
+    this.distWrap = null;
+    this.distInput = null;
     this.statusEl = null;
     this.hintEl = null;
 
-    this.lastRegion = null;
+    this.state = null;
   }
 }

@@ -34,6 +34,10 @@ export const pl: Messages = {
   'fill.shared': 'Wspólne węzły',
   'fill.detached': 'Osobne węzły',
   'fill.shareTitle': 'Kliknij, aby zmienić domyślne współdzielenie węzłów (lub przytrzymaj Alt)',
+  'fill.roadOffset': 'Odsunięcie od dróg',
+  'fill.roadOffsetTitle': 'Trzymaj obszar z dala od dróg i torów. Kliknij, aby włączyć lub wyłączyć.',
+  'fill.roadOffsetLabel': 'Odsunięcie od dróg w metrach',
+  'fill.nearRoad': 'Wewnątrz odsunięcia od drogi',
   'fill.status.hover': 'Najedź na zamknięty region, aby zobaczyć podgląd',
   'fill.status.area': {
     one: 'Wypełnij obszar ({count} węzeł)',

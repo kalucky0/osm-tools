@@ -17,9 +17,17 @@ export function padExtentTuple(ext: IdExtent, ratio: number): [Vec2, Vec2] {
   ];
 }
 
-/** Converts iD ways into the plain input the planar geometry code works on. */
-export function toInputWays(entities: readonly IdEntity[], graph: IdGraph): InputWay[] {
-  const inputWays: InputWay[] = [];
+function isRoad(way: IdWay): boolean {
+  return Boolean(way.tags.highway || way.tags.railway) && !way.isArea();
+}
+
+/**
+ * Converts iD ways into the plain input the planar geometry code works on.
+ * `roads` holds the highway and railway lines among `ways`.
+ */
+export function toInputWays(entities: readonly IdEntity[], graph: IdGraph): { ways: InputWay[]; roads: InputWay[] } {
+  const ways: InputWay[] = [];
+  const roads: InputWay[] = [];
   for (let i = 0; i < entities.length; i++) {
     const entity = entities[i]!;
     if (entity.type !== 'way') continue;
@@ -41,12 +49,10 @@ export function toInputWays(entities: readonly IdEntity[], graph: IdGraph): Inpu
     }
 
     if (nodes.length >= 2) {
-      inputWays.push({
-        id: way.id,
-        nodes,
-        isClosed: way.isClosed(),
-      });
+      const inputWay: InputWay = { id: way.id, nodes, isClosed: way.isClosed() };
+      ways.push(inputWay);
+      if (isRoad(way)) roads.push(inputWay);
     }
   }
-  return inputWays;
+  return { ways, roads };
 }
