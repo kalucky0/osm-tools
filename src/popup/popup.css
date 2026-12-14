@@ -6,6 +6,7 @@
   --border-color: #ccc;
   --text-color: #333;
   --passive-text-color: #888;
+  --link-color: #7092ff;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -59,6 +60,25 @@ h3 {
   right: 10px;
   font-size: 11px;
   color: var(--passive-text-color);
+}
+
+.update {
+  display: block;
+  padding: 8px 20px;
+  background: var(--bg-color);
+  border-bottom: 1px solid var(--border-color);
+  color: var(--link-color);
+  font-weight: bold;
+  text-align: center;
+  text-decoration: none;
+}
+
+.update:hover {
+  text-decoration: underline;
+}
+
+.update[hidden] {
+  display: none;
 }
 
 .body {
