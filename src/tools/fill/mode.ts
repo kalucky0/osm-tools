@@ -15,6 +15,7 @@ const PREF_SHARE_KEY = 'osm-tools:fill:shareVertices';
 const PREF_ROAD_OFFSET_KEY = 'osm-tools:fill:roadOffset';
 const PREF_ROAD_OFFSET_METERS_KEY = 'osm-tools:fill:roadOffsetMeters';
 const DEFAULT_ROAD_OFFSET_METERS = 3;
+const MAX_ROAD_OFFSET_METERS = 100;
 const CLICK_DRAG_TOLERANCE_PX = 6;
 const EXTENT_PAD_RATIO = 0.5;
 
@@ -34,11 +35,11 @@ function savePreference(key: string, val: string): void {
   }
 }
 
-/** Positive meters from user text (a decimal comma is fine), or null. */
+/** Positive meters from user text (a decimal comma is fine), capped at the maximum, or null. */
 function parseMeters(raw: string | null): number | null {
   if (raw === null) return null;
   const val = Number(raw.trim().replace(',', '.'));
-  return Number.isFinite(val) && val > 0 ? val : null;
+  return Number.isFinite(val) && val > 0 ? Math.min(val, MAX_ROAD_OFFSET_METERS) : null;
 }
 
 export function createFillMode(toolCtx: ToolContext): IdMode {
