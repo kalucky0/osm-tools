@@ -160,6 +160,19 @@ test('short first segment before a sharp turn still gets a full round cap', () =
   expect(pointInRingStrict(projectMercator(m(-2, 1)), ring, 1e-9)).toBe(true);
 });
 
+test('open road with a collapsed inner side still gets an outline', () => {
+  const road = way('road', [
+    ['a', 0, 0],
+    ['b', 10.00001, 0],
+    ['c', 10.00001, 10.00001],
+  ]);
+  const buffers = roadBufferWays([road], 10);
+  expect(buffers).toHaveLength(1);
+  const ring = buffers[0]!.nodes.map((n) => projectMercator(n.loc));
+  expect(pointInRingStrict(projectMercator(m(5, -5)), ring, 1e-9)).toBe(true);
+  expect(pointInRingStrict(projectMercator(m(5, 5)), ring, 1e-9)).toBe(true);
+});
+
 describe('isNearRoad', () => {
   const road = way('road', [
     ['a', 0, 0],

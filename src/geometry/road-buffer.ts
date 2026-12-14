@@ -64,7 +64,8 @@ export function roadBufferWays(roads: readonly InputWay[], distanceMeters: numbe
       // A small ring's inner side collapses: then only the outer side bounds the buffer
       if (left.status === 'ok') out.push(toSyntheticWay(`buffer:${road.id}:0`, left.mercatorCoords));
       if (right.status === 'ok') out.push(toSyntheticWay(`buffer:${road.id}:1`, right.mercatorCoords));
-    } else if (left.status === 'ok' && right.status === 'ok') {
+    } else if (left.status === 'ok' || right.status === 'ok') {
+      // A collapsed side has no coords, so the outline runs from cap to cap on that side
       out.push(toSyntheticWay(`buffer:${road.id}:0`, openWayOutline(coords, left, right)));
     }
   }
