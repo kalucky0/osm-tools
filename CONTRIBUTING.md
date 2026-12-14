@@ -18,7 +18,7 @@ bun run typecheck
 bun run lint
 bun run lint:fix
 
-# Build Chrome extension into dist/
+# Build the extension into dist/chrome/ and dist/firefox/
 bun run build
 
 # Watch mode for development
@@ -33,10 +33,25 @@ bun run icons
 1. Run `bun run build`.
 2. Open `chrome://extensions/` in Chrome.
 3. Enable **Developer mode** (top right).
-4. Click **Load unpacked** and select the `dist/` folder.
+4. Click **Load unpacked** and select the `dist/chrome/` folder.
 5. Open [openstreetmap.org/edit](https://www.openstreetmap.org/edit) (or a local iD instance). The **OSM Tools** group appears in the top toolbar next to Point / Line / Area.
 
 After each rebuild, click the reload button on the extension card and reload the iD tab.
+
+## Loading your build in Firefox
+
+1. Run `bun run build`.
+2. Open `about:debugging#/runtime/this-firefox` in Firefox 140 or newer.
+3. Click **Load Temporary Add-on…** and select `dist/firefox/manifest.json`.
+4. Open [openstreetmap.org/edit](https://www.openstreetmap.org/edit) (or a local iD instance).
+
+After each rebuild, click **Reload** on the extension in `about:debugging` and reload the iD tab. Firefox removes the add-on when it closes.
+
+Both builds hold the same code. Only the manifest differs: the Firefox one adds the keys from [`manifest.firefox.json`](manifest.firefox.json). Check the Firefox build with Mozilla's linter, the same one addons.mozilla.org runs on upload:
+
+```bash
+bunx web-ext lint --source-dir dist/firefox
+```
 
 ## Adding more tools
 
@@ -48,4 +63,14 @@ Also describe the tool in the extension popup (`src/popup/popup.html`) and in `R
 
 ## Version
 
-The extension version comes from `package.json`. The build writes it into `dist/manifest.json`.
+The extension version comes from `package.json`. The build writes it into both `dist/*/manifest.json` files.
+
+## Release
+
+Zip the contents of each build folder, so `manifest.json` sits at the top of the zip:
+
+```bash
+bun run build
+cd dist/chrome && zip -r ../osm-tools-<version>-chrome.zip . && cd ../..
+cd dist/firefox && zip -r ../osm-tools-<version>-firefox.zip . && cd ../..
+```

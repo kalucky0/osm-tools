@@ -1,7 +1,7 @@
 {
   "name": "osm-tools",
   "version": "0.1.0",
-  "description": "Chrome extension adding extra mapping tools (starting with a Fill tool) to the OpenStreetMap iD editor",
+  "description": "Browser extension adding extra mapping tools (starting with a Fill tool) to the OpenStreetMap iD editor",
   "type": "module",
   "private": true,
   "scripts": {
