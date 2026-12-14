@@ -1,4 +1,7 @@
 {
+  "background": {
+    "scripts": ["background/main.js"]
+  },
   "browser_specific_settings": {
     "gecko": {
       "id": "osm-tools@kalucky0",
