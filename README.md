@@ -31,6 +31,8 @@ Click the extension icon in the browser toolbar to see a short guide to all tool
 
 ### Update
 
+The extension checks GitHub for a new release every 6 hours. When there is one, its toolbar icon shows a "↑" badge, and the popup links to the release.
+
 1. Download the new `.zip` from the [latest release](https://github.com/kalucky0/osm-tools/releases/latest).
 2. Replace the contents of your extension folder with the new files.
 3. On `chrome://extensions`, click the reload button on the **OSM iD Tools** card.
