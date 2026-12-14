@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import { findEnclosedRegion } from './enclosed-region';
 import { projectMercator, unprojectMercator } from './mercator';
 import type { InputWay } from './planar';
+import { pointInRingStrict } from './polygon';
 import { isNearRoad, roadBufferWays } from './road-buffer';
 import type { Vec2 } from './vec';
 
@@ -147,6 +148,16 @@ describe('roadBufferWays', () => {
     expect(holeArea).toBeGreaterThan(Math.PI * 24 * 24);
     expect(holeArea).toBeLessThan(Math.PI * 25 * 25);
   });
+});
+
+test('short first segment before a sharp turn still gets a full round cap', () => {
+  const road = way('road', [
+    ['a', 0, 0],
+    ['b', 2, 0],
+    ['c', 2, 100],
+  ]);
+  const ring = roadBufferWays([road], 3)[0]!.nodes.map((n) => projectMercator(n.loc));
+  expect(pointInRingStrict(projectMercator(m(-2, 1)), ring, 1e-9)).toBe(true);
 });
 
 describe('isNearRoad', () => {

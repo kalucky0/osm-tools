@@ -17,19 +17,34 @@ function toSyntheticWay(id: string, ringMerc: readonly Vec2[]): PlanarInputWay {
   return { id, nodes, isClosed: true };
 }
 
+/** Left and right points at distance `d` from `center`, square to the direction `from` → `to`. */
+function capEnds(center: Vec2, from: Vec2, to: Vec2, d: number): [Vec2, Vec2] {
+  const len = Math.hypot(to[0] - from[0], to[1] - from[1]);
+  const nx = (-(to[1] - from[1]) / len) * d;
+  const ny = ((to[0] - from[0]) / len) * d;
+  return [
+    [center[0] + nx, center[1] + ny],
+    [center[0] - nx, center[1] - ny],
+  ];
+}
+
 function openWayOutline(coords: readonly Vec2[], left: OffsetWayResult, right: OffsetWayResult): Vec2[] {
   const absDMerc = Math.abs(left.distanceMeters) / computeLatScale(coords);
-  const startCenter = projectMercator(coords[0]!);
-  const endCenter = projectMercator(coords[coords.length - 1]!);
-  const l = left.mercatorCoords;
-  const r = right.mercatorCoords;
+  const pts = coords
+    .map(projectMercator)
+    .filter((p, i, all) => i === 0 || Math.hypot(p[0] - all[i - 1]![0], p[1] - all[i - 1]![1]) > 1e-6);
+  const start = pts[0]!;
+  const end = pts[pts.length - 1]!;
+  // The offset sides can lose their first or last segment at a sharp inner corner, so the caps
+  // start from the true ends of the road instead of from the ends of the offset sides
+  const [startL, startR] = capEnds(start, start, pts[1]!, absDMerc);
+  const [endL, endR] = capEnds(end, pts[pts.length - 2]!, end, absDMerc);
 
   // Left side forward, round cap around the end, right side backward, round cap around the start
-  const out = l.slice(0, -1);
-  emitRoundArc(endCenter, l[l.length - 1]!, r[r.length - 1]!, absDMerc, false, ARC_MAX_ANGLE, out);
-  for (let i = r.length - 2; i > 0; i--) out.push(r[i]!);
-  emitRoundArc(startCenter, r[0]!, l[0]!, absDMerc, false, ARC_MAX_ANGLE, out);
-  out.pop();
+  const out = [...left.mercatorCoords];
+  emitRoundArc(end, endL, endR, absDMerc, false, ARC_MAX_ANGLE, out);
+  for (let i = right.mercatorCoords.length - 1; i >= 0; i--) out.push(right.mercatorCoords[i]!);
+  emitRoundArc(start, startR, startL, absDMerc, false, ARC_MAX_ANGLE, out);
   return out;
 }
 
