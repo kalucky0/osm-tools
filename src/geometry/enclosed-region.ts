@@ -1,8 +1,13 @@
 import { buildPlanarSubdivision, type PlanarSubdivision, type SimpleRing } from './dcel';
 import { projectMercator } from './mercator';
+import { computeLatScale } from './parallel-way';
 import { buildPlanarGraph, type PlanarInputWay, type PlanarVertex, SNAP_EPS } from './planar';
 import { bboxContainsBBox, bboxContainsPoint, pointInRingStrict } from './polygon';
+import { simplifyRing } from './simplify-ring';
 import type { Vec2 } from './vec';
+
+/** New nodes closer than this to the line between their neighbours do not change the shape. */
+const SIMPLIFY_TOLERANCE_METERS = 0.3;
 
 export interface ResolvedRingVertex {
   /** Exact [lon, lat] coordinate */
@@ -151,9 +156,13 @@ export class FillIndex {
       };
     }
 
+    const tolerance = SIMPLIFY_TOLERANCE_METERS / computeLatScale(resolvedVertices.map((v) => v.lonLat));
+    const fixed = resolvedVertices.map((v) => v.osmNodeId !== null);
+    const kept = simplifyRing(ring.points, fixed, tolerance);
+
     return {
-      vertices: resolvedVertices,
-      planarVertexIds: ring.vertexIds,
+      vertices: kept.map((i) => resolvedVertices[i]!),
+      planarVertexIds: kept.map((i) => ring.vertexIds[i]!),
       area: ring.area,
       matchingClosedWayId,
     };

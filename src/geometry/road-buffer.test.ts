@@ -150,6 +150,57 @@ describe('roadBufferWays', () => {
   });
 });
 
+describe('fill with road offset drops new nodes that do not change the shape', () => {
+  test('nodes on a straight road add no nodes to the area', () => {
+    const road = way('road', [
+      ['r0', -50, 0],
+      ['a', 0, 0],
+      ['x1', 30, 0],
+      ['x2', 70, 0],
+      ['b', 100, 0],
+      ['r1', 150, 0],
+    ]);
+    const edge = way('edge', [
+      ['a', 0, 0],
+      ['u1', 0, 100],
+      ['u2', 100, 100],
+      ['b', 100, 0],
+    ]);
+    const region = fillWithOffset([road, edge], [road], 5, [50, 50])!;
+    expect(region.outer.vertices).toHaveLength(4);
+  });
+
+  test('a road bend gets fewer arc nodes and the area still keeps the offset', () => {
+    const box = way(
+      'box',
+      [
+        ['a', -50, -50],
+        ['b', 150, -50],
+        ['c', 150, 150],
+        ['d', -50, 150],
+        ['a', -50, -50],
+      ],
+      true,
+    );
+    const road = way('road', [
+      ['p', 0, 0],
+      ['q', 100, 0],
+      ['s', 100, 100],
+    ]);
+    const outlineCount = roadBufferWays([road], 5)[0]!.nodes.length - 1;
+    const region = fillWithOffset([box, road], [road], 5, [-20, 50])!;
+
+    expect(region.inners).toHaveLength(1);
+    const hole = region.inners[0]!.vertices.map((v) => v.lonLat);
+    expect(hole.length).toBeLessThan(outlineCount * 0.75);
+    for (let i = 0; i < hole.length; i++) {
+      const [a, b] = [hole[i]!, hole[(i + 1) % hole.length]!];
+      const mid: Vec2 = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+      expect(isNearRoad(mid, [road], 5 - 0.3 - 0.01)).toBe(false);
+    }
+  });
+});
+
 test('short first segment before a sharp turn still gets a full round cap', () => {
   const road = way('road', [
     ['a', 0, 0],
