@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+
+- Fill leaves out new nodes that do not change the shape. A new node is dropped when it lies within 0.3 m of the line between its neighbours. Existing OSM nodes are always kept. With **Road offset** on, rounded corners get fewer nodes, and nodes on a straight road (for example crossings) no longer add nodes to the area.
+
 ## [0.2.1] - 2026-12-14
 
 ### Fixed
